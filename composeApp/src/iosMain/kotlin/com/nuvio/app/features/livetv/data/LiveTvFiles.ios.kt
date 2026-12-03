@@ -66,6 +66,10 @@ internal actual object LiveTvFiles {
         return (date.timeIntervalSince1970 * 1000).toLong()
     }
 
+    /** Changes whenever the file is rewritten (iOS has no decoded-content stamp yet, so any new download is re-read). */
+    actual fun contentStamp(dir: String, name: String): String =
+        if (exists(dir, name)) "${lastModified(dir, name)}:${size(dir, name)}" else "missing"
+
     actual fun size(dir: String, name: String): Long {
         val attrs = files.attributesOfItemAtPath(IosLiveTvPaths.file(dir, name), error = null) ?: return 0L
         return (attrs["NSFileSize"] as? Number)?.toLong() ?: 0L
