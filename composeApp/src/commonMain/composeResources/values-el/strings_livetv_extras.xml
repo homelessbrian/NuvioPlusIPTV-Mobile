@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_favorite_group">Προσθήκη στις αγαπημένες ομάδες</string>
+    <string name="livetv_remove_favorite_group">Αφαίρεση από τις αγαπημένες ομάδες</string>
+    <string name="livetv_show_on_profiles">Εμφάνιση στα προφίλ</string>
+    <string name="livetv_show_on_profiles_value">Εμφάνιση σε προφίλ: %1$s</string>
+    <string name="livetv_show_on_this_profile">Εμφάνιση σε αυτό το προφίλ</string>
+    <string name="livetv_show_on_profiles_all">Όλα</string>
+    <string name="livetv_show_on_profiles_count">%1$d από %2$d</string>
+    <string name="livetv_show_on_profiles_description">Τα προφίλ που είναι απενεργοποιημένα εδώ δεν λαμβάνουν κανάλια, On Demand ή Sports από %1$s. Η ίδια η λίστα αναπαραγωγής παραμένει για όλους</string>
+    <string name="livetv_vod_hide_non_english">Απόκρυψη μη αγγλικών τίτλων</string>
+    <string name="livetv_vod_hide_non_english_description">Παραλείπει ταινίες και σειρές που έχουν γίνει σε άλλη γλώσσα (ελέγχεται με το TMDB, καθώς και με τις ομάδες γλωσσών και τις ετικέτες του παρόχου σας). Οι κρυφοί τίτλοι δεν φορτώνονται ούτε αναζητούνται ποτέ.</string>
+</resources>

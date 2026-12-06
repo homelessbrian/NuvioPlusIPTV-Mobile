@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_favorite_group">প্রিয় গ্রুপে যোগ করুন</string>
+    <string name="livetv_remove_favorite_group">প্রিয় গ্রুপ থেকে সরান</string>
+    <string name="livetv_show_on_profiles">প্রোফাইলে দেখান</string>
+    <string name="livetv_show_on_profiles_value">প্রোফাইলে দেখান: %1$s</string>
+    <string name="livetv_show_on_this_profile">এই প্রোফাইলে দেখান</string>
+    <string name="livetv_show_on_profiles_all">সব</string>
+    <string name="livetv_show_on_profiles_count">%2$dটির মধ্যে %1$dটি</string>
+    <string name="livetv_show_on_profiles_description">এখানে বন্ধ করা প্রোফাইল %1$s থেকে কোনো চ্যানেল, On Demand বা স্পোর্টস পাবে না। প্লেলিস্টটি নিজে সবার জন্যই থাকবে</string>
+    <string name="livetv_vod_hide_non_english">অ-ইংরেজি টাইটেল লুকান</string>
+    <string name="livetv_vod_hide_non_english_description">অন্য ভাষায় তৈরি মুভি ও সিরিজ বাদ দেয় (TMDB দিয়ে যাচাই করা, সঙ্গে আপনার প্রোভাইডারের নিজের ভাষার গ্রুপ ও লেবেল)। লুকানো টাইটেল কখনো লোড বা খোঁজা হয় না।</string>
+</resources>
