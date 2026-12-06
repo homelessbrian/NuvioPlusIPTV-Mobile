@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_favorite_group">پسندیدہ گروپس میں شامل کریں</string>
+    <string name="livetv_remove_favorite_group">پسندیدہ گروپس سے ہٹائیں</string>
+    <string name="livetv_show_on_profiles">پروفائلز پر دکھائیں</string>
+    <string name="livetv_show_on_profiles_value">پروفائلز پر دکھائیں: %1$s</string>
+    <string name="livetv_show_on_this_profile">اس پروفائل پر دکھائیں</string>
+    <string name="livetv_show_on_profiles_all">تمام</string>
+    <string name="livetv_show_on_profiles_count">%1$d از %2$d</string>
+    <string name="livetv_show_on_profiles_description">یہاں بند کیے گئے پروفائلز کو %1$s سے کوئی چینل، On Demand یا اسپورٹس نہیں ملے گا۔ پلے لسٹ خود سب کے لیے رہتی ہے</string>
+    <string name="livetv_vod_hide_non_english">غیر انگریزی عنوانات چھپائیں</string>
+    <string name="livetv_vod_hide_non_english_description">دوسری زبان میں بنی فلمیں اور سیریز چھوڑ دیتا ہے (TMDB سے جانچ، ساتھ آپ کے فراہم کنندہ کے اپنے زبان گروپس اور لیبلز)۔ چھپے عنوانات کبھی لوڈ یا تلاش نہیں ہوتے۔</string>
+</resources>
