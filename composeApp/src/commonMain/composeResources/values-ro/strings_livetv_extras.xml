@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_favorite_group">Adaugă la grupurile favorite</string>
+    <string name="livetv_remove_favorite_group">Elimină din grupurile favorite</string>
+    <string name="livetv_show_on_profiles">Arată pe profiluri</string>
+    <string name="livetv_show_on_profiles_value">Arată pe profiluri: %1$s</string>
+    <string name="livetv_show_on_this_profile">Afișează pe acest profil</string>
+    <string name="livetv_show_on_profiles_all">Toate</string>
+    <string name="livetv_show_on_profiles_count">%1$d din %2$d</string>
+    <string name="livetv_show_on_profiles_description">Profilurile dezactivate aici nu primesc canale, On Demand sau Sport de la %1$s. Playlistul în sine rămâne pentru toată lumea</string>
+    <string name="livetv_vod_hide_non_english">Ascunde titlurile care nu sunt în engleză</string>
+    <string name="livetv_vod_hide_non_english_description">Exclude filmele și serialele realizate în altă limbă (verificate cu TMDB, plus grupurile și etichetele de limbă ale furnizorului dvs.). Titlurile ascunse nu sunt niciodată încărcate sau căutate.</string>
+</resources>
