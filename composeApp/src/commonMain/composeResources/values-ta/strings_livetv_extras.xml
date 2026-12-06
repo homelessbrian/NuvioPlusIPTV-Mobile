@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_favorite_group">விருப்பக் குழுக்களில் சேர்</string>
+    <string name="livetv_remove_favorite_group">விருப்பக் குழுக்களிலிருந்து அகற்று</string>
+    <string name="livetv_show_on_profiles">சுயவிவரங்களில் காட்டவும்</string>
+    <string name="livetv_show_on_profiles_value">சுயவிவரங்களில் காட்டவும்: %1$s</string>
+    <string name="livetv_show_on_this_profile">இந்த சுயவிவரத்தில் காட்டு</string>
+    <string name="livetv_show_on_profiles_all">அனைத்தும்</string>
+    <string name="livetv_show_on_profiles_count">%2$d இல் %1$d</string>
+    <string name="livetv_show_on_profiles_description">இங்கே முடக்கப்பட்ட சுயவிவரங்களுக்கு %1$s இலிருந்து சேனல்கள், On Demand அல்லது விளையாட்டுகள் கிடைக்காது. பிளேலிஸ்ட் அனைவருக்கும் இருக்கும்</string>
+    <string name="livetv_vod_hide_non_english">ஆங்கிலம் அல்லாத தலைப்புகளை மறை</string>
+    <string name="livetv_vod_hide_non_english_description">வேறு மொழியில் உருவாக்கப்பட்ட திரைப்படங்களையும் தொடர்களையும் விலக்கும் (TMDB-இல் சரிபார்க்கப்படும், மேலும் உங்கள் வழங்குநரின் சொந்த மொழிக் குழுக்கள் மற்றும் லேபிள்கள்). மறைக்கப்பட்ட தலைப்புகள் ஒருபோதும் ஏற்றப்படாது அல்லது தேடப்படாது.</string>
+</resources>
