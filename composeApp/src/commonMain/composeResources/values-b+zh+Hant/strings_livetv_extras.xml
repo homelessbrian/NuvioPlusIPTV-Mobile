@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_show_on_profiles">\"在哪些使用者中顯示\"</string>
+    <string name="livetv_show_on_profiles_value">\"在哪些使用者中顯示：%1$s\"</string>
+    <string name="livetv_show_on_profiles_all">全部</string>
+    <string name="livetv_show_on_profiles_count">\"%1$d / %2$d\"</string>
+    <string name="livetv_show_on_profiles_description">\"在這裡關閉的使用者不會看到來自 %1$s 的頻道、On Demand 和 Sports。播放清單本身對所有人保留\"</string>
+    <string name="livetv_show_on_this_profile">在此個人資料上顯示</string>
+    <string name="livetv_add_favorite_group">新增到收藏分組</string>
+    <string name="livetv_remove_favorite_group">從收藏分組中移除</string>
+    <string name="livetv_vod_hide_non_english">隱藏非英語影片</string>
+    <string name="livetv_vod_hide_non_english_description">不顯示以其他語言製作的電影和劇集（透過 TMDB 以及提供商自己的語言分組和標籤判斷）。隱藏的影片不會被載入或查詢。</string>
+</resources>
