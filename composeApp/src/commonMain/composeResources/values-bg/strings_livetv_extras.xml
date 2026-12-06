@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_favorite_group">Добави към любимите групи</string>
+    <string name="livetv_remove_favorite_group">Премахване от любимите групи</string>
+    <string name="livetv_show_on_profiles">Показване в профилите</string>
+    <string name="livetv_show_on_profiles_value">Показване в профилите: %1$s</string>
+    <string name="livetv_show_on_this_profile">Покажи в този профил</string>
+    <string name="livetv_show_on_profiles_all">Всички</string>
+    <string name="livetv_show_on_profiles_count">%1$d от %2$d</string>
+    <string name="livetv_show_on_profiles_description">Профилите, изключени тук, няма да получават канали, On Demand или Спорт от %1$s. Самият плейлист остава за всички</string>
+    <string name="livetv_vod_hide_non_english">Скриване на заглавия, които не са на английски</string>
+    <string name="livetv_vod_hide_non_english_description">Пропуска филми и сериали, създадени на друг език (проверено с TMDB, плюс собствените езикови групи и етикети на Вашия доставчик). Скритите заглавия никога не се зареждат и не се търсят.</string>
+</resources>

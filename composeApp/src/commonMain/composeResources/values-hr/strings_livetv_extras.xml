@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_favorite_group">Dodajte u omiljene grupe</string>
+    <string name="livetv_remove_favorite_group">Ukloni iz omiljenih grupa</string>
+    <string name="livetv_show_on_profiles">Prikaži na profilima</string>
+    <string name="livetv_show_on_profiles_value">Prikaži na profilima: %1$s</string>
+    <string name="livetv_show_on_this_profile">Prikaži na ovom profilu</string>
+    <string name="livetv_show_on_profiles_all">Sve</string>
+    <string name="livetv_show_on_profiles_count">%1$d od %2$d</string>
+    <string name="livetv_show_on_profiles_description">Profili isključeni ovdje ne dobivaju kanale, On Demand ili Sport iz %1$s. Sam popis ostaje za sve</string>
+    <string name="livetv_vod_hide_non_english">Sakrijte naslove koji nisu na engleskom</string>
+    <string name="livetv_vod_hide_non_english_description">Izostavlja filmove i serije snimljene na drugom jeziku (provjereno s TMDB-om, uz jezične grupe i oznake vašeg pružatelja). Skriveni naslovi nikada se ne učitavaju niti traže.</string>
+</resources>
