@@ -166,4 +166,17 @@
     <string name="livetv_ui_all_groups">Tous</string>
     <string name="livetv_ui_layout">Disposition</string>
     <string name="livetv_ui_pane">Volet</string>
+    <string name="livetv_rec_offline_save">Enregistrer hors ligne</string>
+    <string name="livetv_rec_offline_ready">Disponible hors ligne</string>
+    <string name="livetv_rec_offline_cancel">Annuler le téléchargement</string>
+    <string name="livetv_rec_offline_retry">Relancer le téléchargement</string>
+    <string name="livetv_rec_offline_remove">Supprimer le téléchargement</string>
+    <string name="livetv_rec_offline_delete_network">Supprimer du dossier réseau</string>
+    <string name="livetv_rec_offline_away">Dossier réseau indisponible. Les enregistrements téléchargés peuvent toujours être lus.</string>
+    <string name="livetv_crash_report_title">Rapport de plantage</string>
+    <string name="livetv_crash_report_description">Afficher, copier ou partager le dernier échec enregistré de l’application.</string>
+    <string name="livetv_crash_report_subtitle">Enregistré sur cet appareil. Les journaux de sortie d’Android peuvent décrire une version antérieure de l’application. Le partage est votre choix.</string>
+    <string name="livetv_crash_report_loading">Lecture du rapport enregistré…</string>
+    <string name="livetv_crash_report_empty">Aucun plantage n’a encore été enregistré. Sur Android 11 et versions ultérieures, cela vérifie aussi les sorties de processus précédentes d’Android. Les versions plus anciennes d’Android ne peuvent afficher que les exceptions enregistrées après l’installation de cette fonctionnalité.</string>
+    <string name="livetv_crash_report_failed">Le rapport enregistré n’a pas pu être lu. Fermez cette fenêtre et réessayez.</string>
 </resources>

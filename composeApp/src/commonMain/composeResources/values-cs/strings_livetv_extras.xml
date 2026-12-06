@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_favorite_group">Přidat do oblíbených skupin</string>
+    <string name="livetv_remove_favorite_group">Odebrat z oblíbených skupin</string>
+    <string name="livetv_show_on_profiles">\"Zobrazit v profilech\"</string>
+    <string name="livetv_show_on_profiles_value">\"Zobrazit v profilech: %1$s\"</string>
+    <string name="livetv_show_on_this_profile">Zobrazit v tomto profilu</string>
+    <string name="livetv_show_on_profiles_all">Vše</string>
+    <string name="livetv_show_on_profiles_count">\"%1$d z %2$d\"</string>
+    <string name="livetv_show_on_profiles_description">\"Profily, kde je vypnuto, nedostanou z %1$s žádné kanály, On Demand ani Sport. Playlist sám zůstává pro všechny\"</string>
+    <string name="livetv_vod_hide_non_english">Skrýt neanglické tituly</string>
+    <string name="livetv_vod_hide_non_english_description">Vynechává filmy a seriály natočené v jiném jazyce (kontrolováno přes TMDB, plus vlastní jazykové skupiny a štítky vašeho poskytovatele). Skryté tituly se nikdy nenačítají ani nevyhledávají.</string>
+</resources>
