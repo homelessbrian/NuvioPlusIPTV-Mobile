@@ -121,4 +121,9 @@
 <string name="livetv_weekday_fri">Fri</string>
 <string name="livetv_weekday_sat">Sat</string>
 <string name="livetv_weekday_sun">Sun</string>
+<string name="livetv_sports_leagues_remove_desc">Remove leagues you never want to see. They stay gone until you add them back. Leagues you follow always show.</string>
+<string name="livetv_sports_search_leagues">Search leagues</string>
+<string name="livetv_sports_no_leagues_match">No leagues match</string>
+<string name="livetv_sports_on_all_events">On all events</string>
+<string name="livetv_sports_more_leagues">More leagues</string>
 </resources>

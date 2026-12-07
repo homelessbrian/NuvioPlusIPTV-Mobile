@@ -37,7 +37,20 @@ import com.nuvio.app.core.ui.NuvioTokens
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.core.ui.nuvioSafeBottomPadding
 import com.nuvio.app.features.livetv.sports.League
-import com.nuvio.app.features.livetv.sports.SportsCatalog
+import com.nuvio.app.features.livetv.sports.Sport
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.action_done
+import nuvio.composeapp.generated.resources.livetv_sports_edit_league_list
+import nuvio.composeapp.generated.resources.livetv_sports_following
+import nuvio.composeapp.generated.resources.livetv_sports_hidden_count
+import nuvio.composeapp.generated.resources.livetv_sports_leagues_remove_desc
+import nuvio.composeapp.generated.resources.livetv_sports_more_leagues
+import nuvio.composeapp.generated.resources.livetv_sports_no_leagues_match
+import nuvio.composeapp.generated.resources.livetv_sports_on_all_events
+import nuvio.composeapp.generated.resources.livetv_sports_search_leagues
+import nuvio.composeapp.generated.resources.livetv_sports_showing_leagues
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResourcesCatalog
 import com.nuvio.app.features.livetv.sports.SportsFollows
 import com.nuvio.app.features.livetv.sports.SportsRepository
 import com.nuvio.app.features.livetv.sports.SportsSettings
@@ -50,10 +63,8 @@ internal fun LeaguesBar(settings: SportsSettings, follows: SportsFollows, onClic
     val repo = SportsRepository
     val count = remember(settings, follows) { repo.activeLeagues(settings, follows).size }
     val hidden = remember(settings, follows) { repo.hiddenLeagueCount(settings, follows) }
-    val summary = buildString {
-        append("Showing ").append(count).append(if (count == 1) " league" else " leagues")
-        if (hidden > 0) append(" · ").append(hidden).append(" hidden")
-    }
+    val summary = pluralStringResource(Res.plurals.livetv_sports_showing_leagues, count, count) +
+        if (hidden > 0) " · " + stringResource(Res.string.livetv_sports_hidden_count, hidden) else ""
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -65,7 +76,7 @@ internal fun LeaguesBar(settings: SportsSettings, follows: SportsFollows, onClic
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8),
     ) {
         Text(summary, style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textSecondary, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text("Edit League List ›", style = MaterialTheme.typography.bodyMedium, color = tokens.colors.accent, fontWeight = FontWeight.Medium)
+        Text(stringResource(Res.string.livetv_sports_edit_league_list) + " ›", style = MaterialTheme.typography.bodyMedium, color = tokens.colors.accent, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -100,28 +111,28 @@ internal fun LeaguesSheet(onDismiss: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s12),
         ) {
-            Text("Edit League List", style = MaterialTheme.typography.titleMedium, color = tokens.colors.textPrimary, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-            DialogButton(text = "Done", style = DialogButtonStyle.Primary, onClick = onDismiss)
+            Text(stringResource(Res.string.livetv_sports_edit_league_list), style = MaterialTheme.typography.titleMedium, color = tokens.colors.textPrimary, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            DialogButton(text = stringResource(Res.string.action_done), style = DialogButtonStyle.Primary, onClick = onDismiss)
         }
         Text(
-            "Remove leagues you never want to see. They stay gone until you add them back. Leagues you follow always show.",
+            stringResource(Res.string.livetv_sports_leagues_remove_desc),
             style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted,
             modifier = Modifier.padding(horizontal = NuvioTokens.Space.s16),
         )
-        NuvioInputField(value = filter, onValueChange = { filter = it }, placeholder = "Search leagues", modifier = Modifier.padding(horizontal = NuvioTokens.Space.s16))
+        NuvioInputField(value = filter, onValueChange = { filter = it }, placeholder = stringResource(Res.string.livetv_sports_search_leagues), modifier = Modifier.padding(horizontal = NuvioTokens.Space.s16))
         LazyColumn(
             modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp),
             contentPadding = PaddingValues(start = NuvioTokens.Space.s16, end = NuvioTokens.Space.s16, top = NuvioTokens.Space.s8, bottom = nuvioSafeBottomPadding(NuvioTokens.Space.s16)),
             verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6),
         ) {
             if (query.isNotEmpty()) {
-                if (found.isEmpty()) item(key = "none") { Text("No leagues match", style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted) }
+                if (found.isEmpty()) item(key = "none") { Text(stringResource(Res.string.livetv_sports_no_leagues_match), style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted) }
                 items(found, key = { "f/" + it.id }) { l -> LeagueChoiceRow(l, settings, mine) }
             } else {
-                item(key = "h-on") { LeaguesHeading("On all events") }
+                item(key = "h-on") { LeaguesHeading(stringResource(Res.string.livetv_sports_on_all_events)) }
                 items(top, key = { "on/" + it.id }) { l -> LeagueChoiceRow(l, settings, mine) }
                 if (more.isNotEmpty()) {
-                    item(key = "h-more") { LeaguesHeading("More leagues") }
+                    item(key = "h-more") { LeaguesHeading(stringResource(Res.string.livetv_sports_more_leagues)) }
                     items(more, key = { "more/" + it.id }) { l -> LeagueChoiceRow(l, settings, mine) }
                 }
             }
@@ -155,7 +166,7 @@ private fun LeagueChoiceRow(league: League, settings: SportsSettings, followed: 
             Text(league.sport.label, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (following) {
-            Text("Following", style = MaterialTheme.typography.labelMedium, color = tokens.colors.textMuted)
+            Text(stringResource(Res.string.livetv_sports_following), style = MaterialTheme.typography.labelMedium, color = tokens.colors.textMuted)
         } else {
             Checkbox(checked = on, onCheckedChange = null)
         }
