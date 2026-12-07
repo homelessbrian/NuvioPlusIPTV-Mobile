@@ -60,6 +60,8 @@ import com.nuvio.app.core.ui.NuvioToastController
 import com.nuvio.app.core.ui.NuvioTokens
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.features.livetv.sports.ChannelMatch
+import com.nuvio.app.features.livetv.sports.MatchReason
+import com.nuvio.app.features.livetv.sports.VideoKind
 import com.nuvio.app.features.livetv.sports.GameState
 import com.nuvio.app.features.livetv.sports.League
 import com.nuvio.app.features.livetv.sports.Side
@@ -236,7 +238,7 @@ private fun FeaturedCard(
         } else {
             Column(modifier = Modifier.align(Alignment.Center).padding(horizontal = NuvioTokens.Space.s16), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(eventHeadline(ev, league), style = MaterialTheme.typography.titleLarge, color = Color.White, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                ev.subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                ev.displaySubtitle()?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
         }
         val channelLine = when {
@@ -570,7 +572,7 @@ internal fun playGameHighlights(
         val official = found?.second ?: repo.videoMatches.value[ev.id].orEmpty()
         val settings = repo.settings.value
         val list = SportsVideos.merge(addon, official, settings.showHighlights, settings.showCondensed)
-        val pick = list.firstOrNull { it.how.contains("Highlights", true) || it.how.startsWith("Recap", true) } ?: list.firstOrNull()
+        val pick = list.firstOrNull { val kind = (it.how as? MatchReason.Video)?.kind; kind == VideoKind.HIGHLIGHTS || kind == VideoKind.RECAP } ?: list.firstOrNull()
         if (pick == null) {
             NuvioToastController.show(noHighlightsText)
             actions.onOpenGame(ev)

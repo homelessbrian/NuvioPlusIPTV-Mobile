@@ -1754,7 +1754,7 @@ internal object SportsRepository {
             val o = JSONObject().put("id", id)
             val items = JSONArray()
             list.forEach { m ->
-                items.put(JSONObject().put("k", m.channel.key).put("s", m.score).put("h", m.how)
+                items.put(JSONObject().put("k", m.channel.key).put("s", m.score).put("h", m.how.englishText()).put("hr", m.how.encode())
                     .put("q", m.quality ?: JSONObject.NULL).put("c", m.catchup)
                     .also { row -> m.guideEvidenceTitle?.let { row.put("guideTitle", it) } })
             }
@@ -1773,8 +1773,9 @@ internal object SportsRepository {
             for (j in 0 until items.length()) {
                 val it = items.getJSONObject(j)
                 val ch = chans[it.getString("k")] ?: continue
-                val how = it.getString("h")
-                val title = if (!it.isNull("guideTitle")) it.getString("guideTitle") else how.takeIf { h -> h.startsWith("Guide: ") }?.removePrefix("Guide: ")
+                val how = it.optString("hr").takeIf { hr -> hr.isNotEmpty() }?.let(MatchReason::decode)
+                    ?: MatchReason.fromEnglish(it.optString("h"))
+                val title = if (!it.isNull("guideTitle")) it.getString("guideTitle") else how.guideEvidenceTitle(null)
                 list += ChannelMatch(ch, it.getInt("s"), how, null, if (it.isNull("q")) null else it.getString("q"), it.optBoolean("c"), title)
             }
             if (list.isNotEmpty()) out[o.getString("id")] = list
@@ -1964,7 +1965,7 @@ internal object SportsRepository {
         for ((id, v) in now.eventChannels) {
             if (before.eventChannels[id] == latest.eventChannels[id]) continue
             val ch = byKey[v.substringBeforeLast('|')] ?: continue
-            val mine = ChannelMatch(ch, 200, "Your pick", null, SportsMatcher.nameQuality(ch.name), false)
+            val mine = ChannelMatch(ch, 200, MatchReason.YourPick, null, SportsMatcher.nameQuality(ch.name), false)
             out[id] = listOf(mine) + out[id].orEmpty().filter { it.channel.key != ch.key }
         }
         for (b in latest.blocked - before.blocked) {
@@ -2509,7 +2510,7 @@ internal object SportsRepository {
         }
         // Show it on the game straight away, and search again now.
         liveRepo.displayChannels.value.firstOrNull { it.key == channelKey }?.let { ch ->
-            val mine = ChannelMatch(ch, 200, "Your pick", null, SportsMatcher.nameQuality(ch.name), false)
+            val mine = ChannelMatch(ch, 200, MatchReason.YourPick, null, SportsMatcher.nameQuality(ch.name), false)
             synchronized(publishLock) {
                 _matches.update { old -> old + (ev.id to (listOf(mine) + old[ev.id].orEmpty().filter { it.channel.key != channelKey })) }
             }

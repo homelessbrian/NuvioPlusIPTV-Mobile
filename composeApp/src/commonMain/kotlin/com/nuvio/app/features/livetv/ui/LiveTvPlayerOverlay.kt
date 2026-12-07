@@ -2,6 +2,7 @@ package com.nuvio.app.features.livetv.ui
 
 import androidx.compose.foundation.layout.widthIn
 import com.nuvio.app.features.livetv.sports.GameState
+import com.nuvio.app.features.livetv.sports.MatchReason
 import com.nuvio.app.features.livetv.sports.SportsEvent
 import com.nuvio.app.features.livetv.sports.TeamInfo
 import com.nuvio.app.features.livetv.sports.SportsCatalog
@@ -718,8 +719,8 @@ private fun MiniGuideRow(
 private data class PlayerBackups(
     val eventId: String?,
     val gameTitle: String?,
-    /** Other channels showing the game; the text is the add-on's line ("From HighFly") for add-on streams. */
-    val gameChannels: List<Pair<LiveChannel, String?>>,
+    /** Other channels showing the game; the reason is the add-on's line (FromAddon) for add-on streams. */
+    val gameChannels: List<Pair<LiveChannel, MatchReason?>>,
     /** The same channel from your other playlists. */
     val copies: List<LiveChannel>,
 ) {

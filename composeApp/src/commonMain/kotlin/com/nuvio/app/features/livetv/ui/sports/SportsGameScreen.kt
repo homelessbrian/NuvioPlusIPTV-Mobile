@@ -100,6 +100,10 @@ import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.model.LiveTvClock
 import com.nuvio.app.features.livetv.parental.ParentalControls
 import com.nuvio.app.features.livetv.sports.ChannelMatch
+import com.nuvio.app.features.livetv.sports.MatchReason
+import com.nuvio.app.features.livetv.sports.VideoKind
+import com.nuvio.app.features.livetv.sports.text
+import com.nuvio.app.features.livetv.sports.videoKindText
 import com.nuvio.app.features.livetv.sports.SportsAddonSource
 import com.nuvio.app.features.livetv.sports.ChannelRegions
 import com.nuvio.app.features.livetv.sports.GameExtras
@@ -171,10 +175,14 @@ import nuvio.composeapp.generated.resources.livetv_sports_game_gone
 import nuvio.composeapp.generated.resources.livetv_sports_latest_scoring
 import nuvio.composeapp.generated.resources.livetv_sports_match_timeline
 import nuvio.composeapp.generated.resources.livetv_sports_maybe
+import nuvio.composeapp.generated.resources.livetv_sports_moment_assist
+import nuvio.composeapp.generated.resources.livetv_sports_moment_goal
+import nuvio.composeapp.generated.resources.livetv_sports_moment_unassisted
 import nuvio.composeapp.generated.resources.livetv_sports_no_channels
 import nuvio.composeapp.generated.resources.livetv_sports_not_this_channel
 import nuvio.composeapp.generated.resources.livetv_sports_open_multiview
 import nuvio.composeapp.generated.resources.livetv_sports_pick_channel
+import nuvio.composeapp.generated.resources.livetv_sports_play_score
 import nuvio.composeapp.generated.resources.livetv_sports_record
 import nuvio.composeapp.generated.resources.livetv_sports_remind
 import nuvio.composeapp.generated.resources.livetv_sports_reminded
@@ -231,6 +239,7 @@ import nuvio.composeapp.generated.resources.iptv_sports_period_total
 import nuvio.composeapp.generated.resources.iptv_sports_pick_channel_for_game
 import nuvio.composeapp.generated.resources.iptv_sports_pick_network_or_team
 import nuvio.composeapp.generated.resources.iptv_sports_play_full_replay
+import nuvio.composeapp.generated.resources.livetv_sports_play_kind
 import nuvio.composeapp.generated.resources.iptv_sports_postponed
 import nuvio.composeapp.generated.resources.iptv_sports_record_for
 import nuvio.composeapp.generated.resources.iptv_sports_recording_set_badge
@@ -702,7 +711,11 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
                 val firstChannel = matches.firstOrNull() ?: gameMatches.firstOrNull()
                 val firstReplay = replays.firstOrNull()
                 val main: Pair<String, () -> Unit>? = when {
-                    ev.state == GameState.POST && firstReplay != null -> (if (firstReplay.how.startsWith("Full game") || firstReplay.how.startsWith(SportsVideos.Kind.REPLAY.label)) stringResource(Res.string.iptv_sports_play_full_replay) else "Play " + firstReplay.how.substringBefore(" · ").lowercase()) to { playVideo(firstReplay) }
+                    ev.state == GameState.POST && firstReplay != null -> (when (val kind = (firstReplay.how as? MatchReason.Video)?.kind) {
+                        VideoKind.FULL_GAME, VideoKind.REPLAY -> stringResource(Res.string.iptv_sports_play_full_replay)
+                        null -> "Play " + firstReplay.how.englishText().substringBefore(" · ").lowercase()
+                        else -> stringResource(Res.string.livetv_sports_play_kind, videoKindText(kind).lowercase())
+                    }) to { playVideo(firstReplay) }
                     ev.state != GameState.POST && firstChannel != null -> stringResource(Res.string.iptv_rec_watch) to { SportsAutoplay.watch(ev, actions, matches.ifEmpty { gameMatches }) }
                     else -> null
                 }
@@ -915,7 +928,9 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
     }
 
     if (askRecord) {
-        RecordDialog(ev, ownChannels, use24h, onRecord = { m, minutes -> askRecord = false; NuvioToastController.show(SportsRecordings.record(ev, m, minutes)) }, onDismiss = { askRecord = false })
+        // Resolved here, in composable scope: the record callback itself is not composable, and the description is stored.
+        val subtitle = ev.displaySubtitle()
+        RecordDialog(ev, ownChannels, use24h, onRecord = { m, minutes -> askRecord = false; NuvioToastController.show(SportsRecordings.record(ev, m, minutes, subtitle = subtitle)) }, onDismiss = { askRecord = false })
     }
     if (fixing) FixChannelDialog(ev, ownChannels, onDismiss = { fixing = false })
     if (regionPick) {
@@ -979,7 +994,7 @@ private fun Scoreboard(
                             Spacer(Modifier.height(NuvioTokens.Space.s4))
                             when (ev.state) {
                                 GameState.LIVE -> SportsBadge(if (showScore) stringResource(Res.string.iptv_sports_live) + " " + cornerStatus(ev, use24h, hide) else stringResource(Res.string.iptv_sports_live), SportsLiveRed)
-                                GameState.PRE -> SportsBadge(if (ev.hasTime) countdownLabel(ev.startMs, now) else ev.note ?: startLabel(ev, use24h), Color.Black.copy(alpha = 0.35f))
+                                GameState.PRE -> SportsBadge(if (ev.hasTime) countdownLabel(ev.startMs, now) else ev.displayNote() ?: startLabel(ev, use24h), Color.Black.copy(alpha = 0.35f))
                                 else -> SportsBadge(cornerStatus(ev, use24h, hide), Color.Black.copy(alpha = 0.35f))
                             }
                         }
@@ -1023,13 +1038,13 @@ private fun Scoreboard(
         if (ev.state == GameState.LIVE) NuvioProgressBar(progress = progressOf(ev, now), height = NuvioTokens.Space.s3, modifier = Modifier.padding(horizontal = NuvioTokens.Space.s8))
         val whenText = when (ev.state) {
             GameState.LIVE -> null
-            GameState.PRE -> if (ev.hasTime) dayWord(ev.startMs, now) + " " + startLabel(ev, use24h) else ev.note
+            GameState.PRE -> if (ev.hasTime) dayWord(ev.startMs, now) + " " + startLabel(ev, use24h) else ev.displayNote()
             GameState.POST -> dayWord(ev.startMs, now)
-            GameState.OFF -> ev.status ?: stringResource(Res.string.iptv_sports_postponed)
+            GameState.OFF -> ev.displayStatus() ?: stringResource(Res.string.iptv_sports_postponed)
         }
         // The channel of yours the game is on first (before it starts), then the TV networks.
         val shownNetworks = (listOfNotNull(matches.firstOrNull()?.channel?.name?.takeIf { it.isNotBlank() && ev.state == GameState.PRE }) + ev.broadcasts).distinct().take(3)
-        val line = listOfNotNull(whenText, ev.subtitle?.takeIf { sides.size == 2 }, shownNetworks.joinToString(", ").ifBlank { null }).joinToString(" · ")
+        val line = listOfNotNull(whenText, ev.displaySubtitle()?.takeIf { sides.size == 2 }, shownNetworks.joinToString(", ").ifBlank { null }).joinToString(" · ")
         if (line.isNotBlank()) Text(line, style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.9f), textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
         ev.situation?.takeIf { !hide }?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.9f), textAlign = TextAlign.Center) }
     }
@@ -1041,12 +1056,11 @@ private fun sport(ev: SportsEvent): Sport = SportsCatalog.league(ev.leagueId)?.s
 @Composable
 private fun ReplayRow(m: ChannelMatch, sides: List<Side>, onPlay: () -> Unit) {
     val tokens = MaterialTheme.nuvio
-    val how = m.how
-    // The tag words stay as internal codes (they are matched against feed text above);
-    // only the displayed word comes from resources, with whether it is the full game.
+    val kind = (m.how as? MatchReason.Video)?.kind
+    // The kind stays an internal code; only the displayed word comes from resources.
     val tag = when {
-        how.startsWith("Full game") || how.startsWith(SportsVideos.Kind.REPLAY.label) -> Res.string.iptv_sports_replay_full_game to true
-        how.startsWith("Condensed") -> Res.string.iptv_sports_replay_condensed to false
+        kind == VideoKind.FULL_GAME || kind == VideoKind.REPLAY -> Res.string.iptv_sports_replay_full_game to true
+        kind == VideoKind.CONDENSED || kind == VideoKind.CONDENSED_GAME -> Res.string.iptv_sports_replay_condensed to false
         m.channel.sourceId == SportsVideos.SOURCE_ID -> Res.string.iptv_sports_replay_official to false
         else -> null
     }
@@ -1134,7 +1148,7 @@ internal fun SportsChannelRow(row: SportsChannelRowInfo, guide: GuideLine? = nul
                     tags.joinToString(" ").takeIf { it.isNotEmpty() },
                     m.channel.sourceName.takeIf { it.isNotBlank() },
                     guide?.takeIf { it.kind != GuideKind.NOW }?.detail
-                        ?: m.program?.let { p -> "${sportsClock(p.startMs)} ${localizedGuideTitle(p.title)}" } ?: m.how,
+                        ?: m.program?.let { p -> "${sportsClock(p.startMs)} ${localizedGuideTitle(p.title)}" } ?: m.how.text(),
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
@@ -1231,10 +1245,17 @@ private fun ChannelCheckSummary(results: List<SportsProbeResult?>, now: Long) {
 @Composable
 private fun PlayRow(p: ScoringPlay) {
     val tokens = MaterialTheme.nuvio
+    // The word behind an empty text ("Goal"/"Score" in the feed), then the assist after it (the feed used to put "(assist: …)" before the detail; same information, after the text now), then "(unassisted)" for a HockeyTech goal with no assists.
+    val text = when (p.textCode) {
+        "goal" -> stringResource(Res.string.livetv_sports_moment_goal)
+        "score" -> stringResource(Res.string.livetv_sports_play_score)
+        else -> p.text
+    } + (p.assist?.let { " " + stringResource(Res.string.livetv_sports_moment_assist, it) } ?: "") +
+        (if (p.unassisted) " " + stringResource(Res.string.livetv_sports_moment_unassisted) else "")
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = NuvioTokens.Space.s2), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8)) {
         Text(p.clock, style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, modifier = Modifier.width(64.dp))
         p.teamAbbr?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = tokens.colors.textSecondary, fontWeight = FontWeight.Bold, modifier = Modifier.width(36.dp)) }
-        Text(p.text, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textPrimary, modifier = Modifier.weight(1f), maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Text(text, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textPrimary, modifier = Modifier.weight(1f), maxLines = 3, overflow = TextOverflow.Ellipsis)
         if (p.awayScore != null && p.homeScore != null) Text("${p.awayScore}–${p.homeScore}", style = MaterialTheme.typography.labelMedium, color = tokens.colors.textSecondary, fontWeight = FontWeight.Bold)
     }
 }
@@ -1456,7 +1477,7 @@ private fun ChannelMenuSheet(ev: SportsEvent, m: ChannelMatch, actions: SportsAc
             ChannelLogo(m.channel, size = 40.dp)
             Column {
                 Text(m.channel.name, style = MaterialTheme.typography.titleMedium, color = tokens.colors.textPrimary, fontWeight = FontWeight.SemiBold)
-                Text(m.how, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted)
+                Text(m.how.text(), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted)
             }
         }
         NuvioBottomSheetActionRow(title = if (ev.state == GameState.POST) stringResource(Res.string.livetv_sports_watch_live_channel) else stringResource(Res.string.action_play), icon = Icons.Filled.PlayArrow, onClick = {

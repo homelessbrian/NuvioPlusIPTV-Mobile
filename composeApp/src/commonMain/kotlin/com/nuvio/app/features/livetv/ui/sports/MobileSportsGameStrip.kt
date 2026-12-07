@@ -58,6 +58,7 @@ import com.nuvio.app.core.ui.PlatformBackHandler
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.features.livetv.model.LiveTvClock
 import com.nuvio.app.features.livetv.sports.ChannelMatch
+import com.nuvio.app.features.livetv.sports.text
 import com.nuvio.app.features.livetv.sports.Sport
 import com.nuvio.app.features.livetv.sports.SportsCatalog
 import com.nuvio.app.features.livetv.sports.SportsWatchFilter
@@ -391,7 +392,8 @@ private fun MobileSportsStreamCard(match: ChannelMatch, playing: Boolean, compac
             if (match.channel.sourceName.isNotBlank()) Text(match.channel.sourceName,
                 style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (match.how.isNotBlank()) Text(if (match.sure) match.how else stringResource(Res.string.iptv_sports_guess_reason, match.how),
+            val reason = match.how.text().takeIf { it.isNotBlank() }
+            if (reason != null) Text(if (match.sure) reason else stringResource(Res.string.iptv_sports_guess_reason, reason),
                 style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted,
                 maxLines = if (compact) 1 else 2, overflow = TextOverflow.Ellipsis)
         }
