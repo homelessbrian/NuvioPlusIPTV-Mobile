@@ -660,7 +660,7 @@ internal object LiveTvRepository {
             prefs.updatePlaylists { list ->
                 list.map { if (it.id == pl.id) it.copy(lastUpdatedMs = if (err == null) now else it.lastUpdatedMs, lastError = err) else it }
             }
-            if (err != null && firstError == null) firstError = "${pl.name}: $err"
+            if (err != null && firstError == null) firstError = "${pl.name}: " + if (pl.isStalker) result.exceptionOrNull()?.let { StalkerGateway.safeUpdateErrorText(it) } ?: err else err
             REPORT.add(when {
                 err != null -> "Playlist \"${pl.name}\" failed: $err" + if (pl.isXtream) " (Xtream login: server ${if (pl.xtreamServer.isBlank()) "missing" else "set"}, user ${if (pl.xtreamUsername.isBlank()) "missing" else "set"})" else ""
                 result.getOrNull() == true || !exists -> "Playlist \"${pl.name}\": new content"
@@ -731,7 +731,7 @@ internal object LiveTvRepository {
                     list.map { if (it.id == target.sourceId) it.copy(lastUpdatedMs = if (err == null) now else it.lastUpdatedMs, lastError = err) else it }
                 }
             }
-            if (err != null && firstError == null) firstError = "${target.name}: $err"
+            if (err != null && firstError == null) firstError = "${target.name}: " + if (target.stalkerSource != null) result.exceptionOrNull()?.let { StalkerGateway.safeUpdateErrorText(it) } ?: err else err
             val took = (LiveTvClock.nowMs() - guideT0) / 1000
             REPORT.add(when {
                 err != null -> "Guide \"${target.name}\" failed: $err"

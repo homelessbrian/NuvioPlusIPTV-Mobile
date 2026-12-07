@@ -197,9 +197,9 @@ internal object OnDemandRepository {
             val t0 = LiveTvClock.nowMs()
             if (pl.isStalker) {
                 runCatching { importStalker(pl, VodKind.MOVIE) }
-                    .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; problem = getString(Res.string.livetv_od_import_movies_failed, pl.name, com.nuvio.app.features.livetv.stalker.StalkerGateway.safeUpdateError(it)) }
+                    .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; problem = getString(Res.string.livetv_od_import_movies_failed, pl.name, com.nuvio.app.features.livetv.stalker.StalkerGateway.safeUpdateErrorText(it)) }
                 runCatching { importStalker(pl, VodKind.SERIES) }
-                    .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; problem = getString(Res.string.livetv_od_import_series_failed, pl.name, com.nuvio.app.features.livetv.stalker.StalkerGateway.safeUpdateError(it)) }
+                    .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; problem = getString(Res.string.livetv_od_import_series_failed, pl.name, com.nuvio.app.features.livetv.stalker.StalkerGateway.safeUpdateErrorText(it)) }
             } else if (pl.isXtream) {
                 // Movies and series import separately, so a problem with one keeps the other.
                 runCatching { importXtream(pl, VodKind.MOVIE) }

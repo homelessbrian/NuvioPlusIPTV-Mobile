@@ -397,6 +397,10 @@ internal fun MainAppContent(
     val externalPlayerNotConfiguredText = stringResource(Res.string.external_player_not_configured)
     val externalPlayerUnavailableText = stringResource(Res.string.external_player_unavailable)
     val externalPlayerFailedText = stringResource(Res.string.external_player_failed)
+    val stalkerVpnProtectionText = stringResource(Res.string.livetv_stalker_err_vpn_protection)
+    val stalkerRouteMismatchText = stringResource(Res.string.livetv_stalker_err_route_mismatch)
+    val providerCouldNotOpenChannelText = stringResource(Res.string.livetv_provider_could_not_open_channel)
+    val providerCouldNotOpenArchiveText = stringResource(Res.string.livetv_provider_could_not_open_archive)
     val failedOpenBrowserText = stringResource(Res.string.settings_trakt_failed_open_browser)
     val cloudLibraryPlayFailedText = stringResource(Res.string.cloud_library_play_failed)
     val cloudLibraryPlayDisabledText = stringResource(Res.string.cloud_library_play_disabled)
@@ -880,7 +884,7 @@ internal fun MainAppContent(
 
         suspend fun openExternalPlayback(launch: PlayerLaunch): Boolean {
             if (launch.stalkerMediaPolicy != null) {
-                NuvioToastController.show(com.nuvio.app.features.livetv.stalker.StalkerPlaybackSupport.ENGINE)
+                NuvioToastController.show(getString(Res.string.livetv_stalker_err_engine))
                 return false
             }
             pendingLiveTvLaunch.cancel()
@@ -994,10 +998,10 @@ internal fun MainAppContent(
                         if (launchId != null) navController.navigate(PlayerRoute(launchId = launchId, title = channel.name))
                     }.onFailure { failure ->
                         NuvioToastController.show(when (failure) {
-                            is com.nuvio.app.features.livetv.stalker.StalkerRoutingException,
-                            is com.nuvio.app.features.livetv.stalker.StalkerRouteMismatchException,
+                            is com.nuvio.app.features.livetv.stalker.StalkerRoutingException -> stalkerVpnProtectionText
+                            is com.nuvio.app.features.livetv.stalker.StalkerRouteMismatchException -> stalkerRouteMismatchText
                             is com.nuvio.app.features.livetv.data.AddonChannels.AddonLinkException -> failure.message.orEmpty()
-                            else -> "The provider could not open this channel. Check the source and VPN settings."
+                            else -> providerCouldNotOpenChannelText
                         })
                     }
                 },
@@ -1083,9 +1087,9 @@ internal fun MainAppContent(
                         else navController.navigate(PlayerRoute(launchId = launchId, title = program.title))
                     }.onFailure { failure ->
                         NuvioToastController.show(when (failure) {
-                            is com.nuvio.app.features.livetv.stalker.StalkerRoutingException,
-                            is com.nuvio.app.features.livetv.stalker.StalkerRouteMismatchException -> failure.message.orEmpty()
-                            else -> "The provider could not open this archive. Check the source and VPN settings."
+                            is com.nuvio.app.features.livetv.stalker.StalkerRoutingException -> stalkerVpnProtectionText
+                            is com.nuvio.app.features.livetv.stalker.StalkerRouteMismatchException -> stalkerRouteMismatchText
+                            else -> providerCouldNotOpenArchiveText
                         })
                     }
                 },

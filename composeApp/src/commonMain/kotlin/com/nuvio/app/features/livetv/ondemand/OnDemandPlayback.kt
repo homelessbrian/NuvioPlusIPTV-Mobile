@@ -52,8 +52,11 @@ internal object OnDemandPlayback {
             behaviorHints = stream.behaviorHints.copy(proxyHeaders = StreamProxyHeaders(request = resolved.headers)))
     }
 
-    fun resolutionError(failure: Throwable): String = if (com.nuvio.app.features.livetv.stalker.StalkerPlaybackSupport.isRestriction(failure.message))
-        failure.message.orEmpty() else LiveTvRecorder.text("The provider could not open this title. Check the source and VPN settings.") { getString(Res.string.livetv_od_could_not_open) }
+    fun resolutionError(failure: Throwable): String {
+        val restriction = com.nuvio.app.features.livetv.stalker.StalkerPlaybackSupport.restrictionRes(failure.message)
+        return if (restriction != null) LiveTvRecorder.text(failure.message.orEmpty()) { getString(restriction) }
+        else LiveTvRecorder.text("The provider could not open this title. Check the source and VPN settings.") { getString(Res.string.livetv_od_could_not_open) }
+    }
 
     /** A create_link result can expire; renew once before showing the normal player error. */
     suspend fun fallbackFor(url: String): LivePlayRequest? {
