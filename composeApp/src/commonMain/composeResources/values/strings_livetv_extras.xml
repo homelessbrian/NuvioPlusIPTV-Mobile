@@ -65,4 +65,29 @@
     <item quantity="one">+%1$d more channel</item>
     <item quantity="other">+%1$d more channels</item>
 </plurals>
+<string name="livetv_thumbs_title">Seek Thumbnails</string>
+<string name="livetv_thumbs_desc">Shows a preview picture above the seek bar while you drag it. Pictures are made on this phone from the video itself</string>
+<string name="livetv_thumbs_works">Works on: movies and shows (including streamed HLS links), recordings, sports replays and highlights, and streamed (HLS) catch-up.\nDoesn\'t work on: live channels, torrents, DASH links, protected streams, or catch-up that plays straight from the provider as one file (it would need a second connection on your provider account).</string>
+<string name="livetv_thumbs_low_memory">This device has limited memory. Thumbnails may cause stutter. If they do, they pause by themselves and the preview says so.</string>
+<string name="livetv_thumbs_include_4k_title">Include 4K and HDR</string>
+<string name="livetv_thumbs_include_4k_desc">Also makes thumbnails for 4K and HDR videos. Starts on for devices with plenty of memory and off for lower-end ones, but you can turn it on anywhere and try it. 4K thumbnails may stutter or not work on lower-end devices, and use more data. Pictures of HDR videos can look washed out. Streamed links use their smallest version, so this rarely matters for them</string>
+<string name="livetv_thumbs_when_title">When to Make Thumbnails: %1$s</string>
+<string name="livetv_thumbs_when_detail">%1$s. Tap to change</string>
+<string name="livetv_thumbs_when_seeking_label">Only When Paused or Seeking</string>
+<string name="livetv_thumbs_when_seeking_detail">The lightest choice: nothing is made while the video just plays</string>
+<string name="livetv_thumbs_when_watching_label">While Watching</string>
+<string name="livetv_thumbs_when_watching_detail">Also made in the background while the video plays, when it has loaded well ahead</string>
+<string name="livetv_thumbs_when_right_away_label">Right Away</string>
+<string name="livetv_thumbs_when_right_away_detail">The whole video, from the start, as soon as it opens. Uses the most data</string>
+<string name="livetv_thumbs_storage_title">Storage Limit: %1$d MB</string>
+<string name="livetv_thumbs_storage_desc">The most space saved thumbnails can use. The oldest are removed first. Tap to change</string>
+<string name="livetv_thumbs_clear_title">Clear Saved Thumbnails</string>
+<string name="livetv_thumbs_clear_uses">Uses %1$s</string>
+<string name="livetv_thumbs_last_paused">Thumbnails last paused for low memory: %1$s</string>
+<string name="livetv_thumbs_less_than_1mb">less than 1 MB</string>
+<string name="livetv_thumbs_size_mb">%1$s MB</string>
+<string name="livetv_thumbs_just_now">just now</string>
+<string name="livetv_thumbs_min_ago">%1$d min ago</string>
+<string name="livetv_thumbs_hours_ago">%1$d h ago</string>
+<string name="livetv_thumbs_days_ago">%1$d days ago</string>
 </resources>
