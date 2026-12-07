@@ -297,4 +297,7 @@
 <string name="livetv_sports_playoff_line">Playoff line</string>
 <string name="livetv_sports_playoffs">Playoffs</string>
 <string name="livetv_sports_play_in">Play-In</string>
+<string name="livetv_rec_optimization_not_ready">Recording conversion is not ready on this device</string>
+<string name="livetv_rec_optimization_not_enough_space">Not enough temporary space; the original recording was kept</string>
+<string name="livetv_rec_optimization_saved">Converted to HEVC · saved %1$d MB</string>
 </resources>
