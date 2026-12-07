@@ -43,6 +43,7 @@ import nuvio.composeapp.generated.resources.livetv_rec_details_unreadable
 import nuvio.composeapp.generated.resources.livetv_rec_drive_unavailable_save_here
 import nuvio.composeapp.generated.resources.livetv_rec_keep_save_failed
 import nuvio.composeapp.generated.resources.livetv_rec_not_enough_space_title
+import nuvio.composeapp.generated.resources.livetv_rec_problem_not_enough_space
 import nuvio.composeapp.generated.resources.livetv_rec_not_owned_by_phone
 import nuvio.composeapp.generated.resources.livetv_rec_problem_app_closed_early
 import nuvio.composeapp.generated.resources.livetv_rec_problem_app_closed_nothing
@@ -332,7 +333,9 @@ internal object LiveTvRecorder {
         }
         // Not enough room to start: make room (if allowed) or say so.
         if (!documentRequested && !ensureSpace(protect = id, directory = dir)) {
-            val failed = rec.copy(status = RecordingStatus.FAILED, endedAtMs = now, problem = "Not enough storage space to record")
+            val failed = rec.copy(status = RecordingStatus.FAILED, endedAtMs = now,
+                problem = text("Not enough storage space to record") { getString(Res.string.livetv_rec_problem_not_enough_space) },
+                problemCode = RecordingProblemCode.STORAGE)
             com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Recording \"$title\" on ${channel.name}: not enough storage space (${RecordingPlatform.usableSpace() / (1024 * 1024)} MB free)")
             save(failed); update(failed)
             RecordingNotices.show(text("Not enough storage space to record \"$title\"") { getString(Res.string.livetv_rec_not_enough_space_title, title) })
@@ -384,7 +387,9 @@ internal object LiveTvRecorder {
             } catch (error: Exception) {
                 if (documentRequested && !recordingEntered) withContext(NonCancellable) {
                     val ended = RecordingDocumentCapturePlatform.finish(prepared.dir)
-                    finish(prepared, filePath(prepared), ended?.problem ?: error.message, onFinished, ended?.complete)
+                    // A document problem replaces the text, so only a raw error message gets a code.
+                    finish(prepared, filePath(prepared), ended?.problem ?: error.message, onFinished, ended?.complete,
+                        problemCode = if (ended?.problem != null) null else RecordingProblemCode.fromText(error.message))
                 } else throw error
             } finally {
                 synchronized(lock) { catchupSources.remove(id) }
@@ -658,6 +663,7 @@ internal object LiveTvRecorder {
         var url = links.removeFirst()
         var rec = start
         var problem: String? = null
+        var problemCode: RecordingProblemCode? = null
         val path = filePath(rec)
         var hdrs = withUserAgent(if (refresh == null) headers else emptyMap())
         var mediaPolicy: com.nuvio.app.features.livetv.stalker.StalkerMediaPolicy? = null
@@ -676,20 +682,23 @@ internal object LiveTvRecorder {
             // as the player does when watching (some providers' HLS replays never deliver).
             val tsLink = if (finite && isHls) links.firstOrNull { !looksHls(it) && it.contains("/timeshift/") } else null
             if (hls) {
-                problem = try {
+                val hlsOutcome = try {
                     recordHls(rec, url, hdrs, finite, canGiveUp = tsLink != null, refresh = refresh, initialMediaPolicy = mediaPolicy) { secs, size -> rec = progress(rec, secs, size) }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     if (tsLink == null) throw e
-                    HLS_SENT_NOTHING
+                    HLS_SENT_NOTHING to null
                 }
+                problem = hlsOutcome.first
+                problemCode = hlsOutcome.second
                 if (problem == HLS_SENT_NOTHING && tsLink != null && !stopping(rec.id)) {
                     com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Recording \"${rec.title}\": the HLS replay sent nothing in ${HLS_GIVE_UP_MS / 1000} s; saving the TS one instead")
                     links.remove(tsLink)
                     url = tsLink
                     hls = false
                     problem = null
+                    problemCode = null
                     discardFile = true
                     // Back to the plain .ts file (an HLS replay in MP4 pieces had switched it).
                     val latest = _recordings.value.firstOrNull { it.id == rec.id } ?: rec
@@ -704,6 +713,7 @@ internal object LiveTvRecorder {
                     url = plain
                     hls = false
                     problem = null
+                    problemCode = null
                     rec = noteProblem(rec, null)
                 }
             }
@@ -743,6 +753,7 @@ internal object LiveTvRecorder {
                                 rec = progress(rec, secs, RecordingPlatform.dirSize(rec.dir))
                                 if (!ensureSpace(protect = rec.id)) {
                                     problem = getString(Res.string.livetv_rec_problem_storage_ran_out)
+                                    problemCode = RecordingProblemCode.STORAGE
                                     synchronized(lock) { stopRequested += rec.id }
                                 }
                             }
@@ -750,9 +761,11 @@ internal object LiveTvRecorder {
                         if (got > 0L) {
                             recordedMs += LiveTvClock.nowMs() - segmentStart
                             problem = null
+                            problemCode = null
                         } else if (!stopping(rec.id)) {
                             // Connected without an error but no video came: say so instead of staying silent.
                             problem = getString(Res.string.livetv_rec_problem_no_video)
+                            problemCode = null
                             rec = noteProblem(rec, problem)
                         }
                         if (finite) break // the whole show has come in
@@ -760,24 +773,27 @@ internal object LiveTvRecorder {
                         // An extensionless or redirected URL supplied a playlist. Its first
                         // response is already open/read, so do not spend another provider open.
                         hls = true
-                        problem = recordHls(rec, response.finalUrl, hdrs, finite, refresh = refresh,
+                        recordHls(rec, response.finalUrl, hdrs, finite, refresh = refresh,
                             initialMediaPolicy = mediaPolicy, initialPlaylist = response.text to response.finalUrl) { secs, size ->
                             rec = progress(rec, secs, size)
-                        }
+                        }.let { problem = it.first; problemCode = it.second }
                         break
                     } catch (e: RecordingContentError) {
                         problem = e.message
+                        problemCode = RecordingProblemCode.fromText(e.message)
                         break
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: RecordingHttpError) {
                         problem = getString(Res.string.livetv_rec_problem_http, e.code)
+                        problemCode = null
                         rec = noteProblem(rec, problem)
                         // Catch-up: try the other link forms.
                         if (finite && links.isNotEmpty()) url = links.removeFirst()
                     } catch (e: Exception) {
                         recordedMs += LiveTvClock.nowMs() - segmentStart
                         problem = if (refresh != null) getString(Res.string.livetv_rec_problem_provider_disconnected) + getString(Res.string.livetv_rec_problem_reconnected) else getString(Res.string.livetv_rec_problem_connection_dropped, e.message ?: getString(Res.string.livetv_rec_problem_unknown_error)) + getString(Res.string.livetv_rec_problem_reconnected)
+                        problemCode = if (refresh != null) null else RecordingProblemCode.OFFLINE
                         rec = noteProblem(rec, problem)
                     }
                 }
@@ -787,17 +803,20 @@ internal object LiveTvRecorder {
             // Stopped by hand: finish below.
         } catch (e: Exception) {
             problem = if (refresh != null) getString(Res.string.livetv_rec_problem_stalker_unrecordable) else e.message ?: getString(Res.string.livetv_rec_problem_unknown_error)
+            problemCode = if (refresh != null) null else RecordingProblemCode.fromText(e.message)
         } finally {
             withContext(NonCancellable) {
                 val document = RecordingDocumentCapturePlatform.finish(rec.dir)
-                finish(rec, path, document?.problem ?: problem, onFinished, document?.complete)
+                // A document problem replaces the text, so a code from the superseded problem must not ride along.
+                finish(rec, path, document?.problem ?: problem, onFinished, document?.complete,
+                    problemCode = if (document?.problem != null) null else problemCode)
             }
         }
     }
 
     /** The end of [record]: the recording marked done or failed, and [onFinished] told. */
     private suspend fun finish(rec: LiveTvRecording, startPath: String, incomingProblem: String?, onFinished: (LiveTvRecording) -> Unit,
-        documentComplete: Boolean? = null) {
+        documentComplete: Boolean? = null, problemCode: RecordingProblemCode? = null) {
         // Already ended by [forceFinish] (and maybe deleted since): nothing more to do.
         if (synchronized(lock) { rec.id in forced }) {
             synchronized(lock) { stopRequested.remove(rec.id) }
@@ -812,19 +831,23 @@ internal object LiveTvRecorder {
             val path = latest.dir + "/" + latest.fileName
             val hasVideo = documentComplete != false && (RecordingPlatform.fileSize(path) > 0 || (path != startPath && RecordingPlatform.fileSize(startPath) > 0))
             val expectedSec = (latest.stopAtMs - latest.startedAtMs) / 1000.0
+            val finalProblem = if (hasVideo) problem?.takeIf { latest.durationSec < expectedSec * 0.9 }
+                else if (byHand) getString(Res.string.livetv_rec_problem_stopped_before_anything)
+                else (problem ?: latest.problem ?: getString(Res.string.livetv_rec_problem_nothing_recorded))
             var done = latest.copy(
                 status = if (hasVideo) RecordingStatus.DONE else RecordingStatus.FAILED,
                 endedAtMs = LiveTvClock.nowMs(),
                 sizeBytes = RecordingPlatform.dirSize(latest.dir),
-                problem = if (hasVideo) problem?.takeIf { latest.durationSec < expectedSec * 0.9 }
-                else if (byHand) getString(Res.string.livetv_rec_problem_stopped_before_anything)
-                else (problem ?: latest.problem ?: getString(Res.string.livetv_rec_problem_nothing_recorded))
+                problem = finalProblem,
+                // Stopped by hand isn't a failure to try again later, and a dropped problem takes
+                // its code with it; otherwise the code rides with the problem text.
+                problemCode = if (byHand || finalProblem == null) null else (problemCode ?: latest.problemCode),
             )
             if (_recordings.value.any { it.id == done.id }) {
                 val saved = save(done)
                 if (done.dir.startsWith("doc-") && !saved) {
                     done = done.copy(status = RecordingStatus.FAILED,
-                        problem = getString(Res.string.livetv_rec_problem_metadata_unfinalized))
+                        problem = getString(Res.string.livetv_rec_problem_metadata_unfinalized), problemCode = null)
                     save(done)
                 }
                 update(done); RecordingOptimization.finished(done); RecordingCommercialDetection.finished(done); NetworkUploads.finished(done)
@@ -882,7 +905,7 @@ internal object LiveTvRecorder {
         initialMediaPolicy: com.nuvio.app.features.livetv.stalker.StalkerMediaPolicy? = null,
         initialPlaylist: Pair<String, String>? = null,
         onProgress: (Double, Long) -> Unit,
-    ): String? {
+    ): Pair<String?, RecordingProblemCode?> {
         val began = LiveTvClock.nowMs()
         var total = 0.0
         fun nothingYet() = canGiveUp && total <= 0.0 && LiveTvClock.nowMs() - began > HLS_GIVE_UP_MS
@@ -895,21 +918,22 @@ internal object LiveTvRecorder {
             return RecordingPlatform.fetchTextAt(mediaUrl, hdrs, mediaPolicy)
         }
         var text = (initialPlaylist ?: checkedPlaylist()).let { (t, at) -> mediaUrl = at; t }
-        if (!text.removePrefix("\uFEFF").trimStart().startsWith("#EXTM3U")) return getString(Res.string.livetv_rec_problem_invalid_playlist)
+        if (!text.removePrefix("\uFEFF").trimStart().startsWith("#EXTM3U")) return getString(Res.string.livetv_rec_problem_invalid_playlist) to null
         if (STREAM_INF.containsMatchIn(text)) {
-            mediaUrl = resolve(mediaUrl, pickVariant(text) ?: return getString(Res.string.livetv_rec_problem_stream_unreadable))
+            mediaUrl = resolve(mediaUrl, pickVariant(text) ?: return getString(Res.string.livetv_rec_problem_stream_unreadable) to null)
             text = checkedPlaylist().let { (t, at) -> mediaUrl = at; t }
         }
-        if (text.contains("#EXT-X-KEY") && !text.contains("METHOD=NONE")) return getString(Res.string.livetv_rec_problem_encrypted)
+        if (text.contains("#EXT-X-KEY") && !text.contains("METHOD=NONE")) return getString(Res.string.livetv_rec_problem_encrypted) to null
         var path = filePath(rec)
         var lastSeq = -1L
         var target = 6
         var problem: String? = null
+        var problemCode: RecordingProblemCode? = null
         var mapDone = false
         var shownAt = LiveTvClock.nowMs()
         while (scope.isActive && !stopping(rec.id) && LiveTvClock.nowMs() < currentStop(rec.id)) {
             RecordingDocumentCapturePlatform.check(rec.dir)
-            if (nothingYet()) return HLS_SENT_NOTHING
+            if (nothingYet()) return HLS_SENT_NOTHING to null
             val lines = text.lines()
             var seq = MEDIA_SEQUENCE.find(text)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
             target = TARGET_DURATION.find(text)?.groupValues?.get(1)?.toIntOrNull() ?: target
@@ -974,6 +998,9 @@ internal object LiveTvRecorder {
                                 }
                             } else if (total <= 0.0 || refresh != null) {
                                 problem = failure
+                                // A piece failure is raw exception text (still English) or an
+                                // already-worded provider message: classify the raw text.
+                                problemCode = RecordingProblemCode.fromText(failure)
                                 noteProblem(rec, failure) // kept even if a stop cancels this loop
                             }
                             if (failure != null && refresh != null) refreshNeeded = true
@@ -982,11 +1009,11 @@ internal object LiveTvRecorder {
                     }
                 }
             }
-            if (nothingYet()) return HLS_SENT_NOTHING
+            if (nothingYet()) return HLS_SENT_NOTHING to null
             onProgress(total, RecordingPlatform.dirSize(rec.dir))
-            if (!ensureSpace(protect = rec.id)) return getString(Res.string.livetv_rec_problem_storage_ran_out)
+            if (!ensureSpace(protect = rec.id)) return getString(Res.string.livetv_rec_problem_storage_ran_out) to RecordingProblemCode.STORAGE
             if (finite && refresh != null && refreshNeeded)
-                return getString(Res.string.livetv_rec_problem_archive_interrupted)
+                return getString(Res.string.livetv_rec_problem_archive_interrupted) to null
             // A finished playlist (a catch-up show): everything's saved.
             if (finite && mapDone && text.contains("#EXT-X-ENDLIST")) break
             delay((target * 1000L / 2).coerceIn(1_000L, 6_000L))
@@ -997,11 +1024,11 @@ internal object LiveTvRecorder {
                     mediaUrl = renewed.url; hdrs = withUserAgent(renewed.headers); mediaPolicy = renewed.mediaPolicy
                     var renewedText = checkedPlaylist().let { (t, at) -> mediaUrl = at; t }
                     if (STREAM_INF.containsMatchIn(renewedText)) {
-                        mediaUrl = resolve(mediaUrl, pickVariant(renewedText) ?: return getString(Res.string.livetv_rec_problem_stream_unreadable))
+                        mediaUrl = resolve(mediaUrl, pickVariant(renewedText) ?: return getString(Res.string.livetv_rec_problem_stream_unreadable) to null)
                         renewedText = checkedPlaylist().let { (t, at) -> mediaUrl = at; t }
                     }
                     if (renewedText.contains("#EXT-X-KEY") && !renewedText.contains("METHOD=NONE"))
-                        return getString(Res.string.livetv_rec_problem_encrypted)
+                        return getString(Res.string.livetv_rec_problem_encrypted) to null
                     refreshNeeded = false
                     renewedText
                 } else checkedPlaylist().let { (t, at) -> mediaUrl = at; t }
@@ -1009,6 +1036,7 @@ internal object LiveTvRecorder {
                 throw e
             } catch (e: Exception) {
                 problem = if (refresh != null) getString(Res.string.livetv_rec_problem_provider_disconnected) + getString(Res.string.livetv_rec_problem_reconnected) else getString(Res.string.livetv_rec_problem_connection_dropped, e.message ?: getString(Res.string.livetv_rec_problem_unknown_error)) + getString(Res.string.livetv_rec_problem_reconnected)
+                problemCode = if (refresh != null) null else RecordingProblemCode.OFFLINE
                 if (refresh != null) refreshNeeded = true
                 // A live channel's list moves on while it's away, so it starts again at the newest
                 // pieces. A catch-up show's list is the same one: carry on from the last piece.
@@ -1017,7 +1045,7 @@ internal object LiveTvRecorder {
                 continue
             }
         }
-        return problem
+        return problem to problemCode
     }
 
     /**

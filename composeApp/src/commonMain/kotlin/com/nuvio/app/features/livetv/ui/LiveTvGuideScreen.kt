@@ -97,7 +97,6 @@ import com.nuvio.app.features.livetv.model.guideCoverage
 import com.nuvio.app.features.livetv.model.isGuidePlaceholder
 import com.nuvio.app.features.livetv.player.LiveTvCatchup
 import com.nuvio.app.features.livetv.record.LiveTvRecordingScheduler
-import com.nuvio.app.features.livetv.record.RecordingRules
 import com.nuvio.app.features.livetv.reminders.LiveTvReminders
 import com.nuvio.app.features.livetv.calendar.CalendarRepository
 import com.nuvio.app.features.livetv.calendar.CalendarSources
@@ -657,7 +656,7 @@ private fun GuideRow(
                                     Icon(Icons.Filled.Replay, contentDescription = null, tint = tokens.colors.textMuted, modifier = Modifier.width(12.dp).height(12.dp))
                                 }
                                 Text(
-                                    text = com.nuvio.app.features.livetv.record.RecordingRules.shownTitle(p.title),
+                                    text = localizedGuideTitle(p.title),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = tokens.colors.textPrimary,
                                     fontWeight = if (live) FontWeight.SemiBold else FontWeight.Medium,
@@ -863,7 +862,7 @@ private fun GuideShowResults(
                     ChannelLogo(channel, width = 56.dp, height = 36.dp)
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            com.nuvio.app.features.livetv.record.RecordingRules.shownTitle(p.title),
+                            localizedGuideTitle(p.title),
                             style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textPrimary,
                             fontWeight = if (live) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
@@ -940,7 +939,7 @@ internal fun ProgramDetailsDialog(
     // Record: a show still to come or on now; a past show too when the channel keeps it in catch-up.
     val recordable = !fromSchedule && !LiveTvRepository.isPlaceholderTitle(program.title) &&
         (program.stopMs > now || LiveTvCatchup.isReplayable(channel, program, now))
-    DialogSurface(onDismissRequest = onDismiss, title = com.nuvio.app.features.livetv.model.guideTitleWithSub(com.nuvio.app.features.livetv.record.RecordingRules.shownTitle(full.title), full.subTitle)) {
+    DialogSurface(onDismissRequest = onDismiss, title = com.nuvio.app.features.livetv.model.guideTitleWithSub(localizedGuideTitle(full.title), full.subTitle)) {
         Text(
             text = channel.name + "  ·  " + formatClock(full.startMs) + " – " + formatClock(full.stopMs) + (full.episode?.let { "  ·  $it" } ?: ""),
             style = MaterialTheme.typography.bodyMedium,
@@ -1024,7 +1023,7 @@ internal fun ProgramDetailsDialog(
             val series = NuvioTitleFind.seriesHint(p)
             FixMatchSheet(
                 title = channel.name,
-                scopeNote = RecordingRules.shownTitle(p.title),
+                scopeNote = localizedGuideTitle(p.title),
                 key = "",
                 initialQuery = NuvioTitleFind.queryOf(p, series),
                 initialSeries = series,

@@ -447,4 +447,24 @@
 <string name="livetv_rec_rename_copying">A recording is being copied to the network folder. Try again after it finishes</string>
 <string name="livetv_rec_rename_folder_changed">The network folder changed. Reopen this recording and try again</string>
 <string name="livetv_guide_new_mark">(New)</string>
+<string name="livetv_rec_problem_not_enough_space">Not enough storage space to record</string>
+<string name="livetv_rec_schedule_recording_now">Recording \"%1$s\" now</string>
+<string name="livetv_rec_schedule_already_on">That show has already been on</string>
+<string name="livetv_rec_schedule_set_clash">Set to record \"%1$s\" (%2$s). It overlaps \"%3$s\"; your account may only allow one at a time.</string>
+<string name="livetv_rec_schedule_saving_catchup">Saving \"%1$s\" from catch-up</string>
+<string name="livetv_rec_schedule_set_catchup">Set to record \"%1$s\" (%2$s). It\'s saved from catch-up after it ends.</string>
+<string name="livetv_rec_schedule_set">Set to record \"%1$s\" (%2$s)</string>
+<string name="livetv_rec_schedule_manual">Recording \"%1$s\" %2$s at %3$s</string>
+<string name="livetv_rec_schedule_series_already">\"%1$s\" is already set to record</string>
+<string name="livetv_rec_schedule_series_new">Recording new episodes of \"%1$s\" on %2$s</string>
+<string name="livetv_rec_schedule_series_all">Recording every \"%1$s\" on %2$s</string>
+<string name="livetv_rec_schedule_missed_off">\"%1$s\" was missed (the phone was off or asleep)</string>
+<string name="livetv_rec_schedule_missed">\"%1$s\" was missed</string>
+<string name="livetv_rec_schedule_couldnt_record">\"%1$s\" couldn\'t be recorded: %2$s</string>
+<string name="livetv_rec_schedule_recorded">\"%1$s\" was recorded</string>
+<string name="livetv_rec_schedule_recording_on">Recording \"%1$s\" on %2$s</string>
+<string name="livetv_rec_schedule_saved_catchup">\"%1$s\" was saved from catch-up</string>
+<string name="livetv_rec_schedule_couldnt_save_catchup">\"%1$s\" couldn\'t be saved from catch-up: %2$s</string>
+<string name="livetv_rec_schedule_catchup_unavailable">\"%1$s\" couldn\'t be saved: this channel\'s catch-up isn\'t available</string>
+<string name="livetv_rec_unknown_problem">unknown problem</string>
 </resources>

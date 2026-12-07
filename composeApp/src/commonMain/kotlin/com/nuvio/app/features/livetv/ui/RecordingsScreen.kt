@@ -8,11 +8,15 @@ import com.nuvio.app.features.livetv.record.OfflineRecordings
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.verticalScroll
 import com.nuvio.app.features.livetv.record.RecordingOptimization
+import com.nuvio.app.features.livetv.record.RecordingRename
 import com.nuvio.app.features.livetv.record.RecordingMoves
 import androidx.compose.material.icons.filled.Bookmark
 import nuvio.composeapp.generated.resources.livetv_rec_keep_forever
 import nuvio.composeapp.generated.resources.livetv_rec_kept_forever
 import nuvio.composeapp.generated.resources.livetv_rec_keep_error
+import nuvio.composeapp.generated.resources.livetv_rec_rename_changed
+import nuvio.composeapp.generated.resources.livetv_rec_rename_copying
+import nuvio.composeapp.generated.resources.livetv_rec_rename_folder_changed
 import nuvio.composeapp.generated.resources.livetv_rec_optimization_progress
 import nuvio.composeapp.generated.resources.livetv_rec_optimization_cancel
 import nuvio.composeapp.generated.resources.livetv_rec_optimization_retry
@@ -899,6 +903,9 @@ private fun RecordingSheet(
     val scope = rememberCoroutineScope()
     var savingKeep by remember(rec.id) { mutableStateOf(false) }
     val keepError = stringResource(Res.string.livetv_rec_keep_error)
+    val renameChanged = stringResource(Res.string.livetv_rec_rename_changed)
+    val renameCopying = stringResource(Res.string.livetv_rec_rename_copying)
+    val renameFolderChanged = stringResource(Res.string.livetv_rec_rename_folder_changed)
     fun close(then: () -> Unit = {}) { scope.launch { dismissNuvioBottomSheet(sheetState) { onDismiss(); then() } } }
     NuvioModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s12)) {
@@ -961,7 +968,7 @@ private fun RecordingSheet(
                             scope.launch {
                                 val problem = LiveTvRecorder.setKeepForever(rec, !rec.keepForever)
                                 savingKeep = false
-                                if (problem == null) close() else NuvioToastController.show("$keepError: $problem")
+                                if (problem == null) close() else NuvioToastController.show("$keepError: ${RecordingRename.displayProblem(problem, renameChanged, renameCopying, renameFolderChanged)}")
                             }
                         }
                     },
