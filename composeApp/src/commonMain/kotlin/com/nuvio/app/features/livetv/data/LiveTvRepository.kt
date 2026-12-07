@@ -2,6 +2,21 @@ package com.nuvio.app.features.livetv.data
 
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.livetv_guide_file_other_device
+import nuvio.composeapp.generated.resources.livetv_repository_adding_from_many
+import nuvio.composeapp.generated.resources.livetv_repository_adding_from_one
+import nuvio.composeapp.generated.resources.livetv_repository_downloading_guide
+import nuvio.composeapp.generated.resources.livetv_repository_downloading_guide_size
+import nuvio.composeapp.generated.resources.livetv_repository_matching_guide
+import nuvio.composeapp.generated.resources.livetv_repository_matching_guide_count
+import nuvio.composeapp.generated.resources.livetv_repository_matching_guide_data
+import nuvio.composeapp.generated.resources.livetv_repository_reading_channels
+import nuvio.composeapp.generated.resources.livetv_repository_reading_channels_from
+import nuvio.composeapp.generated.resources.livetv_repository_reading_channels_from_count
+import nuvio.composeapp.generated.resources.livetv_repository_storing_guide
+import nuvio.composeapp.generated.resources.livetv_repository_storage_full
+import nuvio.composeapp.generated.resources.livetv_repository_guide_update_storage_full
+import nuvio.composeapp.generated.resources.livetv_repository_update_failed
+import nuvio.composeapp.generated.resources.livetv_repository_updating_playlist
 import org.jetbrains.compose.resources.getString
 import com.nuvio.app.features.livetv.model.CatchupInfo
 import com.nuvio.app.features.livetv.stalker.StalkerGateway
@@ -586,7 +601,7 @@ internal object LiveTvRepository {
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 REPORT.add("Update failed after ${(LiveTvClock.nowMs() - t0) / 1000} s: ${e.message ?: e::class.simpleName}")
-                _status.value = LiveTvStatus(loading = false, loadedOnce = true, error = e.message ?: "Update failed")
+                _status.value = LiveTvStatus(loading = false, loadedOnce = true, error = e.message ?: getString(Res.string.livetv_repository_update_failed))
             } finally { routineRun = false }
             runCatching { sweepLeftoverFiles() }
         }
@@ -625,7 +640,7 @@ internal object LiveTvRepository {
                 }
                 continue
             }
-            setStatus(loading = true, message = "Updating playlist \"${pl.name}\"…")
+            setStatus(loading = true, message = getString(Res.string.livetv_repository_updating_playlist, pl.name))
             REPORT.add("Checking playlist \"${pl.name}\" for updates")
             val result = runCatching {
                 if (pl.isStalker) downloadStalker(pl, file)
@@ -654,7 +669,7 @@ internal object LiveTvRepository {
 
         if (changed || _channels.value.isEmpty()) {
             val adding = addingMessage(newlyAdded)
-            setStatus(loading = true, message = adding ?: "Reading channels…")
+            setStatus(loading = true, message = adding ?: getString(Res.string.livetv_repository_reading_channels))
             buildChannels(adding)
         }
 
@@ -667,7 +682,7 @@ internal object LiveTvRepository {
             val stale = !exists || now - LiveTvFiles.lastModified(LiveTvDirs.EPG, file) > settings.epgRefreshHours.coerceAtLeast(1) * HOUR
             val forcedHere = target.sourceId in forceIds || target.playlistId in forceIds
             if (!(forceEpg || stale || forcedHere)) continue
-            setStatus(loading = true, message = "Downloading guide \"${target.name}\"…")
+            setStatus(loading = true, message = getString(Res.string.livetv_repository_downloading_guide, target.name))
             REPORT.add(if (target.stalkerSource != null) "Reading guide \"${target.name}\" from the portal"
                 else if (target.addonSource != null) "Reading guide \"${target.name}\" from the add-on"
                 else "Downloading guide \"${target.name}\" (user agent: ${target.userAgent.ifBlank { "app default" }})")
@@ -699,13 +714,13 @@ internal object LiveTvRepository {
                         }
                     }
                 } else downloadGuide(target, file) { bytes ->
-                    setStatus(loading = true, message = "Downloading guide \"${target.name}\" (${sizeLabel(bytes)})…")
+                    setStatus(loading = true, message = getString(Res.string.livetv_repository_downloading_guide_size, target.name, sizeLabel(bytes)))
                 }
             }
             if (result.getOrNull() == true) changed = true
             val err = result.exceptionOrNull()?.let {
                 if (it is kotlinx.coroutines.CancellationException) throw it
-                else if (isStorageFull(it)) STORAGE_FULL
+                else if (isStorageFull(it)) getString(Res.string.livetv_repository_storage_full)
                 else if (target.stalkerSource != null) StalkerGateway.safeUpdateError(it) else it.message ?: "Download failed"
             }
             if (target.sourceId != null) {
@@ -731,7 +746,7 @@ internal object LiveTvRepository {
         val targets = collectEpgTargets()
         guideStoreError = null
         if (forceRead || EpgStore.fingerprint() != guideFingerprint(settings, targets)) {
-            setStatus(loading = true, message = "Matching guide data…")
+            setStatus(loading = true, message = getString(Res.string.livetv_repository_matching_guide_data))
             val t0 = LiveTvClock.nowMs()
             buildPrograms(settings, targets)
             REPORT.add("Guide update: final matching/storage took ${LiveTvClock.nowMs() - t0} ms")
@@ -773,7 +788,7 @@ internal object LiveTvRepository {
                     }
                     routineRun = true
                 }
-                setStatus(loading = true, message = "Matching guide data…")
+                setStatus(loading = true, message = getString(Res.string.livetv_repository_matching_guide_data))
                 buildPrograms(settings, targets)
             }
         } finally { routineRun = false }
@@ -973,10 +988,10 @@ internal object LiveTvRepository {
     }
 
     /** "Adding channels from …" for playlists just added, or null when none were. */
-    private fun addingMessage(names: List<String>): String? = when (names.size) {
+    private suspend fun addingMessage(names: List<String>): String? = when (names.size) {
         0 -> null
-        1 -> "Adding channels from \"${names[0]}\"…"
-        else -> "Adding channels from ${names.size} new playlists…"
+        1 -> getString(Res.string.livetv_repository_adding_from_one, names[0])
+        else -> getString(Res.string.livetv_repository_adding_from_many, names.size)
     }
 
     /** M3U playlists already looked at for movies, series and a login since the app started. */
@@ -1213,7 +1228,7 @@ internal object LiveTvRepository {
                 continue
             }
             read++
-            if (fixedMessage == null) setStatus(loading = true, message = "Reading channels from \"${pl.name}\"" + (if (toRead > 1) " ($read of $toRead)" else "") + "…")
+            if (fixedMessage == null) setStatus(loading = true, message = if (toRead > 1) getString(Res.string.livetv_repository_reading_channels_from_count, pl.name, read, toRead) else getString(Res.string.livetv_repository_reading_channels_from, pl.name))
             if (pl.isStalker) {
                 val (groups, raw) = runCatching { StalkerCatalogCache.channels(pl.id) }.getOrNull() ?: continue
                 val titles = groups.associate { it.id to it.name }
@@ -1658,7 +1673,7 @@ internal object LiveTvRepository {
         for ((order, target) in targets.withIndex()) {
             val file = epgFile(target.fileId)
             if (!LiveTvFiles.exists(LiveTvDirs.EPG, file) && target.stalkerSource == null) continue
-            setStatus(loading = true, message = "Matching guide \"${target.name}\"" + (if (targets.size > 1) " (${order + 1} of ${targets.size})" else "") + "…")
+            setStatus(loading = true, message = if (targets.size > 1) getString(Res.string.livetv_repository_matching_guide_count, target.name, order + 1, targets.size) else getString(Res.string.livetv_repository_matching_guide, target.name))
             val src = target.fileId
             val pinnedHere = overrides.filterValues { it.sourceId == src }.entries.groupBy({ it.value.xmltvId }, { it.key })
             val idHits = HashMap<String, MutableSet<LiveChannel>>()
@@ -1836,12 +1851,12 @@ internal object LiveTvRepository {
             }
             if (carried > 0) REPORT.add("Guide: kept $carried shows from before that the new guide no longer lists (within Past Shows Kept)")
         }
-        setStatus(loading = true, message = "Storing the guide…")
+        setStatus(loading = true, message = getString(Res.string.livetv_repository_storing_guide))
         runCatching { EpgStore.replaceAll(guideFingerprint(settings, targets), programs, auto) }
             .onFailure {
                 REPORT.add("Guide couldn't be stored (${it.message?.take(120) ?: it::class.simpleName}): the stored guide stays as it was until the next update")
                 // Storage full: say so (a failure always gets its own message), and keep the guide from before.
-                if (isStorageFull(it)) guideStoreError = "The guide couldn't update. $STORAGE_FULL"
+                if (isStorageFull(it)) guideStoreError = getString(Res.string.livetv_repository_guide_update_storage_full)
             }
         _autoMatches.value = auto
         _epgLogos.value = logos
@@ -1984,7 +1999,7 @@ internal object LiveTvRepository {
         scope.launch {
             mutex.withLock {
                 runCatching {
-                    setStatus(loading = true, message = "Matching guide data…")
+                    setStatus(loading = true, message = getString(Res.string.livetv_repository_matching_guide_data))
                     buildPrograms(prefs.currentSettings(), collectEpgTargets())
                 }
                 _status.value = _status.value.copy(loading = false, loadedOnce = true)
@@ -2201,9 +2216,6 @@ internal object LiveTvRepository {
     }
 
     private const val HOUR = 60L * 60L * 1000L
-
-    /** The message when the phone ran out of storage during a guide update. */
-    private const val STORAGE_FULL = "Not enough storage space on this device. The guide from before is kept."
 
     /** Set when the matched guide couldn't be stored because storage is full (shown once the update ends). */
     @kotlin.concurrent.Volatile private var guideStoreError: String? = null

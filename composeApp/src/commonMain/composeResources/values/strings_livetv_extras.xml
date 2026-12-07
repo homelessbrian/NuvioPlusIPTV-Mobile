@@ -99,4 +99,19 @@
 <string name="livetv_sports_coming_up">Coming up</string>
 <string name="livetv_sports_recording_set">Recording set</string>
 <string name="livetv_sports_not_on_channels_narrow">Not on your\nchannels</string>
+<string name="livetv_repository_updating_playlist">Updating playlist "%1$s"…</string>
+<string name="livetv_repository_reading_channels">Reading channels…</string>
+<string name="livetv_repository_adding_from_one">Adding channels from "%1$s"…</string>
+<string name="livetv_repository_adding_from_many">Adding channels from %1$d new playlists…</string>
+<string name="livetv_repository_downloading_guide">Downloading guide "%1$s"…</string>
+<string name="livetv_repository_downloading_guide_size">Downloading guide "%1$s" (%2$s)…</string>
+<string name="livetv_repository_matching_guide_data">Matching guide data…</string>
+<string name="livetv_repository_reading_channels_from">Reading channels from "%1$s"…</string>
+<string name="livetv_repository_reading_channels_from_count">Reading channels from "%1$s" (%2$d of %3$d)…</string>
+<string name="livetv_repository_matching_guide">Matching guide "%1$s"…</string>
+<string name="livetv_repository_matching_guide_count">Matching guide "%1$s" (%2$d of %3$d)…</string>
+<string name="livetv_repository_storing_guide">Storing the guide…</string>
+<string name="livetv_repository_storage_full">Not enough storage space on this device. The guide from before is kept.</string>
+<string name="livetv_repository_guide_update_storage_full">The guide couldn't update. Not enough storage space on this device. The guide from before is kept.</string>
+<string name="livetv_repository_update_failed">Update failed</string>
 </resources>
