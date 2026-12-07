@@ -254,4 +254,21 @@
 <string name="livetv_rec_commercial_metadata_changed">Recording metadata changed; saved video kept unchanged</string>
 <string name="livetv_rec_commercial_stopped">Commercial check stopped; the saved video was kept unchanged</string>
 <string name="livetv_rec_commercial_check_stopped">The commercial check stopped; the saved video was kept unchanged</string>
+<string name="livetv_status_sync_up_to_date">Up to date.</string>
+<string name="livetv_status_sync_off">Off. Your saved copy stays saved.</string>
+<string name="livetv_status_sync_deleted">Deleted your saved Live TV setup from the cloud. This device keeps its own setup.</string>
+<string name="livetv_status_sync_no_earlier_copy">There is no earlier copy yet.</string>
+<string name="livetv_status_sync_restored_earlier_copy">Restored the earlier copy.</string>
+<string name="livetv_status_sync_saved_unreachable">Couldn\'t reach your saved setup. Try again.</string>
+<string name="livetv_status_sync_using_saved">Using your saved Live TV setup.</string>
+<string name="livetv_status_sync_combined">Combined with your saved setup.</string>
+<string name="livetv_status_sync_restored">Restored your Live TV setup.</string>
+<string name="livetv_status_sync_saved">Your Live TV setup is saved.</string>
+<string name="livetv_status_sync_incomplete">Couldn\'t finish syncing. Will try again.</string>
+<string name="livetv_status_sync_sign_in_again">Sign in to Nuvio again to sync.</string>
+<string name="livetv_status_sync_conflict">Your saved setup changed on another device. Try again.</string>
+<string name="livetv_status_sync_too_big">Your Live TV setup is too big to save to the cloud.</string>
+<string name="livetv_status_sync_limit">Too many saves today. Syncing continues tomorrow.</string>
+<string name="livetv_status_sync_unreachable">Couldn\'t reach sync. Will try again.</string>
+<string name="livetv_status_sync_local_settings">Couldn\'t prepare this phone\'s Live TV settings for sync. Try again.</string>
 </resources>
