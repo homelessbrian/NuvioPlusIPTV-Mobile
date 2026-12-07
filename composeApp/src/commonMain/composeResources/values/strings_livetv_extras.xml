@@ -293,4 +293,5 @@
 <string name="livetv_rec_problem_connection_open_failed">The recording connection could not be opened</string>
 <string name="livetv_rec_dir_not_owned">Recording directory is not owned by this device</string>
 <string name="livetv_rec_prepare_before_playback">Prepare this recording before playback</string>
+<string name="livetv_manage_your_group">Your group</string>
 </resources>
