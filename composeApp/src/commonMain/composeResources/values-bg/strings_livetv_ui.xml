@@ -179,4 +179,44 @@
     <string name="livetv_crash_report_loading">Четене на запазения отчет…</string>
     <string name="livetv_crash_report_empty">Все още не е запазен срив. В Android 11 и по-нови версии това проверява и предишните изходи от процеси на Android. По-старите версии на Android могат да показват само изключения, запазени след инсталирането на тази функция.</string>
     <string name="livetv_crash_report_failed">Запазеният доклад не можа да бъде прочетен. Затворете този прозорец и опитайте отново.</string>
+    <string name="livetv_country_us">Съединени щати</string>
+    <string name="livetv_country_ca">Канада</string>
+    <string name="livetv_country_gb">Великобритания</string>
+    <string name="livetv_country_ie">Ирландия</string>
+    <string name="livetv_country_au">Австралия</string>
+    <string name="livetv_country_nz">Нова Зеландия</string>
+    <string name="livetv_country_de">Германия</string>
+    <string name="livetv_country_fr">Франция</string>
+    <string name="livetv_country_es">Испания</string>
+    <string name="livetv_country_it">Италия</string>
+    <string name="livetv_country_nl">Нидерландия</string>
+    <string name="livetv_country_be">Белгия</string>
+    <string name="livetv_country_se">Швеция</string>
+    <string name="livetv_country_no">Норвегия</string>
+    <string name="livetv_country_dk">Дания</string>
+    <string name="livetv_country_fi">Финландия</string>
+    <string name="livetv_country_br">Бразилия</string>
+    <string name="livetv_country_mx">Мексико</string>
+    <string name="livetv_country_ar">Аржентина</string>
+    <string name="livetv_country_in">Индия</string>
+    <string name="livetv_country_jp">Япония</string>
+    <string name="livetv_country_kr">Южна Корея</string>
+    <string name="livetv_country_za">Южна Африка</string>
+    <string name="livetv_offset_hours">%1$s%2$d ч</string>
+    <string name="livetv_offset_hours_minutes">%1$s%2$d ч %3$d мин</string>
+    <string name="livetv_delete_source_title">%1$s „%2$s“?</string>
+    <string name="livetv_stream_format_auto">Автоматично</string>
+    <string name="livetv_playlist_default_name">Плейлист</string>
+    <string name="livetv_ui_mv_audio_selected">Избрано аудио</string>
+    <string name="livetv_ui_mv_change_pane">Смяна на панел %1$d</string>
+    <string name="livetv_ui_mv_clear_pane">Изчистване на панел %1$d</string>
+    <string name="livetv_ui_mv_close_controls">Затваряне на контролите на Multiview</string>
+    <plurals name="livetv_ui_hours_short">
+        <item quantity="one">%1$d ч</item>
+        <item quantity="other">%1$d ч</item>
+    </plurals>
+    <plurals name="livetv_ui_minutes_short">
+        <item quantity="one">%1$d мин</item>
+        <item quantity="other">%1$d мин</item>
+    </plurals>
 </resources>

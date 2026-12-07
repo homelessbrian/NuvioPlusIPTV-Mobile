@@ -497,4 +497,9 @@
         <item quantity="one">%dটি সেটিং</item>
         <item quantity="other">%dটি সেটিং</item>
     </plurals>
+    <string name="sharing_err_account_changed_review">অ্যাকাউন্ট বদলে গেছে। কপিটি আবার দেখে নিন।</string>
+    <string name="sharing_err_source_changed_review">সোর্সের সেটিংস বদলে গেছে। কপিটি আবার দেখে নিন।</string>
+    <string name="sharing_err_dest_changed_review">গন্তব্যের সেটিংস বদলে গেছে। কপিটি আবার দেখে নিন।</string>
+    <string name="sharing_err_account_changed_during_copy">কপি করার সময় অ্যাকাউন্ট বদলে গেছে।</string>
+    <string name="sharing_err_dest_profile_removed">একটি গন্তব্য প্রোফাইল সরিয়ে দেওয়া হয়েছে।</string>
 </resources>

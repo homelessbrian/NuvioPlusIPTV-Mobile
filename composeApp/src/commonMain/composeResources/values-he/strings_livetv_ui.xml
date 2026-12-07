@@ -185,4 +185,46 @@
     <string name="livetv_crash_report_loading">קורא את הדוח השמור…</string>
     <string name="livetv_crash_report_empty">עדיין לא נשמרה קריסה. ב-Android 11 ומעלה, זה גם בודק יציאות קודמות של תהליכים ב-Android. גרסאות Android ישנות יותר יכולות להציג רק חריגות שנשמרו אחרי שהתכונה הזו הותקנה.</string>
     <string name="livetv_crash_report_failed">לא ניתן היה לקרוא את הדוח השמור. יש לסגור את החלון הזה ולנסות שוב.</string>
+    <string name="livetv_country_us">ארצות הברית</string>
+    <string name="livetv_country_ca">קנדה</string>
+    <string name="livetv_country_gb">בריטניה</string>
+    <string name="livetv_country_ie">אירלנד</string>
+    <string name="livetv_country_au">אוסטרליה</string>
+    <string name="livetv_country_nz">ניו זילנד</string>
+    <string name="livetv_country_de">גרמניה</string>
+    <string name="livetv_country_fr">צרפת</string>
+    <string name="livetv_country_es">ספרד</string>
+    <string name="livetv_country_it">איטליה</string>
+    <string name="livetv_country_nl">הולנד</string>
+    <string name="livetv_country_be">בלגיה</string>
+    <string name="livetv_country_se">שוודיה</string>
+    <string name="livetv_country_no">נורווגיה</string>
+    <string name="livetv_country_dk">דנמרק</string>
+    <string name="livetv_country_fi">פינלנד</string>
+    <string name="livetv_country_br">ברזיל</string>
+    <string name="livetv_country_mx">מקסיקו</string>
+    <string name="livetv_country_ar">ארגנטינה</string>
+    <string name="livetv_country_in">הודו</string>
+    <string name="livetv_country_jp">יפן</string>
+    <string name="livetv_country_kr">דרום קוריאה</string>
+    <string name="livetv_country_za">דרום אפריקה</string>
+    <string name="livetv_offset_hours">%1$s%2$d שע׳</string>
+    <string name="livetv_offset_hours_minutes">%1$s%2$d שע׳ %3$d דק׳</string>
+    <string name="livetv_delete_source_title">%1$s \"%2$s\"?</string>
+    <string name="livetv_stream_format_auto">\"אוטומטי\"</string>
+    <string name="livetv_playlist_default_name">פלייליסט</string>
+    <string name="livetv_ui_mv_audio_selected">השמע נבחר</string>
+    <string name="livetv_ui_mv_change_pane">החלפת חלונית %1$d</string>
+    <string name="livetv_ui_mv_clear_pane">ניקוי חלונית %1$d</string>
+    <string name="livetv_ui_mv_close_controls">סגירת פקדי Multiview</string>
+    <plurals name="livetv_ui_hours_short">
+        <item quantity="one">%1$d שע׳</item>
+        <item quantity="two">שעתיים</item>
+        <item quantity="other">%1$d שע׳</item>
+    </plurals>
+    <plurals name="livetv_ui_minutes_short">
+        <item quantity="one">%1$d דק׳</item>
+        <item quantity="two">שתי דק׳</item>
+        <item quantity="other">%1$d דק׳</item>
+    </plurals>
 </resources>

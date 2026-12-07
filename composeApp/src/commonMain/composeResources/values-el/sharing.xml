@@ -497,4 +497,9 @@
         <item quantity="one">%d ρύθμιση</item>
         <item quantity="other">%d ρυθμίσεις</item>
     </plurals>
+    <string name="sharing_err_account_changed_review">Ο λογαριασμός άλλαξε. Ελέγξτε ξανά το αντίγραφο.</string>
+    <string name="sharing_err_source_changed_review">Οι ρυθμίσεις της πηγής άλλαξαν. Ελέγξτε ξανά το αντίγραφο.</string>
+    <string name="sharing_err_dest_changed_review">Οι ρυθμίσεις προορισμού άλλαξαν. Ελέγξτε ξανά το αντίγραφο.</string>
+    <string name="sharing_err_account_changed_during_copy">Ο λογαριασμός άλλαξε κατά τη διάρκεια της αντιγραφής.</string>
+    <string name="sharing_err_dest_profile_removed">Ένα προφίλ προορισμού καταργήθηκε.</string>
 </resources>

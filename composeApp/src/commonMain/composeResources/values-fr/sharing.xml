@@ -498,4 +498,9 @@
         <item quantity="many">%d paramètres</item>
         <item quantity="other">%d paramètres</item>
     </plurals>
+    <string name="sharing_err_account_changed_review">Le compte a changé. Vérifiez de nouveau la copie.</string>
+    <string name="sharing_err_source_changed_review">Les paramètres source ont changé. Vérifiez de nouveau la copie.</string>
+    <string name="sharing_err_dest_changed_review">Les paramètres de destination ont changé. Vérifiez de nouveau la copie.</string>
+    <string name="sharing_err_account_changed_during_copy">Le compte a changé pendant la copie.</string>
+    <string name="sharing_err_dest_profile_removed">Un profil de destination a été supprimé.</string>
 </resources>

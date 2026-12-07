@@ -496,4 +496,9 @@
     <plurals name="sharing_settings_count">
         <item quantity="other">%d 項設定</item>
     </plurals>
+    <string name="sharing_err_account_changed_review">帳號已更改。請重新檢查副本。</string>
+    <string name="sharing_err_source_changed_review">源設定已更改。請重新檢查副本。</string>
+    <string name="sharing_err_dest_changed_review">目標設定已更改。請重新檢查副本。</string>
+    <string name="sharing_err_account_changed_during_copy">複製過程中帳號已更改。</string>
+    <string name="sharing_err_dest_profile_removed">已刪除一個目標個人資料。</string>
 </resources>

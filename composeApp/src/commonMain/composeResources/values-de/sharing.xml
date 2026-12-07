@@ -497,4 +497,9 @@
         <item quantity="one">%d Einstellung</item>
         <item quantity="other">%d Einstellungen</item>
     </plurals>
+    <string name="sharing_err_account_changed_review">Das Konto hat sich geändert. Prüfe die Kopie noch einmal.</string>
+    <string name="sharing_err_source_changed_review">Die Quell-Einstellungen haben sich geändert. Prüfe die Kopie noch einmal.</string>
+    <string name="sharing_err_dest_changed_review">Die Ziel-Einstellungen haben sich geändert. Prüfe die Kopie noch einmal.</string>
+    <string name="sharing_err_account_changed_during_copy">Das Konto hat sich während des Kopierens geändert.</string>
+    <string name="sharing_err_dest_profile_removed">Ein Zielprofil wurde entfernt.</string>
 </resources>

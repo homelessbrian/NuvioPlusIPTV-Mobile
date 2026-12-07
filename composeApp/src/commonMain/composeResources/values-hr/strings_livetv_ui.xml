@@ -185,4 +185,46 @@
     <string name="livetv_crash_report_loading">Čita se spremljeno izvješće…</string>
     <string name="livetv_crash_report_empty">Nijedno rušenje još nije spremljeno. Na Androidu 11 i novijim verzijama ovime se provjeravaju i prethodni izlazi procesa Androida. Starije verzije Androida mogu prikazati samo iznimke spremljene nakon instalacije ove značajke.</string>
     <string name="livetv_crash_report_failed">Spremljeno izvješće nije bilo moguće pročitati. Zatvorite ovaj prozor i pokušajte ponovno.</string>
+    <string name="livetv_country_us">Sjedinjene Američke Države</string>
+    <string name="livetv_country_ca">Kanada</string>
+    <string name="livetv_country_gb">Ujedinjeno Kraljevstvo</string>
+    <string name="livetv_country_ie">Irska</string>
+    <string name="livetv_country_au">Australija</string>
+    <string name="livetv_country_nz">Novi Zeland</string>
+    <string name="livetv_country_de">Njemačka</string>
+    <string name="livetv_country_fr">Francuska</string>
+    <string name="livetv_country_es">Španjolska</string>
+    <string name="livetv_country_it">Italija</string>
+    <string name="livetv_country_nl">Nizozemska</string>
+    <string name="livetv_country_be">Belgija</string>
+    <string name="livetv_country_se">Švedska</string>
+    <string name="livetv_country_no">Norveška</string>
+    <string name="livetv_country_dk">Danska</string>
+    <string name="livetv_country_fi">Finska</string>
+    <string name="livetv_country_br">Brazil</string>
+    <string name="livetv_country_mx">Meksiko</string>
+    <string name="livetv_country_ar">Argentina</string>
+    <string name="livetv_country_in">Indija</string>
+    <string name="livetv_country_jp">Japan</string>
+    <string name="livetv_country_kr">Južna Koreja</string>
+    <string name="livetv_country_za">Južna Afrika</string>
+    <string name="livetv_offset_hours">%1$s%2$d h</string>
+    <string name="livetv_offset_hours_minutes">%1$s%2$d h %3$d min</string>
+    <string name="livetv_delete_source_title">%1$s „%2$s”?</string>
+    <string name="livetv_stream_format_auto">Auto</string>
+    <string name="livetv_playlist_default_name">Popis</string>
+    <string name="livetv_ui_mv_audio_selected">Zvuk odabran</string>
+    <string name="livetv_ui_mv_change_pane">Promijeni okvir %1$d</string>
+    <string name="livetv_ui_mv_clear_pane">Očisti okvir %1$d</string>
+    <string name="livetv_ui_mv_close_controls">Zatvori kontrole Multiviewa</string>
+    <plurals name="livetv_ui_hours_short">
+        <item quantity="one">%1$d h</item>
+        <item quantity="few">%1$d h</item>
+        <item quantity="other">%1$d h</item>
+    </plurals>
+    <plurals name="livetv_ui_minutes_short">
+        <item quantity="one">%1$d min</item>
+        <item quantity="few">%1$d min</item>
+        <item quantity="other">%1$d min</item>
+    </plurals>
 </resources>

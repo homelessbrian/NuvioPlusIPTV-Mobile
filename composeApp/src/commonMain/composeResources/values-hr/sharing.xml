@@ -498,4 +498,9 @@
         <item quantity="few">%d postavke</item>
         <item quantity="other">%d postavki</item>
     </plurals>
+    <string name="sharing_err_account_changed_review">Račun se promijenio. Ponovno pregledajte kopiju.</string>
+    <string name="sharing_err_source_changed_review">Postavke izvora su se promijenile. Ponovno pregledajte kopiju.</string>
+    <string name="sharing_err_dest_changed_review">Postavke odredišta su se promijenile. Ponovno pregledajte kopiju.</string>
+    <string name="sharing_err_account_changed_during_copy">Račun se promijenio tijekom kopiranja.</string>
+    <string name="sharing_err_dest_profile_removed">Profil odredišta je uklonjen.</string>
 </resources>

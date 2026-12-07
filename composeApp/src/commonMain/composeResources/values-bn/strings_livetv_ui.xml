@@ -179,4 +179,44 @@
     <string name="livetv_crash_report_loading">সেভ করা রিপোর্ট পড়া হচ্ছে…</string>
     <string name="livetv_crash_report_empty">এখনও কোনো ক্র্যাশ সেভ হয়নি। Android 11 ও নতুনে, এটি Android-এর আগের প্রসেস এক্সিটও দেখে। পুরোনো Android ভার্সন শুধু এই ফিচার ইনস্টল হওয়ার পর সেভ করা এক্সেপশন দেখাতে পারে।</string>
     <string name="livetv_crash_report_failed">সেভ করা রিপোর্ট পড়া যায়নি। এই উইন্ডো বন্ধ করে আবার চেষ্টা করুন।</string>
+    <string name="livetv_country_us">মার্কিন যুক্তরাষ্ট্র</string>
+    <string name="livetv_country_ca">কানাডা</string>
+    <string name="livetv_country_gb">যুক্তরাজ্য</string>
+    <string name="livetv_country_ie">আয়ারল্যান্ড</string>
+    <string name="livetv_country_au">অস্ট্রেলিয়া</string>
+    <string name="livetv_country_nz">নিউজিল্যান্ড</string>
+    <string name="livetv_country_de">জার্মানি</string>
+    <string name="livetv_country_fr">ফ্রান্স</string>
+    <string name="livetv_country_es">স্পেন</string>
+    <string name="livetv_country_it">ইতালি</string>
+    <string name="livetv_country_nl">নেদারল্যান্ডস</string>
+    <string name="livetv_country_be">বেলজিয়াম</string>
+    <string name="livetv_country_se">সুইডেন</string>
+    <string name="livetv_country_no">নরওয়ে</string>
+    <string name="livetv_country_dk">ডেনমার্ক</string>
+    <string name="livetv_country_fi">ফিনল্যান্ড</string>
+    <string name="livetv_country_br">ব্রাজিল</string>
+    <string name="livetv_country_mx">মেক্সিকো</string>
+    <string name="livetv_country_ar">আর্জেন্টিনা</string>
+    <string name="livetv_country_in">ভারত</string>
+    <string name="livetv_country_jp">জাপান</string>
+    <string name="livetv_country_kr">দক্ষিণ কোরিয়া</string>
+    <string name="livetv_country_za">দক্ষিণ আফ্রিকা</string>
+    <string name="livetv_offset_hours">%1$s%2$d ঘণ্টা</string>
+    <string name="livetv_offset_hours_minutes">%1$s%2$d ঘণ্টা %3$d মিনিট</string>
+    <string name="livetv_delete_source_title">%1$s \"%2$s\"?</string>
+    <string name="livetv_stream_format_auto">অটো</string>
+    <string name="livetv_playlist_default_name">প্লেলিস্ট</string>
+    <string name="livetv_ui_mv_audio_selected">অডিও বাছা হয়েছে</string>
+    <string name="livetv_ui_mv_change_pane">প্যানেল %1$d বদলান</string>
+    <string name="livetv_ui_mv_clear_pane">প্যানেল %1$d খালি করুন</string>
+    <string name="livetv_ui_mv_close_controls">মাল্টিভিউ নিয়ন্ত্রণ বন্ধ করুন</string>
+    <plurals name="livetv_ui_hours_short">
+        <item quantity="one">%1$d ঘ</item>
+        <item quantity="other">%1$d ঘ</item>
+    </plurals>
+    <plurals name="livetv_ui_minutes_short">
+        <item quantity="one">%1$d মি</item>
+        <item quantity="other">%1$d মি</item>
+    </plurals>
 </resources>
