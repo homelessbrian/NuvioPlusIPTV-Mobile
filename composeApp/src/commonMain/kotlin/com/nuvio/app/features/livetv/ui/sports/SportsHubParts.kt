@@ -79,6 +79,27 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.action_close
+import nuvio.composeapp.generated.resources.compose_search_clear
+import nuvio.composeapp.generated.resources.iptv_rec_watch
+import nuvio.composeapp.generated.resources.iptv_sports_live
+import nuvio.composeapp.generated.resources.iptv_sports_open
+import nuvio.composeapp.generated.resources.livetv_sports_all_leagues
+import nuvio.composeapp.generated.resources.livetv_sports_extra_channels
+import nuvio.composeapp.generated.resources.livetv_sports_full_table
+import nuvio.composeapp.generated.resources.livetv_sports_league_table
+import nuvio.composeapp.generated.resources.livetv_sports_live_count
+import nuvio.composeapp.generated.resources.livetv_sports_live_on_channels
+import nuvio.composeapp.generated.resources.livetv_sports_more_channels
+import nuvio.composeapp.generated.resources.livetv_sports_not_on_channels
+import nuvio.composeapp.generated.resources.livetv_sports_on_now
+import nuvio.composeapp.generated.resources.livetv_sports_search_hint
+import nuvio.composeapp.generated.resources.livetv_sports_table_team
+import nuvio.composeapp.generated.resources.livetv_sports_table_top4_note
+import nuvio.composeapp.generated.resources.livetv_sports_you_follow_team
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /*
  * The pieces of the Sports pages' new look (the user-suggested layout): the search bar, the big
@@ -95,12 +116,12 @@ internal fun SportsSearchBar(query: String, onQuery: (String) -> Unit, modifier:
     NuvioInputField(
         value = query,
         onValueChange = onQuery,
-        placeholder = "Search games, teams, leagues…",
+        placeholder = stringResource(Res.string.livetv_sports_search_hint),
         shape = CircleShape,
         modifier = modifier,
         trailingContent = {
             if (query.isNotEmpty()) {
-                IconButton(onClick = { onQuery("") }) { Icon(Icons.Filled.Close, contentDescription = "Clear search", tint = tokens.colors.textSecondary) }
+                IconButton(onClick = { onQuery("") }) { Icon(Icons.Filled.Close, contentDescription = stringResource(Res.string.compose_search_clear), tint = tokens.colors.textSecondary) }
             } else {
                 Icon(Icons.Filled.Search, contentDescription = null, tint = tokens.colors.textMuted)
             }
@@ -191,7 +212,7 @@ private fun FeaturedCard(
             )
             when (ev.state) {
                 GameState.LIVE -> {
-                    SportsBadge("● LIVE", SportsLiveRed)
+                    SportsBadge("● " + stringResource(Res.string.iptv_sports_live), SportsLiveRed)
                     if (showScore) SportsBadge(cornerStatus(ev, use24h, hideScores), Color(0xFFFFC24A), Color(0xFF1A1200))
                 }
                 GameState.POST -> SportsBadge(cornerStatus(ev, use24h, hideScores), Color.Black.copy(alpha = 0.35f))
@@ -221,9 +242,9 @@ private fun FeaturedCard(
             ev.state == GameState.POST -> null
             !found.isNullOrEmpty() -> {
                 val groups = SportsMatcher.groupCopies(found)
-                groups.first().first().channel.name + (if (groups.size > 1) " · +${groups.size - 1} channel${if (groups.size == 2) "" else "s"}" else "")
+                groups.first().first().channel.name + (if (groups.size > 1) " · " + pluralStringResource(Res.plurals.livetv_sports_extra_channels, groups.size - 1, groups.size - 1) else "")
             }
-            found != null -> "Not on your channels"
+            found != null -> stringResource(Res.string.livetv_sports_not_on_channels)
             else -> ev.broadcasts.take(2).joinToString(", ").ifBlank { null }
         }
         if (channelLine != null) {
@@ -248,7 +269,7 @@ private fun FeaturedTeam(side: Side, ev: SportsEvent, hideScores: Boolean, follo
         TeamLogo(side.team, 56.dp)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
             Text(side.rankedName, style = MaterialTheme.typography.titleSmall, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.weight(1f, fill = false))
-            if (followed) Icon(Icons.Filled.Star, contentDescription = "You follow this team", tint = Color(0xFFF5C400), modifier = Modifier.size(NuvioTokens.Icon.xs))
+            if (followed) Icon(Icons.Filled.Star, contentDescription = stringResource(Res.string.livetv_sports_you_follow_team), tint = Color(0xFFF5C400), modifier = Modifier.size(NuvioTokens.Icon.xs))
             OffenseMarker(side, sport, !hideScores && ev.state == GameState.LIVE, size = 20.dp)
         }
         if (sport == Sport.AMERICAN_FOOTBALL && !hideScores) side.record?.let {
@@ -286,7 +307,7 @@ internal fun LiveOnChannelsRow(
     Column(verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8)) {
             Icon(Icons.Filled.LiveTv, contentDescription = null, tint = tokens.colors.accent, modifier = Modifier.size(18.dp))
-            Text("Live on your channels", style = MaterialTheme.typography.titleSmall, color = tokens.colors.textPrimary, fontWeight = FontWeight.Bold)
+            Text(stringResource(Res.string.livetv_sports_live_on_channels), style = MaterialTheme.typography.titleSmall, color = tokens.colors.textPrimary, fontWeight = FontWeight.Bold)
             Text(games.size.toString(), style = MaterialTheme.typography.labelMedium, color = tokens.colors.textMuted)
         }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s10)) {
@@ -309,7 +330,7 @@ private fun LiveChannelCard(item: LiveOnChannel, now: Long, use24h: Boolean, hid
             .width(252.dp)
             .clip(tokens.shapes.card)
             .background(tokens.colors.surface)
-            .combinedClickable(onClick = { actions.onPlay(m.channel, ev.title) }, onLongClick = { actions.onOpenGame(ev) }, onClickLabel = "Watch")
+            .combinedClickable(onClick = { actions.onPlay(m.channel, ev.title) }, onLongClick = { actions.onOpenGame(ev) }, onClickLabel = stringResource(Res.string.iptv_rec_watch))
             .padding(NuvioTokens.Space.s12),
         verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8),
     ) {
@@ -319,11 +340,11 @@ private fun LiveChannelCard(item: LiveOnChannel, now: Long, use24h: Boolean, hid
                 Text(m.channel.name, style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val p = m.program
                 Text(
-                    if (p != null) sportsClock(p.startMs) + " – " + sportsClock(p.stopMs) else if (item.channels > 1) "+${item.channels - 1} more channel${if (item.channels == 2) "" else "s"}" else league?.name ?: "",
+                    if (p != null) sportsClock(p.startMs) + " – " + sportsClock(p.stopMs) else if (item.channels > 1) pluralStringResource(Res.plurals.livetv_sports_more_channels, item.channels - 1, item.channels - 1) else league?.name ?: "",
                     style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
-            SportsBadge("LIVE", SportsLiveRed)
+            SportsBadge(stringResource(Res.string.iptv_sports_live), SportsLiveRed)
         }
         if (sides.size == 2) {
             sides.forEach { s ->
@@ -343,8 +364,8 @@ private fun LiveChannelCard(item: LiveOnChannel, now: Long, use24h: Boolean, hid
         NuvioProgressBar(progress = progressOf(ev, now), height = NuvioTokens.Space.s3)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
             Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = tokens.colors.accent, modifier = Modifier.size(14.dp))
-            Text("Watch", style = MaterialTheme.typography.labelMedium, color = tokens.colors.accent, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            Text(if (showScore) cornerStatus(ev, use24h, hideScores) else "On now", style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1)
+            Text(stringResource(Res.string.iptv_rec_watch), style = MaterialTheme.typography.labelMedium, color = tokens.colors.accent, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text(if (showScore) cornerStatus(ev, use24h, hideScores) else stringResource(Res.string.livetv_sports_on_now), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1)
         }
     }
 }
@@ -372,7 +393,7 @@ internal fun LeagueGroupHeader(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clickable(onClickLabel = if (open) "Close" else "Open", onClick = onToggle)
+            .clickable(onClickLabel = if (open) stringResource(Res.string.action_close) else stringResource(Res.string.iptv_sports_open), onClick = onToggle)
             .padding(start = NuvioTokens.Space.s12),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s10),
@@ -380,11 +401,11 @@ internal fun LeagueGroupHeader(
         Icon(Icons.Filled.ExpandMore, contentDescription = null, tint = if (open) tokens.colors.textPrimary else tokens.colors.textMuted, modifier = Modifier.size(20.dp).rotate(if (open) 0f else -90f))
         LeagueMark(league, 26.dp)
         Text(name, style = MaterialTheme.typography.titleSmall, color = tokens.colors.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        if (live > 0) SportsBadge("$live live", SportsLiveRed)
+        if (live > 0) SportsBadge(stringResource(Res.string.livetv_sports_live_count, live), SportsLiveRed)
         if (onChannels != null && onChannels > 0) ChannelsBadge(onChannels)
         Text(total.toString(), style = MaterialTheme.typography.labelMedium, color = tokens.colors.textMuted, textAlign = TextAlign.End, modifier = Modifier.width(22.dp))
         if (onOpenLeague != null) {
-            IconButton(onClick = onOpenLeague) { Icon(Icons.Filled.ChevronRight, contentDescription = "Open $name", tint = tokens.colors.textMuted) }
+            IconButton(onClick = onOpenLeague) { Icon(Icons.Filled.ChevronRight, contentDescription = stringResource(Res.string.livetv_sports_open_name, name), tint = tokens.colors.textMuted) }
         } else Spacer(Modifier.width(NuvioTokens.Space.s12))
     }
 }
@@ -398,7 +419,7 @@ internal fun LeaguePickRow(leagues: List<League>, picked: String?, onPick: (Stri
         contentPadding = PaddingValues(horizontal = NuvioTokens.Space.s12),
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6),
     ) {
-        item(key = "all") { LeaguePill(null, "All leagues", picked == null) { onPick(null) } }
+        item(key = "all") { LeaguePill(null, stringResource(Res.string.livetv_sports_all_leagues), picked == null) { onPick(null) } }
         items(leagues, key = { it.id }) { l -> LeaguePill(l, l.name, picked == l.id) { onPick(l.id) } }
     }
 }
@@ -463,18 +484,18 @@ internal fun LeagueTablePreview(league: League, follows: SportsFollows, hideScor
         verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s2),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("${league.name} table", style = MaterialTheme.typography.titleSmall, color = tokens.colors.textPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(Res.string.livetv_sports_league_table, league.name), style = MaterialTheme.typography.titleSmall, color = tokens.colors.textPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Row(
                 modifier = Modifier.heightIn(min = 40.dp).clip(CircleShape).clickable(onClick = onFullTable).padding(horizontal = NuvioTokens.Space.s8),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Full table", style = MaterialTheme.typography.labelLarge, color = tokens.colors.accent, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(Res.string.livetv_sports_full_table), style = MaterialTheme.typography.labelLarge, color = tokens.colors.accent, fontWeight = FontWeight.SemiBold)
                 Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = tokens.colors.accent, modifier = Modifier.size(16.dp))
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 22.dp)) {
             Text("#", style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, modifier = Modifier.width(26.dp))
-            Text("Team", style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, modifier = Modifier.weight(1f))
+            Text(stringResource(Res.string.livetv_sports_table_team), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, modifier = Modifier.weight(1f))
             columns.forEach { c -> Text(c.label, style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, textAlign = TextAlign.End, modifier = Modifier.width(38.dp)) }
         }
         var last = 0
@@ -493,14 +514,14 @@ internal fun LeagueTablePreview(league: League, follows: SportsFollows, hideScor
                 }
                 Spacer(Modifier.width(NuvioTokens.Space.s8))
                 Text(r.shortName.ifBlank { r.name }, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textPrimary, fontWeight = if (mine) FontWeight.Bold else FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                if (mine) Icon(Icons.Filled.Star, contentDescription = "You follow this team", tint = Color(0xFFF5C400), modifier = Modifier.padding(start = NuvioTokens.Space.s4).size(12.dp))
+                if (mine) Icon(Icons.Filled.Star, contentDescription = stringResource(Res.string.livetv_sports_you_follow_team), tint = Color(0xFFF5C400), modifier = Modifier.padding(start = NuvioTokens.Space.s4).size(12.dp))
                 Spacer(Modifier.weight(1f))
                 columns.forEachIndexed { i, c ->
                     Text(r.values[c.key] ?: "–", style = MaterialTheme.typography.bodySmall, color = tokens.colors.textPrimary, fontWeight = if (i == columns.lastIndex) FontWeight.Bold else FontWeight.Normal, textAlign = TextAlign.End, modifier = Modifier.width(38.dp))
                 }
             }
         }
-        Text("Top 4 plus the teams you follow", style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, modifier = Modifier.padding(top = NuvioTokens.Space.s4))
+        Text(stringResource(Res.string.livetv_sports_table_top4_note), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, modifier = Modifier.padding(top = NuvioTokens.Space.s4))
     }
 }
 

@@ -45,4 +45,24 @@
     <item quantity="one">Showing %1$d league</item>
     <item quantity="other">Showing %1$d leagues</item>
 </plurals>
+<string name="livetv_sports_search_hint">Search games, teams, leagues…</string>
+<string name="livetv_sports_not_on_channels">Not on your channels</string>
+<string name="livetv_sports_you_follow_team">You follow this team</string>
+<string name="livetv_sports_live_on_channels">Live on your channels</string>
+<string name="livetv_sports_live_count">%1$d live</string>
+<string name="livetv_sports_open_name">Open %1$s</string>
+<string name="livetv_sports_all_leagues">All leagues</string>
+<string name="livetv_sports_league_table">%1$s table</string>
+<string name="livetv_sports_full_table">Full table</string>
+<string name="livetv_sports_table_team">Team</string>
+<string name="livetv_sports_table_top4_note">Top 4 plus the teams you follow</string>
+<string name="livetv_sports_on_now">On now</string>
+<plurals name="livetv_sports_extra_channels">
+    <item quantity="one">+%1$d channel</item>
+    <item quantity="other">+%1$d channels</item>
+</plurals>
+<plurals name="livetv_sports_more_channels">
+    <item quantity="one">+%1$d more channel</item>
+    <item quantity="other">+%1$d more channels</item>
+</plurals>
 </resources>
