@@ -304,4 +304,11 @@
 <string name="livetv_reminder_starting_now">Starting now</string>
 <string name="livetv_reminder_starting_in_minute">Starting in a minute</string>
 <string name="livetv_reminder_starting_in_minutes">Starting in %1$d minutes</string>
+<string name="livetv_sports_reminder_on_channel">On %1$s</string>
+<string name="livetv_sports_reminder_on_channel_open">On %1$s · Open plays it</string>
+<string name="livetv_sports_alert_goal">GOAL</string>
+<string name="livetv_sports_alert_score">SCORE</string>
+<string name="livetv_sports_alert_run">RUN</string>
+<string name="livetv_sports_alert_full_time">FULL TIME</string>
+<string name="livetv_sports_alert_final">FINAL</string>
 </resources>
