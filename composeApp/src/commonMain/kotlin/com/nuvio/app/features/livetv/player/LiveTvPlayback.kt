@@ -21,6 +21,7 @@ import com.nuvio.app.features.player.PlayerLaunchStore
 import com.nuvio.app.features.livetv.stalker.StalkerGateway
 import com.nuvio.app.features.livetv.sports.probe.SportsChannelChecks
 import com.nuvio.app.features.livetv.sports.probe.sportsProbeSupported
+import com.nuvio.app.features.livetv.ui.localizedGuideTitleSuspend
 import com.nuvio.app.features.livetv.ui.sports.stopSportsChannelPreview
 import com.nuvio.stalker.StalkerContentKind
 import com.nuvio.stalker.StalkerStreamRef
@@ -218,8 +219,8 @@ internal object LiveTvPlayback {
             logo = channel.logo,
             poster = channel.logo,
             streamTitle = channel.name,
-            streamSubtitle = nowTitle ?: channel.group,
-            pauseDescription = nowTitle,
+            streamSubtitle = nowTitle?.let { localizedGuideTitleSuspend(it) } ?: channel.group,
+            pauseDescription = nowTitle?.let { localizedGuideTitleSuspend(it) },
             providerName = channel.sourceName,
             providerAddonId = PROVIDER_ID,
             contentType = CONTENT_TYPE,
@@ -362,9 +363,9 @@ internal object LiveTvPlayback {
             }
             prefsRecordWatched(channel)
             return PlayerLaunchStore.put(PlayerLaunch(
-                profileId = profileId, title = com.nuvio.app.features.livetv.record.RecordingRules.shownTitle(program.title), sourceUrl = req.url, sourceHeaders = req.headers, stalkerMediaPolicy = req.mediaPolicy,
+                profileId = profileId, title = localizedGuideTitleSuspend(program.title), sourceUrl = req.url, sourceHeaders = req.headers, stalkerMediaPolicy = req.mediaPolicy,
                 streamType = req.streamType, logo = channel.logo, poster = program.icon ?: channel.logo,
-                streamTitle = com.nuvio.app.features.livetv.model.guideTitleWithSub(com.nuvio.app.features.livetv.record.RecordingRules.shownTitle(program.title), program.subTitle), streamSubtitle = channel.name, pauseDescription = program.descriptionText,
+                streamTitle = com.nuvio.app.features.livetv.model.guideTitleWithSub(localizedGuideTitleSuspend(program.title), program.subTitle), streamSubtitle = channel.name, pauseDescription = program.descriptionText,
                 providerName = channel.sourceName, providerAddonId = PROVIDER_ID, contentType = CONTENT_TYPE,
                 videoId = channel.key, parentMetaId = channel.key, parentMetaType = CONTENT_TYPE,
                 initialPositionMs = offsetMs.coerceAtLeast(0),
@@ -406,13 +407,13 @@ internal object LiveTvPlayback {
         prefs.recordWatched(channel.key)
         val launch = PlayerLaunch(
             profileId = profileId,
-            title = com.nuvio.app.features.livetv.record.RecordingRules.shownTitle(program.title),
+            title = localizedGuideTitleSuspend(program.title),
             sourceUrl = req.url,
             sourceHeaders = req.headers,
             streamType = req.streamType,
             logo = channel.logo,
             poster = program.icon ?: channel.logo,
-            streamTitle = com.nuvio.app.features.livetv.model.guideTitleWithSub(com.nuvio.app.features.livetv.record.RecordingRules.shownTitle(program.title), program.subTitle),
+            streamTitle = com.nuvio.app.features.livetv.model.guideTitleWithSub(localizedGuideTitleSuspend(program.title), program.subTitle),
             streamSubtitle = channel.name,
             pauseDescription = program.descriptionText,
             providerName = channel.sourceName,

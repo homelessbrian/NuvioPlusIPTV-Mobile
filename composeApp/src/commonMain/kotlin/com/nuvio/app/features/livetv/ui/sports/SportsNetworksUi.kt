@@ -58,6 +58,7 @@ import com.nuvio.app.features.livetv.sports.NetworkTile
 import com.nuvio.app.features.livetv.sports.SportsRepository
 import com.nuvio.app.features.livetv.sports.clockText
 import com.nuvio.app.features.livetv.ui.ChannelLogo
+import com.nuvio.app.features.livetv.ui.localizedGuideTitle
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.iptv_rec_watch
 import nuvio.composeapp.generated.resources.iptv_sports_network_no_guide_info
@@ -161,7 +162,7 @@ internal fun SportsNetworksTab(actions: SportsActions) {
 private fun nowText(tile: NetworkTile, onNow: Map<String, com.nuvio.app.features.livetv.data.NowNext>, use24h: Boolean): String {
     val lead = tile.lead ?: return stringResource(Res.string.livetv_sports_network_not_found)
     val nn = onNow[lead.key] ?: return stringResource(Res.string.iptv_sports_network_no_guide_info)
-    nn.now?.let { return com.nuvio.app.features.livetv.record.RecordingRules.shownTitle(it.title) }
+    nn.now?.let { return localizedGuideTitle(it.title) }
     nn.next?.let { return stringResource(Res.string.livetv_sports_next_at, clockText(it.startMs, use24h)) }
     return stringResource(Res.string.iptv_sports_network_no_guide_info)
 }

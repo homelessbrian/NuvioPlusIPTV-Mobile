@@ -16,6 +16,18 @@ internal object RecordingRename {
     const val COPYING = "A recording is being copied to the network folder. Try again after it finishes"
     const val FOLDER_CHANGED = "The network folder changed. Reopen this recording and try again"
 
+    /**
+     * The [problem] text as shown on screen: the three guard sentences are mapped to the
+     * phone's language. The sentinels themselves stay English, so rename results still
+     * compare by value (see LocalRecordingRenameTest) and the guards keep working.
+     */
+    fun displayProblem(problem: String, changed: String, copying: String, folderChanged: String): String = when (problem) {
+        CHANGED -> changed
+        COPYING -> copying
+        FOLDER_CHANGED -> folderChanged
+        else -> problem
+    }
+
     fun title(input: String): String? = input.trim().takeIf {
         it.isNotEmpty() && it.length <= MAX_TITLE_LENGTH && it.none { c -> c.code < 32 || c.code in 127..159 }
     }

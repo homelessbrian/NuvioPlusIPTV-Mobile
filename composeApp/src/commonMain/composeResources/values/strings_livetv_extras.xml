@@ -443,4 +443,8 @@
 <string name="livetv_sports_region_english_all">English (UK, US, Ireland, Canada, Australia)</string>
 <string name="livetv_sports_region_uk_short">UK</string>
 <string name="livetv_sports_region_usa_short">USA</string>
+<string name="livetv_rec_rename_changed">This recording changed. Reopen its options and try again</string>
+<string name="livetv_rec_rename_copying">A recording is being copied to the network folder. Try again after it finishes</string>
+<string name="livetv_rec_rename_folder_changed">The network folder changed. Reopen this recording and try again</string>
+<string name="livetv_guide_new_mark">(New)</string>
 </resources>

@@ -988,7 +988,7 @@ internal fun MainAppContent(
 
         fun openLiveChannel(channel: LiveChannel, nowTitle: String?) {
             pendingLiveTvLaunch.start(
-                prepare = { LiveTvPlayback.prepare(channel, activePlaybackProfileId, nowTitle?.let { com.nuvio.app.features.livetv.record.RecordingRules.shownTitle(it) }) },
+                prepare = { LiveTvPlayback.prepare(channel, activePlaybackProfileId, nowTitle) },
                 onPrepared = { result ->
                     result.onSuccess { launchId ->
                         if (launchId != null) navController.navigate(PlayerRoute(launchId = launchId, title = channel.name))
