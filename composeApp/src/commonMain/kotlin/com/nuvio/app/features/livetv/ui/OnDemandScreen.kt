@@ -97,6 +97,7 @@ import nuvio.composeapp.generated.resources.livetv_no_results
 import nuvio.composeapp.generated.resources.livetv_on_demand
 import nuvio.composeapp.generated.resources.livetv_vod_empty_body
 import nuvio.composeapp.generated.resources.livetv_vod_empty_title
+import nuvio.composeapp.generated.resources.livetv_vod_groups_count
 import nuvio.composeapp.generated.resources.livetv_vod_manage_groups
 import nuvio.composeapp.generated.resources.livetv_vod_movies
 import nuvio.composeapp.generated.resources.livetv_vod_recently_added
@@ -105,6 +106,7 @@ import nuvio.composeapp.generated.resources.livetv_vod_series
 import nuvio.composeapp.generated.resources.livetv_vod_sort
 import nuvio.composeapp.generated.resources.livetv_vod_options
 import nuvio.composeapp.generated.resources.livetv_vod_search_disabled
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val ROW_LIMIT = 24
@@ -158,11 +160,15 @@ internal fun OnDemandScreen(
     // Playlist dropdown: the providers that have On Demand titles; one pick limits every row to it.
     val allPlaylists by LiveTvPreferences.playlists.collectAsStateWithLifecycle()
     val savedPlaylist by PlaylistFilter.selected.collectAsStateWithLifecycle()
-    val playlistChoices = remember(categories, allPlaylists) {
+    // The count per playlist is cached; the "N groups" wording is resolved below so it can be translated.
+    val playlistGroupCounts = remember(categories, allPlaylists) {
         allPlaylists.mapNotNull { p ->
             val n = categories.count { it.playlistId == p.id }
-            if (n > 0) PlaylistChoice(p.id, p.name, if (n == 1) "1 group" else "$n groups") else null
+            if (n > 0) Triple(p.id, p.name, n) else null
         }
+    }
+    val playlistChoices = playlistGroupCounts.map { (id, name, n) ->
+        PlaylistChoice(id, name, pluralStringResource(Res.plurals.livetv_vod_groups_count, n, n))
     }
     val playlistId = PlaylistFilter.effective(savedPlaylist, playlistChoices.map { it.id })
     val otherPlaylists = remember(categories, playlistId) {
@@ -217,7 +223,7 @@ internal fun OnDemandScreen(
         PlaylistDropdown(
             choices = playlistChoices,
             selectedId = playlistId,
-            allDetail = categories.size.let { if (it == 1) "1 group" else "$it groups" },
+            allDetail = pluralStringResource(Res.plurals.livetv_vod_groups_count, categories.size, categories.size),
             onSelect = PlaylistFilter::select,
             modifier = Modifier.padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s4),
         )
