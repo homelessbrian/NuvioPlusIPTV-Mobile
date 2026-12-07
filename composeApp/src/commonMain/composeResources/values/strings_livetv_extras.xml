@@ -349,4 +349,11 @@
 <string name="livetv_calendar_recording_cancelled">Recording cancelled</string>
 <string name="livetv_calendar_channel_unavailable">That channel is no longer available in this profile</string>
 <string name="livetv_calendar_reminder_cancelled">Reminder cancelled</string>
+<string name="livetv_mv_single">Single</string>
+<string name="livetv_mv_dual">Dual</string>
+<string name="livetv_mv_triple">Triple</string>
+<string name="livetv_mv_quad">Quad</string>
+<string name="livetv_rec_capture_folder_unavailable">The recording folder is unavailable; saving to this device</string>
+<string name="livetv_rec_capture_not_prepared">The recording folder could not be prepared; no source connection was opened</string>
+<string name="livetv_rec_capture_finalize_failed">The recording folder could not be finalized; written parts were preserved (%1$s)</string>
 </resources>

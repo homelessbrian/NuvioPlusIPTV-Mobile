@@ -991,11 +991,14 @@ private fun LayoutChip(layout: MultiviewLayout, selected: Boolean, onClick: () -
 
 @Composable
 private fun multiviewLayoutLabel(layout: MultiviewLayout): String = when (layout) {
+    MultiviewLayout.SINGLE -> stringResource(Res.string.livetv_mv_single)
+    MultiviewLayout.DUAL -> stringResource(Res.string.livetv_mv_dual)
+    MultiviewLayout.TRIPLE -> stringResource(Res.string.livetv_mv_triple)
+    MultiviewLayout.QUAD -> stringResource(Res.string.livetv_mv_quad)
     MultiviewLayout.DUAL_STACKED -> stringResource(Res.string.livetv_mv_two_stacked)
     MultiviewLayout.TRIPLE_WIDE_TOP -> stringResource(Res.string.livetv_mv_three_top)
     MultiviewLayout.TRIPLE_BIG_LEFT -> stringResource(Res.string.livetv_mv_three_left)
     MultiviewLayout.QUAD_WIDE_TOP -> stringResource(Res.string.livetv_mv_four_top)
-    else -> layout.title
 }
 
 private const val RECONNECT_MARK_AFTER_MS = 4_000L
