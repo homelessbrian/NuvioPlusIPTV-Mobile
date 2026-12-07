@@ -323,4 +323,6 @@
 <string name="livetv_sports_live_scores_channel_desc">The score while a team you follow is playing</string>
 <string name="livetv_sports_live_scores_waiting">Waiting for the game</string>
 <string name="livetv_sports_live_scores_stop">Stop</string>
+<string name="livetv_rec_notification_title">Recording Live TV</string>
+<string name="livetv_rec_notification_fallback">Recording</string>
 </resources>
