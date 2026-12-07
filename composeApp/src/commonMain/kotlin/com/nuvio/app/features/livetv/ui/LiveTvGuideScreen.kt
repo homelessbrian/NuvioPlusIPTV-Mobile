@@ -135,7 +135,9 @@ import nuvio.composeapp.generated.resources.livetv_find_in_nuvio
 import nuvio.composeapp.generated.resources.livetv_find_in_nuvio_finding
 import nuvio.composeapp.generated.resources.livetv_find_in_nuvio_pick
 import nuvio.composeapp.generated.resources.livetv_reminder_set
+import nuvio.composeapp.generated.resources.livetv_ui_groups
 import nuvio.composeapp.generated.resources.livetv_watch_from_start
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val ChannelColumnWidth = 92.dp
@@ -173,12 +175,13 @@ fun LiveTvGuideScreen(
     val renameSources = remember(playlists) { playlists.associateBy { it.id } }
     val savedPlaylist by PlaylistFilter.selected.collectAsStateWithLifecycle()
     val allSections = state.sections.filter { it.channels.isNotEmpty() }
-    val playlistChoices = remember(allSections, playlists) {
+    val playlistGroupCounts = remember(allSections, playlists) {
         playlists.mapNotNull { p ->
             val n = allSections.count { it.group.sourceId == p.id }
-            if (n > 0) PlaylistChoice(p.id, p.name, if (n == 1) "1 group" else "$n groups") else null
+            if (n > 0) p to n else null
         }
     }
+    val playlistChoices = playlistGroupCounts.map { (p, n) -> PlaylistChoice(p.id, p.name, pluralStringResource(Res.plurals.livetv_ui_groups, n, n)) }
     val playlistId = PlaylistFilter.effective(savedPlaylist, playlistChoices.map { it.id })
     // Playlists with nothing in the guide because they're hidden: shown dimmed in the menu (not ones whose groups are only locked).
     val hiddenPlaylists = rememberHiddenPlaylists(playlists, remember(state.sections) { state.sections.mapNotNullTo(HashSet()) { it.group.sourceId } })
@@ -458,7 +461,7 @@ fun LiveTvGuideScreen(
                 PlaylistDropdown(
                     choices = playlistChoices,
                     selectedId = playlistId,
-                    allDetail = allSections.count { it.group.sourceId != null }.let { if (it == 1) "1 group" else "$it groups" },
+                    allDetail = allSections.count { it.group.sourceId != null }.let { pluralStringResource(Res.plurals.livetv_ui_groups, it, it) },
                     onSelect = PlaylistFilter::select,
                     compact = true,
                     hidden = hiddenPlaylists,
