@@ -356,4 +356,6 @@
 <string name="livetv_rec_capture_folder_unavailable">The recording folder is unavailable; saving to this device</string>
 <string name="livetv_rec_capture_not_prepared">The recording folder could not be prepared; no source connection was opened</string>
 <string name="livetv_rec_capture_finalize_failed">The recording folder could not be finalized; written parts were preserved (%1$s)</string>
+<string name="livetv_sports_your_game">Your game</string>
+<string name="livetv_sports_starting_soon">Starting soon</string>
 </resources>
