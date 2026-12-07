@@ -118,10 +118,14 @@ import nuvio.composeapp.generated.resources.livetv_calendar_record
 import nuvio.composeapp.generated.resources.livetv_calendar_cancel_recording
 import nuvio.composeapp.generated.resources.livetv_calendar_remind
 import nuvio.composeapp.generated.resources.livetv_calendar_cancel_reminder
+import nuvio.composeapp.generated.resources.livetv_calendar_channel_gone
+import nuvio.composeapp.generated.resources.livetv_calendar_channel_unavailable
 import nuvio.composeapp.generated.resources.livetv_calendar_choose_channel
 import nuvio.composeapp.generated.resources.livetv_calendar_pick_channel
 import nuvio.composeapp.generated.resources.livetv_calendar_rec_badge
+import nuvio.composeapp.generated.resources.livetv_calendar_recording_cancelled
 import nuvio.composeapp.generated.resources.livetv_calendar_reminder_badge
+import nuvio.composeapp.generated.resources.livetv_calendar_reminder_cancelled
 import nuvio.composeapp.generated.resources.livetv_calendar_recent_empty
 import nuvio.composeapp.generated.resources.livetv_calendar_recent_tab
 import nuvio.composeapp.generated.resources.livetv_calendar_shows
@@ -133,6 +137,7 @@ import nuvio.composeapp.generated.resources.livetv_calendar_unwatched_only
 import nuvio.composeapp.generated.resources.livetv_calendar_upcoming_tab
 import nuvio.composeapp.generated.resources.livetv_calendar_watched
 import nuvio.composeapp.generated.resources.livetv_calendar_week
+import nuvio.composeapp.generated.resources.livetv_reminder_set
 import nuvio.composeapp.generated.resources.livetv_weekday_fri
 import nuvio.composeapp.generated.resources.livetv_weekday_mon
 import nuvio.composeapp.generated.resources.livetv_weekday_sat
@@ -847,6 +852,11 @@ private fun EntrySheet(e: CalendarEntry, ownerProfile: Int, followed: Boolean, h
     val tokens = MaterialTheme.nuvio
     // Re-read the recording / reminder state after each change.
     val tick = notice
+    val recordChannelGoneText = stringResource(Res.string.livetv_calendar_channel_gone)
+    val recordingCancelledText = stringResource(Res.string.livetv_calendar_recording_cancelled)
+    val remindChannelUnavailableText = stringResource(Res.string.livetv_calendar_channel_unavailable)
+    val reminderSetText = stringResource(Res.string.livetv_reminder_set)
+    val reminderCancelledText = stringResource(Res.string.livetv_calendar_reminder_cancelled)
     val onNow = hits.firstOrNull { now in it.startMs until it.stopMs }
     val upcoming = hits.firstOrNull { it.stopMs > now }
     val isGame = e.kind == CalendarKind.GAME
@@ -871,14 +881,14 @@ private fun EntrySheet(e: CalendarEntry, ownerProfile: Int, followed: Boolean, h
                 NuvioBottomSheetActionRow(
                     title = stringResource(if (recording) Res.string.livetv_calendar_cancel_recording else Res.string.livetv_calendar_record) + " · " + upcoming.channelName,
                     icon = Icons.Filled.FiberManualRecord,
-                    onClick = { notice = CalendarGuide.record(e, upcoming) },
+                    onClick = { notice = CalendarGuide.record(e, upcoming, channelGoneText = recordChannelGoneText, recordingCancelledText = recordingCancelledText) },
                 )
                 if (upcoming.startMs > now) {
                     val reminded = remember(tick, upcoming) { CalendarGuide.isReminder(upcoming) }
                     NuvioBottomSheetActionRow(
                         title = stringResource(if (reminded) Res.string.livetv_calendar_cancel_reminder else Res.string.livetv_calendar_remind),
                         icon = Icons.Filled.Notifications,
-                        onClick = { notice = CalendarGuide.remind(e, upcoming) },
+                        onClick = { notice = CalendarGuide.remind(e, upcoming, channelUnavailableText = remindChannelUnavailableText, reminderSetText = reminderSetText, reminderCancelledText = reminderCancelledText) },
                     )
                 }
             }
@@ -900,7 +910,7 @@ private fun EntrySheet(e: CalendarEntry, ownerProfile: Int, followed: Boolean, h
                             selected = CalendarGuide.isRecording(h),
                             onClick = {
                                 if (live) close { LiveTvDeepLinks.handle(LiveTvDeepLinks.channelUrl(h.channelKey)) }
-                                else notice = CalendarGuide.record(e, h)
+                                else notice = CalendarGuide.record(e, h, channelGoneText = recordChannelGoneText, recordingCancelledText = recordingCancelledText)
                             },
                         )
                     }
