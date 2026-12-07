@@ -338,4 +338,11 @@
 <string name="livetv_mv_cannot_decode">This stream cannot be decoded. Try fewer panes or another channel.</string>
 <string name="livetv_mv_protected_stream">This protected stream could not be opened on this device.</string>
 <string name="livetv_mv_could_not_play">This channel could not be played. Select it again to retry.</string>
+<string name="livetv_rec_optimization_copy_saved">Converted copy saved; refresh recordings before further storage work</string>
+<string name="livetv_rec_optimization_cleanup_stopped">Converted to HEVC; original cleanup stopped and remaining parts were kept</string>
+<string name="livetv_files_server_not_found">Couldn\'t find the provider\'s server%1$s. Check the address, your internet, or try again later.</string>
+<string name="livetv_files_provider_timeout">The provider took too long to answer (timeout). It may be busy; try again later.</string>
+<string name="livetv_files_secure_connection_failed">Secure connection to the provider failed.</string>
+<string name="livetv_files_invalid_web_address">That isn\'t a valid web address.</string>
+<string name="livetv_od_could_not_open">The provider could not open this title. Check the source and VPN settings.</string>
 </resources>
