@@ -19,6 +19,19 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_od_other_category
+import nuvio.composeapp.generated.resources.livetv_od_uncategorized
+import nuvio.composeapp.generated.resources.livetv_xtream_account_expired
+import nuvio.composeapp.generated.resources.livetv_xtream_account_status
+import nuvio.composeapp.generated.resources.livetv_xtream_empty_response
+import nuvio.composeapp.generated.resources.livetv_xtream_login_failed
+import nuvio.composeapp.generated.resources.livetv_xtream_no_live_channels
+import nuvio.composeapp.generated.resources.livetv_xtream_not_api_response
+import nuvio.composeapp.generated.resources.livetv_xtream_reply_not_account
+import nuvio.composeapp.generated.resources.livetv_xtream_response_too_large
+import nuvio.composeapp.generated.resources.livetv_xtream_unnamed_channel
+import org.jetbrains.compose.resources.getString
 
 /** What player_api.php says about an account (user_info and server_info). */
 internal data class XtreamAccountInfo(
@@ -34,13 +47,13 @@ internal data class XtreamAccountInfo(
     val serverTimezone: String?
 ) {
     /** Why this login can't be used, in plain words, or null when it can. */
-    fun loginError(nowMs: Long = LiveTvClock.nowMs()): String? {
-        if (authFailed) return "Login failed: check the username and password"
-        if (status.isNotBlank() && !status.equals("Active", ignoreCase = true)) return "Account $status"
+    suspend fun loginError(nowMs: Long = LiveTvClock.nowMs()): String? {
+        if (authFailed) return getString(Res.string.livetv_xtream_login_failed)
+        if (status.isNotBlank() && !status.equals("Active", ignoreCase = true)) return getString(Res.string.livetv_xtream_account_status, status)
         val exp = account?.expiresAtMs ?: 0L
         if (exp > 0 && exp < nowMs) {
             val t = CivilTime.at(exp, LiveTvTimeZones.SYSTEM)
-            return "Account expired on ${t.year}-${t.month.toString().padStart(2, '0')}-${t.day.toString().padStart(2, '0')}"
+            return getString(Res.string.livetv_xtream_account_expired, "${t.year}-${t.month.toString().padStart(2, '0')}-${t.day.toString().padStart(2, '0')}")
         }
         return null
     }
@@ -98,9 +111,9 @@ internal class XtreamClient(
 
     /** Account details behind any player_api.php link (also one built from an M3U channel's link). */
     suspend fun accountInfo(apiUrl: String, userAgent: String): XtreamAccountInfo {
-        val info = parseObjectOrNull(getText(apiUrl, userAgent)) ?: error("Not an Xtream API response")
+        val info = parseObjectOrNull(getText(apiUrl, userAgent)) ?: error(getString(Res.string.livetv_xtream_not_api_response))
         val ui = info.optJSONObject("user_info")
-        if (ui == null && !info.containsKey("user_info")) error("Not an Xtream API response")
+        if (ui == null && !info.containsKey("user_info")) error(getString(Res.string.livetv_xtream_not_api_response))
         return XtreamAccountInfo(
             account = ui?.let { accountOf(it) },
             authFailed = ui?.optString("auth") == "0",
@@ -144,7 +157,7 @@ internal class XtreamClient(
      */
     suspend fun serverZone(host: String, user: String, pass: String, userAgent: String): Pair<String, String>? {
         val url = "$host/player_api.php?username=" + user.encodeURLParameter() + "&password=" + pass.encodeURLParameter()
-        val info = parseObjectOrNull(getText(url, userAgent)) ?: error("its reply wasn't the usual account details")
+        val info = parseObjectOrNull(getText(url, userAgent)) ?: error(getString(Res.string.livetv_xtream_reply_not_account))
         return ZoneFinder.fromServerInfo(info.optJSONObject("server_info"))
     }
 
@@ -190,12 +203,17 @@ internal class XtreamClient(
     /** get_live_streams, both as a list and as the TV app's keyed-object form. */
     suspend fun liveStreams(pl: PlaylistSource): List<XtreamLiveStream> {
         val out = ArrayList<XtreamLiveStream>()
+        // Names the panel didn't send get "Channel <id>" once the list is back, where
+        // getString can run; the callback itself can't resolve resources.
+        val unnamed = HashSet<String>()
         streamFlatObjects("${pl.xtreamApiUrl()}&action=get_live_streams", pl.userAgent) { f ->
             val streamId = f["stream_id"]
             if (streamId.isNullOrBlank()) return@streamFlatObjects
+            val rawName = f["name"]
+            if (rawName == null) unnamed += streamId
             out += XtreamLiveStream(
                 streamId = streamId,
-                name = (f["name"] ?: "Channel $streamId").replace("\n", " ").trim(),
+                name = (rawName ?: "").replace("\n", " ").trim(),
                 epgChannelId = f["epg_channel_id"],
                 icon = f["stream_icon"],
                 categoryId = f["category_id"],
@@ -207,7 +225,9 @@ internal class XtreamClient(
                     ?.take(256)?.replace('\n', ' ')?.replace('\r', ' '),
             )
         }
-        return out
+        return out.map { s ->
+            if (s.streamId in unnamed) s.copy(name = getString(Res.string.livetv_xtream_unnamed_channel, s.streamId)) else s
+        }
     }
 
     /**
@@ -226,6 +246,8 @@ internal class XtreamClient(
         val base = pl.xtreamBase()
         val user = pl.xtreamUsername.trim().encodeURLParameter()
         val pass = pl.xtreamPassword.trim().encodeURLParameter()
+        // Resolved once here: the channel loop below can't call getString.
+        val uncategorized = getString(Res.string.livetv_od_uncategorized)
         val out = StringBuilder(streams.size * 160 + 16)
         out.append("#EXTM3U\n")
         var count = 0
@@ -238,7 +260,7 @@ internal class XtreamClient(
                 attr("tvg-name", s.name)
                 attr("tvg-logo", s.icon)
                 attr("tvg-language", s.guideLanguage)
-                attr("group-title", categories[s.categoryId] ?: "Uncategorized")
+                attr("group-title", categories[s.categoryId] ?: uncategorized)
                 attr("tvg-chno", s.num)
                 if (s.tvArchive) {
                     attr("catchup", "xc")
@@ -250,7 +272,7 @@ internal class XtreamClient(
             count++
             if (count % 500 == 0) onProgress?.invoke(count)
         }
-        if (count == 0) error("The provider returned no live channels")
+        if (count == 0) error(getString(Res.string.livetv_xtream_no_live_channels))
         // The provider's own group order (as it lists its categories), kept for the group list;
         // names as the playlist reader will see them in group-title.
         val groupOrder = categories.values.map { it.replace("\n", " ").replace("\"", "'").split(';').first().trim() }.filter { it.isNotBlank() }.distinct()
@@ -273,10 +295,12 @@ internal class XtreamClient(
     /** get_vod_categories / get_series_categories, in the provider's order (blank names become "Other"). */
     suspend fun vodCategories(pl: PlaylistSource, series: Boolean): List<Pair<String, String>> {
         val action = if (series) "get_series_categories" else "get_vod_categories"
+        // Resolved once here: the mapping lambda below can't call getString.
+        val other = getString(Res.string.livetv_od_other_category)
         return runCatching {
             jsonArrayOf(getText("${pl.xtreamApiUrl()}&action=$action", pl.userAgent)).mapNotNull { e ->
                 val c = e as? JsonObject ?: return@mapNotNull null
-                c.optString("category_id") to c.optString("category_name").ifBlank { "Other" }
+                c.optString("category_id") to c.optString("category_name").ifBlank { other }
             }
         }.getOrDefault(emptyList())
     }
@@ -378,7 +402,7 @@ internal class XtreamClient(
             val code = response.status.value
             if (code !in 200..299) error(httpError(code))
             val text = readBoundedResponseBody(response.bodyAsChannel(), response.contentLength(), maxBytes)
-            if (text.isEmpty()) error("Empty response")
+            if (text.isEmpty()) error(getString(Res.string.livetv_xtream_empty_response))
             text
         }
 
@@ -396,10 +420,10 @@ internal class XtreamClient(
                 if (n == -1) break
                 if (n == 0) continue
                 total += n
-                if (total > API_MAX_BYTES) error("Response exceeds size limit")
+                if (total > API_MAX_BYTES) error(getString(Res.string.livetv_xtream_response_too_large))
                 scanner.feed(buffer, n)
             }
-            if (total == 0L) error("Empty response")
+            if (total == 0L) error(getString(Res.string.livetv_xtream_empty_response))
             scanner.finish()
         }
     }
