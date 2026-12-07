@@ -64,6 +64,9 @@ import nuvio.composeapp.generated.resources.livetv_sports_following
 import nuvio.composeapp.generated.resources.livetv_sports_games
 import nuvio.composeapp.generated.resources.livetv_sports_no_games_ahead
 import nuvio.composeapp.generated.resources.livetv_sports_no_table
+import nuvio.composeapp.generated.resources.livetv_sports_play_in
+import nuvio.composeapp.generated.resources.livetv_sports_playoff_line
+import nuvio.composeapp.generated.resources.livetv_sports_playoffs
 import nuvio.composeapp.generated.resources.livetv_sports_table
 import nuvio.composeapp.generated.resources.livetv_sports_table_updated
 import nuvio.composeapp.generated.resources.livetv_sports_view_conference
@@ -190,8 +193,8 @@ fun SportsLeagueScreen(
 @Composable
 private fun TableView(table: Standings, view: StandingsView, conference: String?, mine: Set<String>, onTeam: (StandingsRow) -> Unit) {
     val tokens = MaterialTheme.nuvio
-    val groups = table.view(view, conference)
-    val lines = table.playoffLines(view)
+    val groups = table.view(view, conference, leagueFallback = stringResource(Res.string.livetv_sports_view_league))
+    val lines = table.playoffLines(view, playoffLineLabel = stringResource(Res.string.livetv_sports_playoff_line), playoffsLabel = stringResource(Res.string.livetv_sports_playoffs), playInLabel = stringResource(Res.string.livetv_sports_play_in))
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = NuvioTokens.Space.s12, end = NuvioTokens.Space.s12, bottom = nuvioSafeBottomPadding(NuvioTokens.Space.s16)),

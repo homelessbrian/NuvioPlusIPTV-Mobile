@@ -111,14 +111,14 @@ data class Standings(
     fun tabGroups(name: String?): List<StandingsGroup> = tabName(name).let { t -> groups.filter { (it.parent ?: it.name) == t } }
 
     /** The groups for a view: divisions of one conference, a whole conference, or the league. */
-    fun view(view: StandingsView, conference: String?): List<StandingsGroup> {
+    fun view(view: StandingsView, conference: String?, leagueFallback: String = "League"): List<StandingsGroup> {
         if (groupTabs) return tabGroups(conference)
         if (!hasDivisions) return groups
         val conf = conference?.takeIf { it in conferences } ?: conferences.first()
         return when (view) {
             StandingsView.DIVISION -> groups.filter { it.parent == conf }
             StandingsView.CONFERENCE -> listOf(merged(conf, groups.filter { it.parent == conf }.flatMap { it.rows }, bySeed = true))
-            StandingsView.LEAGUE -> listOf(merged(SportsCatalog.league(leagueId)?.name ?: "League", groups.flatMap { it.rows }, bySeed = false))
+            StandingsView.LEAGUE -> listOf(merged(SportsCatalog.league(leagueId)?.name ?: leagueFallback, groups.flatMap { it.rows }, bySeed = false))
         }
     }
 
@@ -149,16 +149,21 @@ data class Standings(
      * Playoff lines for a merged conference (or league) view: after these places, a line
      * ("Playoffs", "Play-In"). Only for US leagues with seeds.
      */
-    fun playoffLines(view: StandingsView): List<Pair<Int, String>> {
+    fun playoffLines(
+        view: StandingsView,
+        playoffLineLabel: String = "Playoff line",
+        playoffsLabel: String = "Playoffs",
+        playInLabel: String = "Play-In",
+    ): List<Pair<Int, String>> {
         val conferenceView = (hasDivisions && view == StandingsView.CONFERENCE) || (!hasDivisions && groups.size > 1)
         val leagueView = !hasDivisions && groups.size == 1
         return when (leagueId) {
-            "football/nfl" -> if (conferenceView) listOf(7 to "Playoff line") else emptyList()
-            "basketball/nba" -> if (conferenceView) listOf(6 to "Playoffs", 10 to "Play-In") else emptyList()
-            "hockey/nhl" -> if (conferenceView) listOf(8 to "Playoff line") else emptyList()
-            "baseball/mlb" -> if (conferenceView) listOf(6 to "Playoff line") else emptyList()
-            "soccer/usa.1" -> if (conferenceView || groups.size > 1) listOf(9 to "Playoff line") else emptyList()
-            "basketball/wnba" -> if (leagueView || view == StandingsView.LEAGUE) listOf(8 to "Playoff line") else emptyList()
+            "football/nfl" -> if (conferenceView) listOf(7 to playoffLineLabel) else emptyList()
+            "basketball/nba" -> if (conferenceView) listOf(6 to playoffsLabel, 10 to playInLabel) else emptyList()
+            "hockey/nhl" -> if (conferenceView) listOf(8 to playoffLineLabel) else emptyList()
+            "baseball/mlb" -> if (conferenceView) listOf(6 to playoffLineLabel) else emptyList()
+            "soccer/usa.1" -> if (conferenceView || groups.size > 1) listOf(9 to playoffLineLabel) else emptyList()
+            "basketball/wnba" -> if (leagueView || view == StandingsView.LEAGUE) listOf(8 to playoffLineLabel) else emptyList()
             else -> emptyList()
         }
     }

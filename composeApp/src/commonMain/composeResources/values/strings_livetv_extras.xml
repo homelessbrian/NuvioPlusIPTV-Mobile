@@ -294,4 +294,7 @@
 <string name="livetv_rec_dir_not_owned">Recording directory is not owned by this device</string>
 <string name="livetv_rec_prepare_before_playback">Prepare this recording before playback</string>
 <string name="livetv_manage_your_group">Your group</string>
+<string name="livetv_sports_playoff_line">Playoff line</string>
+<string name="livetv_sports_playoffs">Playoffs</string>
+<string name="livetv_sports_play_in">Play-In</string>
 </resources>
