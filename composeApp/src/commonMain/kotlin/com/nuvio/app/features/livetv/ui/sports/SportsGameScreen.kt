@@ -1,6 +1,7 @@
 package com.nuvio.app.features.livetv.ui.sports
 
 import com.nuvio.app.features.livetv.ui.liveTvSideInsets
+import com.nuvio.app.features.livetv.ui.localizedGuideTitle
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -988,7 +989,7 @@ private fun Scoreboard(
                         ev.state == GameState.PRE && !hide && sport(ev) == Sport.AMERICAN_FOOTBALL ->
                             listOfNotNull(s.record, preGameLine(s, table, extras)).joinToString(" · ")
                         ev.state == GameState.PRE && !hide -> preGameLine(s, table, extras)
-                        !hide -> table?.placeText(s.team.id)?.substringBefore(" in ")?.let { listOfNotNull(it, s.record).joinToString(" · ") } ?: s.record
+                        !hide -> table?.placeParts(s.team.id)?.first?.let { listOfNotNull(it, s.record).joinToString(" · ") } ?: s.record
                         else -> null
                     }
                     Column(
@@ -1133,7 +1134,7 @@ internal fun SportsChannelRow(row: SportsChannelRowInfo, guide: GuideLine? = nul
                     tags.joinToString(" ").takeIf { it.isNotEmpty() },
                     m.channel.sourceName.takeIf { it.isNotBlank() },
                     guide?.takeIf { it.kind != GuideKind.NOW }?.detail
-                        ?: m.program?.let { p -> "${sportsClock(p.startMs)} ${com.nuvio.app.features.livetv.record.RecordingRules.shownTitle(p.title)}" } ?: m.how,
+                        ?: m.program?.let { p -> "${sportsClock(p.startMs)} ${localizedGuideTitle(p.title)}" } ?: m.how,
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )

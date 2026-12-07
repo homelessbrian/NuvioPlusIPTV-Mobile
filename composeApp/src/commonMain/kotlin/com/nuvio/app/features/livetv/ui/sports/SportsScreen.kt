@@ -134,6 +134,7 @@ import nuvio.composeapp.generated.resources.livetv_sports_open_all
 import nuvio.composeapp.generated.resources.livetv_sports_open_multiview
 import nuvio.composeapp.generated.resources.livetv_sports_video_cant_play_now
 import nuvio.composeapp.generated.resources.livetv_sports_pick_teams
+import nuvio.composeapp.generated.resources.livetv_sports_place_in
 import nuvio.composeapp.generated.resources.livetv_sports_refresh
 import nuvio.composeapp.generated.resources.livetv_sports_search
 import nuvio.composeapp.generated.resources.livetv_sports_settings
@@ -432,7 +433,7 @@ private fun MySportsRowHeader(
         team != null -> {
             val info = team.toTeamInfo()
             val found = tables[team.leagueId]?.find(team.teamId)?.second
-            val place = tables[team.leagueId]?.placeText(team.teamId)
+            val place = tables[team.leagueId]?.placeText(team.teamId) { o, w -> stringResource(Res.string.livetv_sports_place_in, o, w) }
             val form = found?.form?.takeLast(5)?.uppercase()?.toList()?.joinToString(" ")?.takeIf { it.isNotBlank() }
             Row(
                 modifier = Modifier

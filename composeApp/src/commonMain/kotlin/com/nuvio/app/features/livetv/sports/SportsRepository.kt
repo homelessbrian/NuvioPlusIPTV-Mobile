@@ -61,6 +61,11 @@ import nuvio.composeapp.generated.resources.iptv_sports_no_answer
 import nuvio.composeapp.generated.resources.iptv_sports_scores_unreachable
 import nuvio.composeapp.generated.resources.iptv_sports_shared_copy_not_yet
 import nuvio.composeapp.generated.resources.iptv_sports_shared_copy_out_of_date
+import nuvio.composeapp.generated.resources.livetv_sports_afcon_cant_qualify
+import nuvio.composeapp.generated.resources.livetv_sports_afcon_in_place
+import nuvio.composeapp.generated.resources.livetv_sports_afcon_qualified_finals
+import nuvio.composeapp.generated.resources.livetv_sports_afcon_qualified_hosts
+import nuvio.composeapp.generated.resources.livetv_sports_standings_group
 import org.jetbrains.compose.resources.getString
 
 /**
@@ -2188,9 +2193,19 @@ internal object SportsRepository {
         }
     }
 
-    private fun parseTable(league: League, raw: String, at: Long): Standings? = runCatching {
-        if (league.id.startsWith("tsdb/")) Standings.parseTsdb(league, raw, at) else Standings.parseEspn(league, raw, at)
+    private suspend fun parseTable(league: League, raw: String, at: Long): Standings? = runCatching {
+        val labels = standingsLabels()
+        if (league.id.startsWith("tsdb/")) Standings.parseTsdb(league, raw, at, labels) else Standings.parseEspn(league, raw, at, labels)
     }.getOrNull()?.takeIf { s -> s.groups.any { it.rows.isNotEmpty() } }
+
+    /** The table's words (AFCON zones, "Group A") in the language on screen. */
+    private suspend fun standingsLabels() = StandingsLabels(
+        afconQualified = getString(Res.string.livetv_sports_afcon_qualified_finals),
+        afconHosts = getString(Res.string.livetv_sports_afcon_qualified_hosts),
+        afconInPlace = getString(Res.string.livetv_sports_afcon_in_place),
+        afconOut = getString(Res.string.livetv_sports_afcon_cant_qualify),
+        groupTemplate = getString(Res.string.livetv_sports_standings_group),
+    )
 
     /** The tables My Sports' row headers need ("2nd in Premier League"): your teams' own leagues. */
     suspend fun loadTeamTables() {

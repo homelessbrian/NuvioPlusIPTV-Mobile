@@ -95,6 +95,7 @@ import nuvio.composeapp.generated.resources.livetv_sports_more_channels
 import nuvio.composeapp.generated.resources.livetv_sports_not_on_channels
 import nuvio.composeapp.generated.resources.livetv_sports_on_now
 import nuvio.composeapp.generated.resources.livetv_sports_search_hint
+import nuvio.composeapp.generated.resources.livetv_sports_standings_league
 import nuvio.composeapp.generated.resources.livetv_sports_table_team
 import nuvio.composeapp.generated.resources.livetv_sports_table_top4_note
 import nuvio.composeapp.generated.resources.livetv_sports_you_follow_team
@@ -476,7 +477,7 @@ internal fun LeagueTablePreview(league: League, follows: SportsFollows, hideScor
     val tables by repo.standings.collectAsStateWithLifecycle()
     LaunchedEffect(league.id) { runCatching { repo.standings(league.id) } }
     val table = tables[league.id] ?: return
-    val rows = remember(table, follows) { previewRows(table, follows) }
+    val rows = remember(table, follows) { previewRows(table, follows, stringResource(Res.string.livetv_sports_standings_league)) }
     if (rows.isEmpty()) return
     val columns = remember(table) { previewColumns(table) }
     Column(
@@ -526,10 +527,10 @@ internal fun LeagueTablePreview(league: League, follows: SportsFollows, hideScor
 }
 
 /** The whole league in one list (a merged view when it's split into divisions); none for one-table-per-conference leagues. */
-private fun previewRows(table: Standings, follows: SportsFollows): List<StandingsRow> {
+private fun previewRows(table: Standings, follows: SportsFollows, leagueFallback: String): List<StandingsRow> {
     if (table.groupTabs) return emptyList()
     val all = if (table.groups.size == 1) table.groups.first().rows
-        else table.view(StandingsView.LEAGUE, null).firstOrNull()?.rows.orEmpty()
+        else table.view(StandingsView.LEAGUE, null, leagueFallback).firstOrNull()?.rows.orEmpty()
     val top = all.sortedBy { it.pos }.take(4)
     val mine = all.filter { follows.followsTeam(table.leagueId, it.id) }
     return (top + mine).distinctBy { it.id }.sortedBy { it.pos }

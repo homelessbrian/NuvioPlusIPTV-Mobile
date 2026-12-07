@@ -488,4 +488,11 @@
 <string name="livetv_thumbs_msg_no_pictures">The server didn\'t send thumbnail pictures</string>
 <string name="livetv_thumbs_msg_format">This video\'s format can\'t make thumbnails on this device</string>
 <string name="livetv_thumbs_msg_open_failed">This video couldn\'t be opened for thumbnails</string>
+<string name="livetv_sports_afcon_qualified_finals">Qualified for the finals</string>
+<string name="livetv_sports_afcon_qualified_hosts">Qualified as hosts</string>
+<string name="livetv_sports_afcon_in_place">In a qualifying place</string>
+<string name="livetv_sports_afcon_cant_qualify">Can\'t qualify</string>
+<string name="livetv_sports_standings_group">Group %1$s</string>
+<string name="livetv_sports_place_in">%1$s in %2$s</string>
+<string name="livetv_sports_standings_league">League</string>
 </resources>
