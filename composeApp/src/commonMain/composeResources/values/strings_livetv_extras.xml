@@ -281,4 +281,16 @@
 <string name="livetv_xtream_response_too_large">Response exceeds size limit</string>
 <string name="livetv_xtream_unnamed_channel">Channel %1$s</string>
 <string name="livetv_od_other_category">Other</string>
+<string name="livetv_rec_channel_recordings">Live TV recordings</string>
+<string name="livetv_rec_channel_recordings_desc">Recordings starting, finishing or failing</string>
+<string name="livetv_rec_channel_reminders">Live TV reminders</string>
+<string name="livetv_rec_channel_reminders_desc">Shows and games you asked to be reminded about, and scores for teams you follow</string>
+<string name="livetv_rec_problem_playlist_too_large">The provider\'s HLS playlist is too large</string>
+<string name="livetv_rec_problem_error_page">The provider returned an error page instead of video</string>
+<string name="livetv_rec_problem_server_not_found">Couldn\'t find the provider\'s server</string>
+<string name="livetv_rec_problem_provider_timeout">The provider stopped sending (timeout)</string>
+<string name="livetv_rec_problem_server_unreachable">Couldn\'t connect to the provider\'s server</string>
+<string name="livetv_rec_problem_connection_open_failed">The recording connection could not be opened</string>
+<string name="livetv_rec_dir_not_owned">Recording directory is not owned by this device</string>
+<string name="livetv_rec_prepare_before_playback">Prepare this recording before playback</string>
 </resources>
