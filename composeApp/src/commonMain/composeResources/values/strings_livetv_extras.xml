@@ -114,4 +114,11 @@
 <string name="livetv_repository_storage_full">Not enough storage space on this device. The guide from before is kept.</string>
 <string name="livetv_repository_guide_update_storage_full">The guide couldn't update. Not enough storage space on this device. The guide from before is kept.</string>
 <string name="livetv_repository_update_failed">Update failed</string>
+<string name="livetv_weekday_mon">Mon</string>
+<string name="livetv_weekday_tue">Tue</string>
+<string name="livetv_weekday_wed">Wed</string>
+<string name="livetv_weekday_thu">Thu</string>
+<string name="livetv_weekday_fri">Fri</string>
+<string name="livetv_weekday_sat">Sat</string>
+<string name="livetv_weekday_sun">Sun</string>
 </resources>

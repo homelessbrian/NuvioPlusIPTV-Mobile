@@ -57,6 +57,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.nuvio.app.core.ui.Chip
 import com.nuvio.app.core.ui.NuvioBottomSheetActionRow
+import com.nuvio.app.core.i18n.localizedShortMonthName
 import com.nuvio.app.core.ui.NuvioBottomSheetDivider
 import com.nuvio.app.core.ui.NuvioModalBottomSheet
 import com.nuvio.app.core.ui.NuvioScreenHeader
@@ -132,6 +133,13 @@ import nuvio.composeapp.generated.resources.livetv_calendar_unwatched_only
 import nuvio.composeapp.generated.resources.livetv_calendar_upcoming_tab
 import nuvio.composeapp.generated.resources.livetv_calendar_watched
 import nuvio.composeapp.generated.resources.livetv_calendar_week
+import nuvio.composeapp.generated.resources.livetv_weekday_fri
+import nuvio.composeapp.generated.resources.livetv_weekday_mon
+import nuvio.composeapp.generated.resources.livetv_weekday_sat
+import nuvio.composeapp.generated.resources.livetv_weekday_sun
+import nuvio.composeapp.generated.resources.livetv_weekday_thu
+import nuvio.composeapp.generated.resources.livetv_weekday_tue
+import nuvio.composeapp.generated.resources.livetv_weekday_wed
 import org.jetbrains.compose.resources.stringResource
 import nuvio.composeapp.generated.resources.livetv_ui_cal_always_for
 import nuvio.composeapp.generated.resources.livetv_ui_cal_always_use
@@ -145,6 +153,29 @@ private enum class CalView { LIST, WEEK, MONTH }
 
 private const val DAY_MS = 24 * 3_600_000L
 private val WEEKDAYS = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+
+/**
+ * Localized 3-letter weekday for one of SportsDates' English abbreviations ("Mon".."Sun").
+ * WEEKDAYS itself stays English: the week/month math above looks its values up with indexOf.
+ */
+@Composable
+private fun localizedWeekdayLabel(abbr: String): String = when (abbr) {
+    "Mon" -> stringResource(Res.string.livetv_weekday_mon)
+    "Tue" -> stringResource(Res.string.livetv_weekday_tue)
+    "Wed" -> stringResource(Res.string.livetv_weekday_wed)
+    "Thu" -> stringResource(Res.string.livetv_weekday_thu)
+    "Fri" -> stringResource(Res.string.livetv_weekday_fri)
+    "Sat" -> stringResource(Res.string.livetv_weekday_sat)
+    "Sun" -> stringResource(Res.string.livetv_weekday_sun)
+    else -> abbr
+}
+
+/** "Mon 12" with both parts localized (months reuse localizedShortMonthName). */
+@Composable
+private fun localizedShortDay(ms: Long): String {
+    val t = CivilTime.at(ms, LiveTvTimeZones.SYSTEM)
+    return localizedWeekdayLabel(SportsDates.weekdayLabel(ms)) + " " + t.day
+}
 
 /**
  * The Calendar: upcoming episodes of the shows in your Library and watch history, and movie
@@ -286,8 +317,8 @@ internal fun CalendarScreen(
                     val startIndex = (WEEKDAYS.indexOf(SportsDates.weekdayLabel(today)) - (firstWeekday - 1) + 7) % 7
                     val days = List(7) { SportsDates.dayStart(-startIndex + weekOffset * 7 + it) }
                     GridHeader(
-                        label = SportsDates.shortDayLabel(days.first()) + " " + SportsDates.monthLabel(days.first()) + " – " +
-                            SportsDates.shortDayLabel(days.last()) + " " + SportsDates.monthLabel(days.last()),
+                        label = localizedShortDay(days.first()) + " " + localizedShortMonthName(CivilTime.at(days.first(), LiveTvTimeZones.SYSTEM).month) + " – " +
+                            localizedShortDay(days.last()) + " " + localizedShortMonthName(CivilTime.at(days.last(), LiveTvTimeZones.SYSTEM).month),
                         onPrev = { weekOffset -= 1 }, onNext = { weekOffset += 1 },
                     )
                     DayStrip(days, byDay, today, selectedDay) { selectedDay = it }
@@ -304,7 +335,7 @@ internal fun CalendarScreen(
                     val count = ((nextFirst - first + DAY_MS / 2) / DAY_MS).toInt()
                     val lead = (WEEKDAYS.indexOf(SportsDates.weekdayLabel(first)) - (firstWeekday - 1) + 7) % 7
                     GridHeader(
-                        label = SportsDates.monthLabel(first) + " " + y,
+                        label = localizedShortMonthName(CivilTime.at(first, LiveTvTimeZones.SYSTEM).month) + " " + y,
                         onPrev = { monthOffset -= 1 }, onNext = { monthOffset += 1 },
                     )
                     MonthGrid(lead, count, first, byDay, today, selectedDay, firstWeekday) { selectedDay = it }
@@ -388,14 +419,14 @@ private fun AgendaDay(day: Long, list: List<CalendarEntry>, today: Long, open: (
 private fun DateBadge(day: Long, today: Long, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.nuvio.colors
     val isToday = day == today
-    val weekday = if (isToday) stringResource(Res.string.calendar_today) else SportsDates.weekdayLabel(day)
+    val weekday = if (isToday) stringResource(Res.string.calendar_today) else localizedWeekdayLabel(SportsDates.weekdayLabel(day))
     Column(modifier = modifier.alpha(if (day < today) 0.55f else 1f), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(weekday.uppercase(), style = MaterialTheme.typography.labelMedium, color = if (isToday) colors.accent else colors.textMuted, maxLines = 1)
         Text(
             CivilTime.at(day, LiveTvTimeZones.SYSTEM).day.toString(), style = MaterialTheme.typography.headlineLarge,
             fontWeight = FontWeight.Bold, color = if (isToday) colors.accent else colors.textPrimary, maxLines = 1,
         )
-        Text(SportsDates.monthLabel(day).uppercase(), style = MaterialTheme.typography.labelMedium, color = colors.textMuted, maxLines = 1)
+        Text(localizedShortMonthName(CivilTime.at(day, LiveTvTimeZones.SYSTEM).month).uppercase(), style = MaterialTheme.typography.labelMedium, color = colors.textMuted, maxLines = 1)
     }
 }
 
@@ -438,7 +469,7 @@ private fun DayStrip(days: List<Long>, byDay: Map<Long, List<CalendarEntry>>, to
         days.forEach { d ->
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    SportsDates.weekdayLabel(d), style = MaterialTheme.typography.labelSmall,
+                    localizedWeekdayLabel(SportsDates.weekdayLabel(d)), style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.nuvio.colors.textMuted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
                 )
                 DayCell(d, byDay[d].orEmpty(), today, selected, onPick)
@@ -459,7 +490,7 @@ private fun MonthGrid(
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = NuvioTokens.Space.s12), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             repeat(7) { i ->
-                Text(WEEKDAYS[(firstWeekday - 1 + i) % 7], style = MaterialTheme.typography.labelMedium, color = tokens.colors.textMuted,
+                Text(localizedWeekdayLabel(WEEKDAYS[(firstWeekday - 1 + i) % 7]), style = MaterialTheme.typography.labelMedium, color = tokens.colors.textMuted,
                     textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.weight(1f))
             }
         }
