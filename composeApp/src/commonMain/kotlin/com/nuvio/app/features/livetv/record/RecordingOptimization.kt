@@ -28,6 +28,13 @@ import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_rec_optimization_cancelled
+import nuvio.composeapp.generated.resources.livetv_rec_optimization_converted
+import nuvio.composeapp.generated.resources.livetv_rec_optimization_could_not_finish
+import nuvio.composeapp.generated.resources.livetv_rec_optimization_status_unsaved
+import nuvio.composeapp.generated.resources.livetv_rec_optimization_waiting_idle
+import org.jetbrains.compose.resources.getString
 
 internal data class RecordingOptimizationState(val phase: String, val progress: Int = 0, val message: String? = null) {
     val pending: Boolean get() = phase == "PENDING" || phase == "CONVERTING"
@@ -91,11 +98,11 @@ internal object RecordingOptimization {
                             LiveTvLoadReport.add("Recording \"${rec.title}\": HEVC ${result.message ?: result.phase.lowercase()}")
                         } catch (cancelled: CancellationException) {
                             val published = LiveTvRecorder.recordings.value.firstOrNull { it.id == rec.id && it.dir == rec.dir }?.let { it.fileName != rec.fileName } == true
-                            if (published) set(rec, RecordingOptimizationState("DONE", 100, "Converted to HEVC"))
-                            else if (_state.value[rec.id]?.phase != "CANCELLED") set(rec, RecordingOptimizationState("PENDING", message = "Waiting until playback and recording are idle"))
+                            if (published) set(rec, RecordingOptimizationState("DONE", 100, LiveTvRecorder.text("Converted to HEVC") { getString(Res.string.livetv_rec_optimization_converted) }))
+                            else if (_state.value[rec.id]?.phase != "CANCELLED") set(rec, RecordingOptimizationState("PENDING", message = LiveTvRecorder.text("Waiting until playback and recording are idle") { getString(Res.string.livetv_rec_optimization_waiting_idle) }))
                             throw cancelled
                         } catch (failure: Exception) {
-                            set(rec, RecordingOptimizationState("FAILED", message = "Conversion could not finish; the saved recording was kept"))
+                            set(rec, RecordingOptimizationState("FAILED", message = getString(Res.string.livetv_rec_optimization_could_not_finish)))
                             LiveTvLoadReport.add("Recording \"${rec.title}\": HEVC conversion failed (${failure::class.simpleName ?: "conversion error"}); saved recording kept")
                         }
                     }
@@ -134,7 +141,7 @@ internal object RecordingOptimization {
 
     fun finished(rec: LiveTvRecording) {
         if (rec.status == RecordingStatus.DONE && LiveTvPreferences.currentSettings().recordingOptimization == "HEVC" && !NetworkLibrary.isNetwork(rec)) {
-            set(rec, RecordingOptimizationState("PENDING", message = "Waiting until playback and recording are idle"))
+            set(rec, RecordingOptimizationState("PENDING", message = LiveTvRecorder.text("Waiting until playback and recording are idle") { getString(Res.string.livetv_rec_optimization_waiting_idle) }))
         }
         start()
         wake.update { it + 1 }
@@ -149,12 +156,12 @@ internal object RecordingOptimization {
 
     fun retry(rec: LiveTvRecording) {
         if (rec.status != RecordingStatus.DONE || NetworkLibrary.isNetwork(rec)) return
-        set(rec, RecordingOptimizationState("PENDING", message = "Waiting until playback and recording are idle"))
+        set(rec, RecordingOptimizationState("PENDING", message = LiveTvRecorder.text("Waiting until playback and recording are idle") { getString(Res.string.livetv_rec_optimization_waiting_idle) }))
         start(); wake.update { it + 1 }
     }
 
     fun cancel(id: String) {
-        LiveTvRecorder.recordings.value.firstOrNull { it.id == id }?.let { set(it, RecordingOptimizationState("CANCELLED", message = "Conversion cancelled; the original recording was kept")) }
+        LiveTvRecorder.recordings.value.firstOrNull { it.id == id }?.let { set(it, RecordingOptimizationState("CANCELLED", message = LiveTvRecorder.text("Conversion cancelled; the original recording was kept") { getString(Res.string.livetv_rec_optimization_cancelled) })) }
         synchronized(lock) { if (activeId == id) active?.cancel() }
         NetworkUploads.kick(force = true)
     }
@@ -170,7 +177,7 @@ internal object RecordingOptimization {
     private fun set(rec: LiveTvRecording, state: RecordingOptimizationState) {
         // A failed marker write is terminal in this run; it must never block a valid recording's upload.
         val stored = runCatching { RecordingPlatform.writeText("${rec.dir}/${RecordingOptimizationMarker.FILE}", RecordingOptimizationMarker.encode(state)) }.isSuccess
-        _state.update { it + (rec.id to if (stored) state else RecordingOptimizationState("FAILED", message = "Could not save conversion status")) }
+        _state.update { it + (rec.id to if (stored) state else RecordingOptimizationState("FAILED", message = LiveTvRecorder.text("Could not save conversion status") { getString(Res.string.livetv_rec_optimization_status_unsaved) })) }
     }
 }
 

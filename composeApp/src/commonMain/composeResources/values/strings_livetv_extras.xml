@@ -187,4 +187,9 @@
     <item quantity="other">%1$d groups</item>
 </plurals>
 <string name="livetv_sports_live_upcoming">Live &amp; Upcoming</string>
+<string name="livetv_rec_optimization_waiting_idle">Waiting until playback and recording are idle</string>
+<string name="livetv_rec_optimization_could_not_finish">Conversion could not finish; the saved recording was kept</string>
+<string name="livetv_rec_optimization_converted">Converted to HEVC</string>
+<string name="livetv_rec_optimization_cancelled">Conversion cancelled; the original recording was kept</string>
+<string name="livetv_rec_optimization_status_unsaved">Could not save conversion status</string>
 </resources>
