@@ -56,6 +56,12 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.concurrent.Volatile
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.iptv_sports_no_answer
+import nuvio.composeapp.generated.resources.iptv_sports_scores_unreachable
+import nuvio.composeapp.generated.resources.iptv_sports_shared_copy_not_yet
+import nuvio.composeapp.generated.resources.iptv_sports_shared_copy_out_of_date
+import org.jetbrains.compose.resources.getString
 
 /**
  * Everything behind the Sports hub: today's games from ESPN (refreshed every 30 seconds while
@@ -943,7 +949,7 @@ internal object SportsRepository {
                 firstScoresReported = true
                 LiveTvLoadReport.add("Sports scores: ${due.size} leagues checked in ${LiveTvLoadReport.seconds(took)} s (${counts[0]} unchanged, ${counts[1] + counts[2]} read, ${counts[1]} of them ready-made, ${failed.size} failed)")
             }
-            _problem.value = if (failed.size >= due.size && due.isNotEmpty()) "Couldn't reach the scores service ($why). Showing what was saved." else null
+            _problem.value = if (failed.size >= due.size && due.isNotEmpty()) getString(Res.string.iptv_sports_scores_unreachable, why) else null
             _updatedAt.value = LiveTvClock.nowMs()
             saveCompactSeen()
             rebuildLiveScores()
@@ -1286,7 +1292,7 @@ internal object SportsRepository {
         }
         if (singles.isNotEmpty()) return singles
         runCatching { feeds.scoreboardDefaultRaw(l) }.getOrNull()?.let { return listOf(it) }
-        throw firstError ?: FeedError("no answer")
+        throw firstError ?: FeedError(getString(Res.string.iptv_sports_no_answer))
     }
 
     /** [l]'s scoreboard for [days] from the shared cache nuvio-data keeps; ESPN itself only for a day the cache hasn't reached. */
@@ -1306,8 +1312,8 @@ internal object SportsRepository {
         } else emptyList()
         val all = have + direct
         if (all.isEmpty()) {
-            val espn = espnWhy ?: if (feeds.espnRefused(now)) "HTTP 403" else "no answer"
-            val sharedWhy = read.problem ?: if (shared != null) "the shared copy is out of date" else "the shared copy didn't have it yet"
+            val espn = espnWhy ?: if (feeds.espnRefused(now)) "HTTP 403" else getString(Res.string.iptv_sports_no_answer)
+            val sharedWhy = read.problem ?: if (shared != null) getString(Res.string.iptv_sports_shared_copy_out_of_date) else getString(Res.string.iptv_sports_shared_copy_not_yet)
             throw FeedError("ESPN: $espn; $sharedWhy")
         }
         return all
