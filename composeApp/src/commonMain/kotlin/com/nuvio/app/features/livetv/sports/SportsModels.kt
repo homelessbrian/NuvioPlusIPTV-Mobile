@@ -4,30 +4,53 @@ import com.nuvio.app.features.livetv.data.liveTvJson
 import com.nuvio.app.features.livetv.model.EpgProgram
 import com.nuvio.app.features.livetv.model.LiveChannel
 import kotlinx.serialization.json.JsonObject
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_sports_american_football
+import nuvio.composeapp.generated.resources.livetv_sports_aussie_rules
+import nuvio.composeapp.generated.resources.livetv_sports_baseball
+import nuvio.composeapp.generated.resources.livetv_sports_basketball
+import nuvio.composeapp.generated.resources.livetv_sports_cricket
+import nuvio.composeapp.generated.resources.livetv_sports_darts
+import nuvio.composeapp.generated.resources.livetv_sports_fighting
+import nuvio.composeapp.generated.resources.livetv_sports_football
+import nuvio.composeapp.generated.resources.livetv_sports_gaelic_games
+import nuvio.composeapp.generated.resources.livetv_sports_golf
+import nuvio.composeapp.generated.resources.livetv_sports_handball
+import nuvio.composeapp.generated.resources.livetv_sports_hockey
+import nuvio.composeapp.generated.resources.livetv_sports_lacrosse
+import nuvio.composeapp.generated.resources.livetv_sports_netball
+import nuvio.composeapp.generated.resources.livetv_sports_other
+import nuvio.composeapp.generated.resources.livetv_sports_racing
+import nuvio.composeapp.generated.resources.livetv_sports_rugby
+import nuvio.composeapp.generated.resources.livetv_sports_snooker
+import nuvio.composeapp.generated.resources.livetv_sports_tennis
+import nuvio.composeapp.generated.resources.livetv_sports_volleyball
+import nuvio.composeapp.generated.resources.livetv_sports_wrestling
+import org.jetbrains.compose.resources.StringResource
 
 /** The sports the Sports page sorts everything into (the chips and the Pick Your Teams list). */
-enum class Sport(val label: String, val icon: String) {
-    AMERICAN_FOOTBALL("American Football", "🏈"),
-    BASKETBALL("Basketball", "🏀"),
-    HOCKEY("Hockey", "🏒"),
-    BASEBALL("Baseball", "⚾"),
-    FOOTBALL("Football", "⚽"),
-    RUGBY("Rugby", "🏉"),
-    FIGHTING("Fighting", "🥊"),
-    RACING("Racing", "🏁"),
-    GOLF("Golf", "⛳"),
-    TENNIS("Tennis", "🎾"),
-    CRICKET("Cricket", "🏏"),
-    DARTS("Darts", "🎯"),
-    SNOOKER("Snooker", "🎱"),
-    WRESTLING("Wrestling", "💪"),
-    AUSSIE_RULES("Aussie Rules", "🏉"),
-    VOLLEYBALL("Volleyball", "🏐"),
-    LACROSSE("Lacrosse", "🥍"),
-    GAELIC("Gaelic Games", "☘️"),
-    NETBALL("Netball", "🤾"),
-    HANDBALL("Handball", "🤾"),
-    OTHER("More Sports", "🏅");
+enum class Sport(val icon: String, val labelRes: StringResource) {
+    AMERICAN_FOOTBALL("🏈", Res.string.livetv_sports_american_football),
+    BASKETBALL("🏀", Res.string.livetv_sports_basketball),
+    HOCKEY("🏒", Res.string.livetv_sports_hockey),
+    BASEBALL("⚾", Res.string.livetv_sports_baseball),
+    FOOTBALL("⚽", Res.string.livetv_sports_football),
+    RUGBY("🏉", Res.string.livetv_sports_rugby),
+    FIGHTING("🥊", Res.string.livetv_sports_fighting),
+    RACING("🏁", Res.string.livetv_sports_racing),
+    GOLF("⛳", Res.string.livetv_sports_golf),
+    TENNIS("🎾", Res.string.livetv_sports_tennis),
+    CRICKET("🏏", Res.string.livetv_sports_cricket),
+    DARTS("🎯", Res.string.livetv_sports_darts),
+    SNOOKER("🎱", Res.string.livetv_sports_snooker),
+    WRESTLING("💪", Res.string.livetv_sports_wrestling),
+    AUSSIE_RULES("🏉", Res.string.livetv_sports_aussie_rules),
+    VOLLEYBALL("🏐", Res.string.livetv_sports_volleyball),
+    LACROSSE("🥍", Res.string.livetv_sports_lacrosse),
+    GAELIC("☘️", Res.string.livetv_sports_gaelic_games),
+    NETBALL("🤾", Res.string.livetv_sports_netball),
+    HANDBALL("🤾", Res.string.livetv_sports_handball),
+    OTHER("🏅", Res.string.livetv_sports_other);
 
     /** Home team first with "v" (UK style) instead of away team first with "at" (US style). */
     /** Scores are rare enough that each one is worth a pop-up (not basketball, where it would be every few seconds). */

@@ -763,7 +763,7 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
                     if (hasChannels) Chip(label = stringResource(Res.string.livetv_sports_fix_channel), selected = false, onClick = { fixing = true })
                     if (league != null && repo.mayHaveTable(league)) Chip(label = stringResource(Res.string.livetv_sports_match_table), selected = false, onClick = { actions.onOpenLeague(league) })
                     if (gameMatches.size > 1) {
-                        Chip(label = "🌐 " + ChannelRegions.shortName(settings.channelRegion), selected = settings.channelRegion.isNotBlank(), onClick = { regionPick = true })
+                        Chip(label = "🌐 " + stringResource(ChannelRegions.shortName(settings.channelRegion)), selected = settings.channelRegion.isNotBlank(), onClick = { regionPick = true })
                     }
                 }
             }
@@ -1437,7 +1437,7 @@ private fun RegionDialog(codes: Collection<String?>, current: String, onPick: (S
         Column(verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
             DialogOption(text = stringResource(Res.string.iptv_sports_region_all), description = pluralStringResource(Res.plurals.iptv_sports_region_channels_count, codes.size, codes.size), selected = current.isBlank(), onClick = { onPick("") })
             choices.forEach { (code, n) ->
-                DialogOption(text = ChannelRegions.name(code), description = if (n == 0) stringResource(Res.string.iptv_sports_none_for_game) else pluralStringResource(Res.plurals.iptv_sports_region_channels_count, n, n), selected = code == current, onClick = { onPick(code) })
+                DialogOption(text = stringResource(ChannelRegions.name(code)), description = if (n == 0) stringResource(Res.string.iptv_sports_none_for_game) else pluralStringResource(Res.plurals.iptv_sports_region_channels_count, n, n), selected = code == current, onClick = { onPick(code) })
             }
         }
         DialogButtons { DialogButton(text = stringResource(Res.string.action_cancel), onClick = onDismiss) }

@@ -212,7 +212,7 @@ internal fun PickYourTeamsSheet(
 
 @Composable
 private fun SportChip(sport: Sport, selected: Sport?, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Chip("${sport.icon}  ${sport.label}", selected = sport == selected, modifier = modifier, onClick = onClick)
+    Chip("${sport.icon}  ${stringResource(sport.labelRes)}", selected = sport == selected, modifier = modifier, onClick = onClick)
 }
 
 @Composable

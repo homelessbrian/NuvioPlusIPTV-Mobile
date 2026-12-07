@@ -169,7 +169,7 @@ internal fun SportsSearchTab(known: List<SportsEvent>, follows: SportsFollows, a
                 val followed = l.id in follows.pins || l.id in follows.leagues
                 FollowRow(
                     title = l.name,
-                    subtitle = l.sport.label + (if (l.kind == LeagueKind.TEAMS) " · " + stringResource(Res.string.livetv_sports_tap_to_browse_teams) else ""),
+                    subtitle = stringResource(l.sport.labelRes) + (if (l.kind == LeagueKind.TEAMS) " · " + stringResource(Res.string.livetv_sports_tap_to_browse_teams) else ""),
                     leading = { LeagueMark(l, 28.dp) },
                     followed = followed,
                     onToggle = { repo.togglePin(l.id) },
@@ -199,7 +199,7 @@ internal fun SportsSearchTab(known: List<SportsEvent>, follows: SportsFollows, a
                             modifier = Modifier.fillMaxWidth().clip(tokens.shapes.compactCard).clickable { open = !open }.padding(vertical = NuvioTokens.Space.s8),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(sport.icon + "  " + sport.label, style = MaterialTheme.typography.bodyLarge, color = tokens.colors.textPrimary, modifier = Modifier.weight(1f))
+                            Text(sport.icon + "  " + stringResource(sport.labelRes), style = MaterialTheme.typography.bodyLarge, color = tokens.colors.textPrimary, modifier = Modifier.weight(1f))
                             Text(SportsCatalog.all.count { it.sport == sport }.toString(), style = MaterialTheme.typography.labelMedium, color = tokens.colors.textMuted)
                         }
                         if (open) {
@@ -207,7 +207,7 @@ internal fun SportsSearchTab(known: List<SportsEvent>, follows: SportsFollows, a
                                 val followed = l.id in follows.pins || l.id in follows.leagues
                                 FollowRow(
                                     title = l.name,
-                                    subtitle = l.regions.takeIf { it.isNotEmpty() }?.joinToString(", ") { SportsCatalog.regionName(it) } ?: "",
+                                    subtitle = l.regions.takeIf { it.isNotEmpty() }?.joinToString(", ") { stringResource(SportsCatalog.regionName(it)) } ?: "",
                                     leading = { LeagueMark(l, 28.dp) },
                                     followed = followed,
                                     onToggle = { repo.togglePin(l.id) },
@@ -294,7 +294,7 @@ internal fun TeamPickerSheet(league: League, follows: SportsFollows, onOpenLeagu
             LeagueMark(league, 32.dp)
             Column(modifier = Modifier.weight(1f)) {
                 Text(league.name, style = MaterialTheme.typography.titleMedium, color = tokens.colors.textPrimary, fontWeight = FontWeight.SemiBold)
-                Text(league.sport.label, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted)
+                Text(stringResource(league.sport.labelRes), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted)
             }
             Chip(label = stringResource(if (followedLeague) Res.string.livetv_sports_following else Res.string.livetv_sports_follow_league), selected = followedLeague, onClick = { repo.togglePin(league.id) })
             if (repo.mayHaveTable(league)) Chip(label = stringResource(Res.string.livetv_sports_table), selected = false, onClick = { onDismiss(); onOpenLeague() })
@@ -381,7 +381,7 @@ internal fun SportsFollowingTab(follows: SportsFollows, actions: SportsActions, 
                         title = team?.name ?: league?.name ?: word?.let { "“$it”" } ?: key,
                         subtitle = when {
                             team != null -> SportsCatalog.league(team.leagueId)?.name ?: team.leagueId
-                            league != null -> league.sport.label
+                            league != null -> stringResource(league.sport.labelRes)
                             else -> stringResource(Res.string.livetv_sports_names)
                         },
                         leading = {
@@ -483,9 +483,9 @@ internal fun SportsSettingsSheet(settings: SportsSettings, onDismiss: () -> Unit
             SettingsGroupDivider(isTablet = false)
             SettingsSwitchRow(title = stringResource(Res.string.livetv_sports_only_my_channels), description = stringResource(Res.string.livetv_sports_only_my_channels_description), checked = settings.onlyOnMyChannels, isTablet = false, onCheckedChange = { on -> update { it.copy(onlyOnMyChannels = on) } })
             SettingsGroupDivider(isTablet = false)
-            SettingsNavigationRow(title = stringResource(Res.string.livetv_sports_region), description = SportsCatalog.regionName(SportsCatalog.regionOf(settings)), isTablet = false, onClick = { pickRegion = true })
+            SettingsNavigationRow(title = stringResource(Res.string.livetv_sports_region), description = stringResource(SportsCatalog.regionName(SportsCatalog.regionOf(settings))), isTablet = false, onClick = { pickRegion = true })
             SettingsGroupDivider(isTablet = false)
-            SettingsNavigationRow(title = stringResource(Res.string.livetv_sports_channels_from), description = ChannelRegions.name(settings.channelRegion), isTablet = false, onClick = { pickChannels = true })
+            SettingsNavigationRow(title = stringResource(Res.string.livetv_sports_channels_from), description = stringResource(ChannelRegions.name(settings.channelRegion)), isTablet = false, onClick = { pickChannels = true })
             SettingsGroupDivider(isTablet = false)
             SportsPreferredGroupsRow(settings = settings, isTablet = false)
             SettingsGroupDivider(isTablet = false)
@@ -498,9 +498,9 @@ internal fun SportsSettingsSheet(settings: SportsSettings, onDismiss: () -> Unit
     if (pickRegion) {
         DialogSurface(onDismissRequest = { pickRegion = false }, title = stringResource(Res.string.livetv_sports_region)) {
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
-                DialogOption(text = stringResource(Res.string.livetv_sports_automatic_region, SportsCatalog.regionName(SportsCatalog.deviceRegion())), selected = settings.region.isBlank(), onClick = { update { it.copy(region = "") }; pickRegion = false })
+                DialogOption(text = stringResource(Res.string.livetv_sports_automatic_region, stringResource(SportsCatalog.regionName(SportsCatalog.deviceRegion()))), selected = settings.region.isBlank(), onClick = { update { it.copy(region = "") }; pickRegion = false })
                 SportsCatalog.regions.forEach { (code, name) ->
-                    DialogOption(text = name, selected = settings.region == code, onClick = { update { it.copy(region = code) }; pickRegion = false })
+                    DialogOption(text = stringResource(name), selected = settings.region == code, onClick = { update { it.copy(region = code) }; pickRegion = false })
                 }
             }
             DialogButtons { DialogButton(text = stringResource(Res.string.action_cancel), onClick = { pickRegion = false }) }
@@ -510,7 +510,7 @@ internal fun SportsSettingsSheet(settings: SportsSettings, onDismiss: () -> Unit
         DialogSurface(onDismissRequest = { pickChannels = false }, title = stringResource(Res.string.livetv_sports_channels_from)) {
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
                 ChannelRegions.all.forEach { (code, name) ->
-                    DialogOption(text = name, selected = settings.channelRegion == code, onClick = { update { it.copy(channelRegion = code) }; pickChannels = false })
+                    DialogOption(text = stringResource(name), selected = settings.channelRegion == code, onClick = { update { it.copy(channelRegion = code) }; pickChannels = false })
                 }
             }
             DialogButtons { DialogButton(text = stringResource(Res.string.action_cancel), onClick = { pickChannels = false }) }

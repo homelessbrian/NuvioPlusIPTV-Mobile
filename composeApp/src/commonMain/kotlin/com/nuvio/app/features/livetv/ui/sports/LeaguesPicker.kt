@@ -98,9 +98,11 @@ internal fun LeaguesSheet(onDismiss: () -> Unit) {
     val ordered = remember(settings.region) { SportsCatalog.ordered(settings) }
     val onWhenOpened = remember { repo.activeLeagues(settings, follows).mapTo(HashSet()) { it.id } }
     val query = filter.trim()
-    val found = remember(query, ordered) {
+    // Resolved in the composable body: the search runs inside remember, where stringResource can't be called.
+    val sportLabels = Sport.entries.associateWith { stringResource(it.labelRes) }
+    val found = remember(query, ordered, sportLabels) {
         if (query.isEmpty()) emptyList()
-        else ordered.filter { it.name.contains(query, true) || it.short.contains(query, true) || it.sport.label.contains(query, true) }
+        else ordered.filter { it.name.contains(query, true) || it.short.contains(query, true) || sportLabels[it.sport]?.contains(query, true) == true }
     }
     val top = remember(ordered) { ordered.filter { it.id in onWhenOpened } }
     val more = remember(ordered) { ordered.filter { it.id !in onWhenOpened } }
@@ -163,7 +165,7 @@ private fun LeagueChoiceRow(league: League, settings: SportsSettings, followed: 
         LeagueMark(league, 28.dp)
         Column(modifier = Modifier.weight(1f)) {
             Text(league.name, style = MaterialTheme.typography.bodyLarge, color = tokens.colors.textPrimary, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(league.sport.label, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(league.sport.labelRes), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (following) {
             Text(stringResource(Res.string.livetv_sports_following), style = MaterialTheme.typography.labelMedium, color = tokens.colors.textMuted)

@@ -54,21 +54,36 @@ import com.nuvio.app.core.ui.NuvioTokens
 import com.nuvio.app.core.ui.nuvio
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.iptv_sports_live
+import nuvio.composeapp.generated.resources.iptv_sports_postponed
 import nuvio.composeapp.generated.resources.livetv_calendar_cancel_reminder
+import nuvio.composeapp.generated.resources.livetv_sports_all_day
 import nuvio.composeapp.generated.resources.livetv_sports_badge_ended
 import nuvio.composeapp.generated.resources.livetv_sports_badge_final
 import nuvio.composeapp.generated.resources.livetv_sports_badge_off
 import nuvio.composeapp.generated.resources.livetv_sports_batting
 import nuvio.composeapp.generated.resources.livetv_sports_coming_up
+import nuvio.composeapp.generated.resources.livetv_sports_ended
+import nuvio.composeapp.generated.resources.livetv_sports_final
 import nuvio.composeapp.generated.resources.livetv_sports_has_possession
 import nuvio.composeapp.generated.resources.livetv_sports_highlights
+import nuvio.composeapp.generated.resources.livetv_sports_in_days
+import nuvio.composeapp.generated.resources.livetv_sports_in_days_hours
+import nuvio.composeapp.generated.resources.livetv_sports_in_hours_mins
+import nuvio.composeapp.generated.resources.livetv_sports_in_min
 import nuvio.composeapp.generated.resources.livetv_sports_not_on_channels
 import nuvio.composeapp.generated.resources.livetv_sports_not_on_channels_narrow
 import nuvio.composeapp.generated.resources.livetv_sports_on_now
 import nuvio.composeapp.generated.resources.livetv_sports_recording_set
 import nuvio.composeapp.generated.resources.livetv_sports_remind
 import nuvio.composeapp.generated.resources.livetv_sports_reminded
+import nuvio.composeapp.generated.resources.livetv_sports_started_at
+import nuvio.composeapp.generated.resources.livetv_sports_starting
+import nuvio.composeapp.generated.resources.livetv_sports_starts
+import nuvio.composeapp.generated.resources.livetv_sports_today
+import nuvio.composeapp.generated.resources.livetv_sports_tomorrow
+import nuvio.composeapp.generated.resources.livetv_sports_yesterday
 import nuvio.composeapp.generated.resources.livetv_sports_you_follow_team
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.sports.EventSource
@@ -135,18 +150,20 @@ internal val SportsLiveRed = Color(0xFFE53935)
 
 // ------------------------------------------------------------------ words for times and states
 
+@Composable
 internal fun startLabel(ev: SportsEvent, use24h: Boolean): String = when {
     ev.hasTime -> clockText(ev.startMs, use24h)
-    ev.endMs != null && ev.endMs - ev.startMs > 20 * 3_600_000L -> "Starts"
-    else -> "All day"
+    ev.endMs != null && ev.endMs - ev.startMs > 20 * 3_600_000L -> stringResource(Res.string.livetv_sports_starts)
+    else -> stringResource(Res.string.livetv_sports_all_day)
 }
 
 /** What the corner of a card says: the game clock, "Started 1:00", "Final", or the start time. */
+@Composable
 internal fun cornerStatus(ev: SportsEvent, use24h: Boolean, hideScores: Boolean): String = when (ev.state) {
     GameState.LIVE -> if (!hideScores && ev.status != null && ev.source != EventSource.GUIDE && ev.hasScore) ev.status
-    else "Started " + clockText(ev.startMs, use24h)
-    GameState.POST -> if (ev.source == EventSource.GUIDE) "Ended" else (ev.status ?: "Final")
-    GameState.OFF -> ev.status ?: "Postponed"
+    else stringResource(Res.string.livetv_sports_started_at, clockText(ev.startMs, use24h))
+    GameState.POST -> if (ev.source == EventSource.GUIDE) stringResource(Res.string.livetv_sports_ended) else (ev.status ?: stringResource(Res.string.livetv_sports_final))
+    GameState.OFF -> ev.status ?: stringResource(Res.string.iptv_sports_postponed)
     GameState.PRE -> startLabel(ev, use24h)
 }
 
@@ -168,34 +185,41 @@ internal fun isMine(ev: SportsEvent, f: SportsFollows): Boolean =
         f.reminders.any { it.eventId == ev.id }
 
 /** "Today", "Tomorrow", "Yesterday", or "Sun 2 Nov". */
+@Composable
 internal fun dayWord(ms: Long, now: Long): String {
     val today = SportsDates.dayOf(now)
     val day = SportsDates.dayOf(ms)
     val diff = ((day - today) / 86_400_000L).toInt()
     return when (diff) {
-        0 -> "Today"
-        1 -> "Tomorrow"
-        -1 -> "Yesterday"
+        0 -> stringResource(Res.string.livetv_sports_today)
+        1 -> stringResource(Res.string.livetv_sports_tomorrow)
+        -1 -> stringResource(Res.string.livetv_sports_yesterday)
         else -> SportsDates.dayLabel(ms)
     }
 }
 
 /** "in 1 day 16 h", "in 5 h 20", "in 12 min". */
+@Composable
 internal fun countdownLabel(startMs: Long, now: Long): String {
     val m = ((startMs - now) / 60_000L).toInt()
     return when {
-        m <= 0 -> "Starting"
-        m < 60 -> "in $m min"
-        m < 24 * 60 -> "in ${m / 60} h ${m % 60}"
-        else -> { val d = m / (24 * 60); val h = (m % (24 * 60)) / 60; "in $d day${if (d == 1) "" else "s"}" + (if (h > 0) " $h h" else "") }
+        m <= 0 -> stringResource(Res.string.livetv_sports_starting)
+        m < 60 -> pluralStringResource(Res.plurals.livetv_sports_in_min, m, m)
+        m < 24 * 60 -> stringResource(Res.string.livetv_sports_in_hours_mins, m / 60, m % 60)
+        else -> {
+            val d = m / (24 * 60); val h = (m % (24 * 60)) / 60
+            if (h > 0) pluralStringResource(Res.plurals.livetv_sports_in_days_hours, d, d, h)
+            else pluralStringResource(Res.plurals.livetv_sports_in_days, d, d)
+        }
     }
 }
 
 /** When a game is, in a row card: "Today 7:30 PM", "Final", "2nd · 4:12". */
+@Composable
 internal fun whenLabel(ev: SportsEvent, now: Long, use24h: Boolean, hideScores: Boolean): String = when (ev.state) {
     GameState.LIVE -> cornerStatus(ev, use24h, hideScores)
-    GameState.POST -> (if (ev.source == EventSource.GUIDE) "Ended" else (ev.status ?: "Final")) + " · " + dayWord(ev.startMs, now)
-    GameState.OFF -> ev.status ?: "Postponed"
+    GameState.POST -> (if (ev.source == EventSource.GUIDE) stringResource(Res.string.livetv_sports_ended) else (ev.status ?: stringResource(Res.string.livetv_sports_final))) + " · " + dayWord(ev.startMs, now)
+    GameState.OFF -> ev.status ?: stringResource(Res.string.iptv_sports_postponed)
     GameState.PRE -> dayWord(ev.startMs, now) + (if (ev.hasTime) " " + clockText(ev.startMs, use24h) else "")
 }
 

@@ -393,4 +393,54 @@
 <string name="livetv_vod_sort_newest">Newest release</string>
 <string name="livetv_vod_sort_oldest">Oldest release</string>
 <string name="livetv_vod_sort_rating">Highest rated</string>
+<string name="livetv_sports_starts">Starts</string>
+<string name="livetv_sports_all_day">All day</string>
+<string name="livetv_sports_started_at">Started %1$s</string>
+<string name="livetv_sports_ended">Ended</string>
+<string name="livetv_sports_final">Final</string>
+<string name="livetv_sports_starting">Starting</string>
+<plurals name="livetv_sports_in_min">
+    <item quantity="one">in %1$d min</item>
+    <item quantity="other">in %1$d min</item>
+</plurals>
+<string name="livetv_sports_in_hours_mins">in %1$d h %2$d</string>
+<plurals name="livetv_sports_in_days">
+    <item quantity="one">in %1$d day</item>
+    <item quantity="other">in %1$d days</item>
+</plurals>
+<plurals name="livetv_sports_in_days_hours">
+    <item quantity="one">in %1$d day %2$d h</item>
+    <item quantity="other">in %1$d days %2$d h</item>
+</plurals>
+<string name="livetv_sports_row_live_now">Live Now</string>
+<string name="livetv_sports_row_schedule">Schedule</string>
+<string name="livetv_sports_row_coming_up">Coming Up</string>
+<string name="livetv_sports_row_this_week">This Week</string>
+<string name="livetv_sports_american_football">American Football</string>
+<string name="livetv_sports_basketball">Basketball</string>
+<string name="livetv_sports_hockey">Hockey</string>
+<string name="livetv_sports_baseball">Baseball</string>
+<string name="livetv_sports_football">Football</string>
+<string name="livetv_sports_rugby">Rugby</string>
+<string name="livetv_sports_fighting">Fighting</string>
+<string name="livetv_sports_racing">Racing</string>
+<string name="livetv_sports_golf">Golf</string>
+<string name="livetv_sports_tennis">Tennis</string>
+<string name="livetv_sports_cricket">Cricket</string>
+<string name="livetv_sports_darts">Darts</string>
+<string name="livetv_sports_snooker">Snooker</string>
+<string name="livetv_sports_wrestling">Wrestling</string>
+<string name="livetv_sports_aussie_rules">Aussie Rules</string>
+<string name="livetv_sports_volleyball">Volleyball</string>
+<string name="livetv_sports_lacrosse">Lacrosse</string>
+<string name="livetv_sports_gaelic_games">Gaelic Games</string>
+<string name="livetv_sports_netball">Netball</string>
+<string name="livetv_sports_handball">Handball</string>
+<string name="livetv_sports_other">More Sports</string>
+<string name="livetv_sports_region_australia_nz">Australia &amp; New Zealand</string>
+<string name="livetv_sports_region_other">Somewhere else</string>
+<string name="livetv_sports_language_portuguese">Portuguese</string>
+<string name="livetv_sports_region_english_all">English (UK, US, Ireland, Canada, Australia)</string>
+<string name="livetv_sports_region_uk_short">UK</string>
+<string name="livetv_sports_region_usa_short">USA</string>
 </resources>
