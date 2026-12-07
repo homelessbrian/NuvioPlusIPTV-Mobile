@@ -498,4 +498,9 @@
         <item quantity="few">%d setări</item>
         <item quantity="other">%d de setări</item>
     </plurals>
+    <string name="sharing_err_account_changed_review">Contul s-a schimbat. Verificați din nou copia.</string>
+    <string name="sharing_err_source_changed_review">Setările sursei s-au schimbat. Verificați din nou copia.</string>
+    <string name="sharing_err_dest_changed_review">Setările destinației s-au schimbat. Verificați din nou copia.</string>
+    <string name="sharing_err_account_changed_during_copy">Contul s-a schimbat în timpul copierii.</string>
+    <string name="sharing_err_dest_profile_removed">Un profil de destinație a fost eliminat.</string>
 </resources>

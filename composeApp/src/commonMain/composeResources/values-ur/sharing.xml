@@ -497,4 +497,9 @@
         <item quantity="one">%d ترتیبات</item>
         <item quantity="other">%d ترتیبات</item>
     </plurals>
+    <string name="sharing_err_account_changed_review">اکاؤنٹ بدل گیا ہے۔ کاپی دوبارہ دیکھیں۔</string>
+    <string name="sharing_err_source_changed_review">ماخذ کی ترتیبات بدل گئی ہیں۔ کاپی دوبارہ دیکھیں۔</string>
+    <string name="sharing_err_dest_changed_review">منزل کی ترتیبات بدل گئی ہیں۔ کاپی دوبارہ دیکھیں۔</string>
+    <string name="sharing_err_account_changed_during_copy">کاپی کے دوران اکاؤنٹ بدل گیا۔</string>
+    <string name="sharing_err_dest_profile_removed">منزل کا ایک پروفائل ہٹا دیا گیا۔</string>
 </resources>

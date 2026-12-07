@@ -497,4 +497,9 @@
         <item quantity="one">%d அமைப்பு</item>
         <item quantity="other">%d அமைப்புகள்</item>
     </plurals>
+    <string name="sharing_err_account_changed_review">அக்கவுண்ட் மாறிவிட்டது. நகலை மீண்டும் சரிபார்க்கவும்.</string>
+    <string name="sharing_err_source_changed_review">மூல அமைப்புகள் மாறிவிட்டன. நகலை மீண்டும் சரிபார்க்கவும்.</string>
+    <string name="sharing_err_dest_changed_review">இலக்கு அமைப்புகள் மாறிவிட்டன. நகலை மீண்டும் சரிபார்க்கவும்.</string>
+    <string name="sharing_err_account_changed_during_copy">நகலெடுக்கும்போது அக்கவுண்ட் மாறிவிட்டது.</string>
+    <string name="sharing_err_dest_profile_removed">இலக்கு சுயவிவரம் நீக்கப்பட்டது.</string>
 </resources>

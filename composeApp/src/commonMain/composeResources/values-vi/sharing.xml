@@ -496,4 +496,9 @@
     <plurals name="sharing_settings_count">
         <item quantity="other">%d cài đặt</item>
     </plurals>
+    <string name="sharing_err_account_changed_review">Tài khoản đã thay đổi. Xem lại bản sao.</string>
+    <string name="sharing_err_source_changed_review">Cài đặt nguồn đã thay đổi. Xem lại bản sao.</string>
+    <string name="sharing_err_dest_changed_review">Cài đặt đích đến đã thay đổi. Xem lại bản sao.</string>
+    <string name="sharing_err_account_changed_during_copy">Tài khoản đã thay đổi trong khi sao chép.</string>
+    <string name="sharing_err_dest_profile_removed">Một hồ sơ đích đến đã bị xóa.</string>
 </resources>

@@ -499,4 +499,9 @@
         <item quantity="many">%d налаштувань</item>
         <item quantity="other">%d налаштування</item>
     </plurals>
+    <string name="sharing_err_account_changed_review">Обліковий запис змінився. Перегляньте копію ще раз.</string>
+    <string name="sharing_err_source_changed_review">Налаштування джерела змінилися. Перегляньте копію ще раз.</string>
+    <string name="sharing_err_dest_changed_review">Налаштування призначення змінилися. Перегляньте копію ще раз.</string>
+    <string name="sharing_err_account_changed_during_copy">Обліковий запис змінився під час копіювання.</string>
+    <string name="sharing_err_dest_profile_removed">Профіль призначення було видалено.</string>
 </resources>

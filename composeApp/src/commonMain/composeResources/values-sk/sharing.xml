@@ -499,4 +499,9 @@
         <item quantity="many">%d nastavení</item>
         <item quantity="other">%d nastavení</item>
     </plurals>
+    <string name="sharing_err_account_changed_review">Účet sa zmenil. Skontrolujte kópiu znova.</string>
+    <string name="sharing_err_source_changed_review">Nastavenia zdroja sa zmenili. Skontrolujte kópiu znova.</string>
+    <string name="sharing_err_dest_changed_review">Nastavenia cieľa sa zmenili. Skontrolujte kópiu znova.</string>
+    <string name="sharing_err_account_changed_during_copy">Účet sa počas kopírovania zmenil.</string>
+    <string name="sharing_err_dest_profile_removed">Profil cieľa bol odstránený.</string>
 </resources>

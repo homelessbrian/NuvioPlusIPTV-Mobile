@@ -173,4 +173,42 @@
     <string name="livetv_crash_report_loading">正在读取保存的报告…</string>
     <string name="livetv_crash_report_empty">尚未保存任何崩溃。在 Android 11 及更新版本上，还会检查 Android 之前的进程退出记录。较旧的 Android 版本只能显示安装此功能后保存的异常。</string>
     <string name="livetv_crash_report_failed">无法读取保存的报告。请关闭此窗口后重试。</string>
+    <string name="livetv_country_us">美国</string>
+    <string name="livetv_country_ca">加拿大</string>
+    <string name="livetv_country_gb">英国</string>
+    <string name="livetv_country_ie">爱尔兰</string>
+    <string name="livetv_country_au">澳大利亚</string>
+    <string name="livetv_country_nz">新西兰</string>
+    <string name="livetv_country_de">德国</string>
+    <string name="livetv_country_fr">法国</string>
+    <string name="livetv_country_es">西班牙</string>
+    <string name="livetv_country_it">意大利</string>
+    <string name="livetv_country_nl">荷兰</string>
+    <string name="livetv_country_be">比利时</string>
+    <string name="livetv_country_se">瑞典</string>
+    <string name="livetv_country_no">挪威</string>
+    <string name="livetv_country_dk">丹麦</string>
+    <string name="livetv_country_fi">芬兰</string>
+    <string name="livetv_country_br">巴西</string>
+    <string name="livetv_country_mx">墨西哥</string>
+    <string name="livetv_country_ar">阿根廷</string>
+    <string name="livetv_country_in">印度</string>
+    <string name="livetv_country_jp">日本</string>
+    <string name="livetv_country_kr">韩国</string>
+    <string name="livetv_country_za">南非</string>
+    <string name="livetv_offset_hours">%1$s%2$d 小时</string>
+    <string name="livetv_offset_hours_minutes">%1$s%2$d 小时 %3$d 分钟</string>
+    <string name="livetv_delete_source_title">%1$s“%2$s”？</string>
+    <string name="livetv_stream_format_auto">\"自动\"</string>
+    <string name="livetv_playlist_default_name">播放列表</string>
+    <string name="livetv_ui_mv_audio_selected">已选择音频</string>
+    <string name="livetv_ui_mv_change_pane">更换窗格 %1$d</string>
+    <string name="livetv_ui_mv_clear_pane">清空窗格 %1$d</string>
+    <string name="livetv_ui_mv_close_controls">关闭多画面控制</string>
+    <plurals name="livetv_ui_hours_short">
+        <item quantity="other">%1$d 小时</item>
+    </plurals>
+    <plurals name="livetv_ui_minutes_short">
+        <item quantity="other">%1$d 分钟</item>
+    </plurals>
 </resources>
