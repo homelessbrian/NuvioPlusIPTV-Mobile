@@ -36,9 +36,13 @@ import nuvio.composeapp.generated.resources.livetv_rec_optimization_status_unsav
 import nuvio.composeapp.generated.resources.livetv_rec_optimization_waiting_idle
 import org.jetbrains.compose.resources.getString
 
-internal data class RecordingOptimizationState(val phase: String, val progress: Int = 0, val message: String? = null) {
+internal data class RecordingOptimizationState(val phase: String, val progress: Int = 0, val message: String? = null, val reasonCode: String? = null) {
     val pending: Boolean get() = phase == "PENDING" || phase == "CONVERTING"
 }
+
+/** Display text for a stored optimization state: resolves a stored skip-reason code, else the stored message. */
+internal suspend fun RecordingOptimizationState.displayMessage(): String =
+    reasonCode?.let { hevcSkipReasonResource(it) }?.let { getString(it) } ?: message ?: phase.lowercase()
 
 /** A persistent, per-recording marker. Old recordings are never silently added to the queue. */
 internal object RecordingOptimizationMarker {
@@ -48,10 +52,10 @@ internal object RecordingOptimizationMarker {
         val o = parseObject(raw)
         val phase = o.optString("phase")
         if (phase !in setOf("PENDING", "CONVERTING", "DONE", "SKIPPED", "CANCELLED", "FAILED")) return null
-        RecordingOptimizationState(if (phase == "CONVERTING") "PENDING" else phase, message = o.optString("message").takeIf(String::isNotBlank))
+        RecordingOptimizationState(if (phase == "CONVERTING") "PENDING" else phase, message = o.optString("message").takeIf(String::isNotBlank), reasonCode = o.optString("reason").takeIf(String::isNotBlank))
     }.getOrNull()
     fun encode(state: RecordingOptimizationState): String = buildJsonObject {
-        put("version", 1); put("phase", state.phase); state.message?.let { put("message", it.take(1000)) }
+        put("version", 1); put("phase", state.phase); state.message?.let { put("message", it.take(1000)) }; state.reasonCode?.let { put("reason", it) }
     }.toString()
 }
 
@@ -95,7 +99,7 @@ internal object RecordingOptimization {
                                 _state.update { it + (rec.id to RecordingOptimizationState("CONVERTING", progress.coerceIn(0, 99))) }
                             }
                             set(rec, result)
-                            LiveTvLoadReport.add("Recording \"${rec.title}\": HEVC ${result.message ?: result.phase.lowercase()}")
+                            LiveTvLoadReport.add("Recording \"${rec.title}\": HEVC ${result.displayMessage()}")
                         } catch (cancelled: CancellationException) {
                             val published = LiveTvRecorder.recordings.value.firstOrNull { it.id == rec.id && it.dir == rec.dir }?.let { it.fileName != rec.fileName } == true
                             if (published) set(rec, RecordingOptimizationState("DONE", 100, LiveTvRecorder.text("Converted to HEVC") { getString(Res.string.livetv_rec_optimization_converted) }))

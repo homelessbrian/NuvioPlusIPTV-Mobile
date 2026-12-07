@@ -5,6 +5,8 @@ import com.nuvio.app.features.livetv.record.NetworkUploads
 import com.nuvio.app.features.livetv.record.OfflineRecordingKey
 import com.nuvio.app.features.livetv.record.OfflineRecordingState
 import com.nuvio.app.features.livetv.record.OfflineRecordings
+import com.nuvio.app.features.livetv.record.RecordingOptimizationState
+import com.nuvio.app.features.livetv.record.hevcSkipReasonResource
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.verticalScroll
 import com.nuvio.app.features.livetv.record.RecordingOptimization
@@ -406,6 +408,7 @@ internal fun RecordingsScreen(
                     val source = entryFor(r).source
                     val offlineStatus = offlineStatusText(source, downloads)
                     val optimization = optimizations[r.id].takeUnless { fromTv }
+                    val optimizationText = optimization?.let { optimizationDisplayText(it) }
                     RecordingPosterCard(
                         title = r.title + (r.episode?.let { " · $it" } ?: ""),
                         posterTitle = r.title,
@@ -413,7 +416,7 @@ internal fun RecordingsScreen(
                         channelLogo = r.channelLogo,
                         line = offlineStatus ?: if (failed) (r.problem ?: stringResource(Res.string.livetv_rec_failed_short)) else if (fromTv && netAway) stringResource(Res.string.livetv_ui_rec_net_unreachable)
                         else if (optimization?.phase == "CONVERTING") stringResource(Res.string.livetv_rec_optimization_progress, optimization.progress)
-                        else if (optimization?.message != null) optimization.message
+                        else if (optimizationText != null) optimizationText
                         else if (uploads.copyingId == r.id) stringResource(Res.string.livetv_ui_rec_copying, (uploads.progress * 100).toInt())
                         else if (r.id in waitingForNetwork) stringResource(Res.string.livetv_ui_rec_waiting_net) else listOfNotNull(
                             stringResource(Res.string.livetv_ui_rec_network).takeIf { fromTv },
@@ -554,6 +557,11 @@ internal fun RecordingsScreen(
         )
     }
 }
+
+/** Display text for a stored optimization state: resolves a stored skip-reason code, else the stored message. */
+@Composable
+private fun optimizationDisplayText(state: RecordingOptimizationState): String? =
+    state.reasonCode?.let { hevcSkipReasonResource(it) }?.let { stringResource(it) } ?: state.message
 
 @Composable
 private fun SectionTitle(text: String) {
@@ -980,7 +988,7 @@ private fun RecordingSheet(
             }
             val optimization by RecordingOptimization.state.collectAsStateWithLifecycle()
             val conversion = optimization[rec.id]
-            conversion?.message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, modifier = Modifier.padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s8)) }
+            conversion?.let { optimizationDisplayText(it) }?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, modifier = Modifier.padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s8)) }
             if (conversion?.pending == true) {
                 NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_rec_optimization_cancel), icon = Icons.Filled.Stop, onClick = { RecordingOptimization.cancel(rec.id); close() })
             } else if (conversion?.phase == "FAILED" && LiveTvPreferences.currentSettings().recordingOptimization == "HEVC") {
