@@ -104,6 +104,8 @@ fun LiveTvManageScreen(
             user.copy(hiddenChannels = emptySet(), hiddenGroups = emptySet()),
             settings.copy(parentalPin = "", showFavoritesGroup = true, showRecentGroup = false),
             playlists.any { it.liveEnabled },
+            favoritesTitle = stringResource(Res.string.home_rows_pick_favorites),
+            recentTitle = stringResource(Res.string.home_rows_pick_recent),
         )
     }
     Column(modifier = modifier.fillMaxSize().background(tokens.colors.background).statusBarsPadding().liveTvSideInsets()) {
