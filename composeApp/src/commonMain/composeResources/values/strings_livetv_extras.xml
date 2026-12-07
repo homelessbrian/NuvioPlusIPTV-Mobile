@@ -126,4 +126,9 @@
 <string name="livetv_sports_no_leagues_match">No leagues match</string>
 <string name="livetv_sports_on_all_events">On all events</string>
 <string name="livetv_sports_more_leagues">More leagues</string>
+<string name="livetv_sports_tap_to_browse_teams">tap to browse teams</string>
+<string name="livetv_sports_follow_league">Follow league</string>
+<string name="livetv_sports_filter_teams">Filter teams</string>
+<string name="livetv_sports_no_teams_to_show">No teams to show</string>
+<string name="livetv_sports_automatic_region">Automatic (%1$s)</string>
 </resources>
