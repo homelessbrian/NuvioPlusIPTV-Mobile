@@ -31,10 +31,49 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.cancelAndJoin
 import com.nuvio.app.features.livetv.record.documents.RecordingDocumentIds
 import com.nuvio.app.features.livetv.record.documents.RecordingDocumentCapturePlatform
 import com.nuvio.app.features.livetv.record.documents.RecordingDocumentStateAccess
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_rec_delete_check_folder
+import nuvio.composeapp.generated.resources.livetv_rec_delete_partial
+import nuvio.composeapp.generated.resources.livetv_rec_details_unreadable
+import nuvio.composeapp.generated.resources.livetv_rec_drive_unavailable_save_here
+import nuvio.composeapp.generated.resources.livetv_rec_keep_save_failed
+import nuvio.composeapp.generated.resources.livetv_rec_not_enough_space_title
+import nuvio.composeapp.generated.resources.livetv_rec_not_owned_by_phone
+import nuvio.composeapp.generated.resources.livetv_rec_problem_app_closed_early
+import nuvio.composeapp.generated.resources.livetv_rec_problem_app_closed_nothing
+import nuvio.composeapp.generated.resources.livetv_rec_problem_archive_interrupted
+import nuvio.composeapp.generated.resources.livetv_rec_problem_connection_dropped
+import nuvio.composeapp.generated.resources.livetv_rec_problem_encrypted
+import nuvio.composeapp.generated.resources.livetv_rec_problem_folder_interrupted
+import nuvio.composeapp.generated.resources.livetv_rec_problem_hls_sent_nothing
+import nuvio.composeapp.generated.resources.livetv_rec_problem_http
+import nuvio.composeapp.generated.resources.livetv_rec_problem_http_pieces
+import nuvio.composeapp.generated.resources.livetv_rec_problem_invalid_playlist
+import nuvio.composeapp.generated.resources.livetv_rec_problem_link_unresolved
+import nuvio.composeapp.generated.resources.livetv_rec_problem_metadata_unfinalized
+import nuvio.composeapp.generated.resources.livetv_rec_problem_metadata_unprepared
+import nuvio.composeapp.generated.resources.livetv_rec_problem_no_video
+import nuvio.composeapp.generated.resources.livetv_rec_problem_not_available
+import nuvio.composeapp.generated.resources.livetv_rec_problem_nothing_recorded
+import nuvio.composeapp.generated.resources.livetv_rec_problem_provider_disconnected
+import nuvio.composeapp.generated.resources.livetv_rec_problem_reconnected
+import nuvio.composeapp.generated.resources.livetv_rec_problem_stalker_unrecordable
+import nuvio.composeapp.generated.resources.livetv_rec_problem_stopped_before_anything
+import nuvio.composeapp.generated.resources.livetv_rec_problem_storage_ran_out
+import nuvio.composeapp.generated.resources.livetv_rec_problem_stream_unreadable
+import nuvio.composeapp.generated.resources.livetv_rec_problem_unknown_error
+import nuvio.composeapp.generated.resources.livetv_rec_still_finishing
+import nuvio.composeapp.generated.resources.livetv_rec_stop_moving_before_delete
+import nuvio.composeapp.generated.resources.livetv_rec_stop_playback_before_delete
+import nuvio.composeapp.generated.resources.livetv_rec_storage_low_deleted_oldest
+import nuvio.composeapp.generated.resources.livetv_rec_title_save_failed
+import nuvio.composeapp.generated.resources.livetv_recordings
+import org.jetbrains.compose.resources.getString
 
 /**
  * Records Live TV channels to the device, and keeps the list of recordings. Each recording is a
@@ -47,6 +86,10 @@ import com.nuvio.app.features.livetv.record.documents.RecordingDocumentStateAcce
  * While anything is recording, the platform keeps the app running in the background.
  */
 internal object LiveTvRecorder {
+    /** Resolve a string where there is no coroutine (start/delete run on the calling thread). */
+    internal fun text(fallback: String, provider: suspend () -> String): String =
+        runCatching { runBlocking { provider() } }.getOrDefault(fallback)
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val lock = SynchronizedObject()
     private val jobs = HashMap<String, Job>()
@@ -261,7 +304,7 @@ internal object LiveTvRecorder {
         val dir = if (documentRequested) "doc-pending:$id" else "$root/$id"
         if (!documentRequested && requestedStorage.isNotEmpty() && requestedStorage != RecordingStorageSelection.NETWORK &&
             RecordingPlatform.storageChoices().none { it.id == requestedStorage }) {
-            RecordingNotices.show("The selected recording drive is unavailable; saving to this device")
+            RecordingNotices.show(text("The selected recording drive is unavailable; saving to this device") { getString(Res.string.livetv_rec_drive_unavailable_save_here) })
             com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Recording destination unavailable; using this device for $title")
         }
         val rec = LiveTvRecording(
@@ -281,7 +324,7 @@ internal object LiveTvRecorder {
             fromCatchup = finite,
         )
         if (!RecordingPlatform.available || root.isBlank()) {
-            val failed = rec.copy(status = RecordingStatus.FAILED, endedAtMs = now, problem = "Recording isn't available on this device")
+            val failed = rec.copy(status = RecordingStatus.FAILED, endedAtMs = now, problem = text("Recording isn't available on this device") { getString(Res.string.livetv_rec_problem_not_available) })
             com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Recording \"$title\" on ${channel.name}: recording isn't available on this device")
             update(failed)
             runCatching { onFinished(failed) }
@@ -292,7 +335,7 @@ internal object LiveTvRecorder {
             val failed = rec.copy(status = RecordingStatus.FAILED, endedAtMs = now, problem = "Not enough storage space to record")
             com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Recording \"$title\" on ${channel.name}: not enough storage space (${RecordingPlatform.usableSpace() / (1024 * 1024)} MB free)")
             save(failed); update(failed)
-            RecordingNotices.show("Not enough storage space to record \"$title\"")
+            RecordingNotices.show(text("Not enough storage space to record \"$title\"") { getString(Res.string.livetv_rec_not_enough_space_title, title) })
             runCatching { onFinished(failed) }
             return failed
         }
@@ -316,7 +359,7 @@ internal object LiveTvRecorder {
                         !stopping(rec.id) && _recordings.value.any { it.id == rec.id && it.startedAtMs == rec.startedAtMs && it.isRecording }
                     }
                     update(prepared)
-                    check(save(prepared)) { "The recording metadata could not be prepared; no source connection was opened" }
+                    check(save(prepared)) { text("The recording metadata could not be prepared; no source connection was opened") { getString(Res.string.livetv_rec_problem_metadata_unprepared) } }
                     RecordingDocumentCapturePlatform.check(prepared.dir)
                     if (!ensureSpace(rec.id, prepared.dir)) error("Not enough storage space to record")
                     RecordingCommercialDetection.started(prepared)
@@ -370,7 +413,7 @@ internal object LiveTvRecorder {
         }
     }
 
-    private fun forceFinish(id: String) {
+    private suspend fun forceFinish(id: String) {
         val latest = _recordings.value.firstOrNull { it.id == id } ?: return
         if (latest.dir.startsWith("doc-")) {
             // The real writer/finalizer owns its descriptors until retirement. Do not declare
@@ -384,7 +427,7 @@ internal object LiveTvRecorder {
             status = if (hasVideo) RecordingStatus.DONE else RecordingStatus.FAILED,
             endedAtMs = LiveTvClock.nowMs(),
             sizeBytes = RecordingPlatform.dirSize(latest.dir),
-            problem = if (hasVideo) null else "Stopped before anything was recorded"
+            problem = if (hasVideo) null else getString(Res.string.livetv_rec_problem_stopped_before_anything)
         )
         save(done); update(done)
         RecordingOptimization.finished(done)
@@ -415,7 +458,7 @@ internal object LiveTvRecorder {
         val documentRead = _recordings.value.firstOrNull { it.id == id }?.let {
             com.nuvio.app.features.livetv.record.documents.RecordingDocumentPlayback.protects(it.dir)
         } == true
-        if (documentRead) { RecordingNotices.show("Stop this recording's playback before deleting"); return }
+        if (documentRead) { RecordingNotices.show(text("Stop this recording's playback before deleting") { getString(Res.string.livetv_rec_stop_playback_before_delete) }); return }
         val document = _recordings.value.firstOrNull { it.id == id && it.dir.startsWith("doc-") }
         if (document != null) { deleteDocument(document); return }
         RecordingCommercialDetection.cancel(id)
@@ -433,14 +476,14 @@ internal object LiveTvRecorder {
             RecordingOptimization.forget(id)
         } }
         stopServiceIfIdle()
-        }) RecordingNotices.show("Stop moving recordings before deleting")
+        }) RecordingNotices.show(text("Stop moving recordings before deleting") { getString(Res.string.livetv_rec_stop_moving_before_delete) })
     }
 
     /** Explicit SAF deletion waits for actual writer/converter retirement, then proves bytes
      * under the shared storage boundary. A failed proof keeps the current list row. */
     private fun deleteDocument(expected: LiveTvRecording) {
         val retire = RecordingMoves.reserveDocumentDelete()
-            ?: run { RecordingNotices.show("Stop moving recordings before deleting"); return }
+            ?: run { RecordingNotices.show(text("Stop moving recordings before deleting") { getString(Res.string.livetv_rec_stop_moving_before_delete) }); return }
         val writer = synchronized(lock) { jobs[expected.id] ?: forced[expected.id] }
         if (expected.isRecording) stop(expected.id)
         scope.launch {
@@ -468,11 +511,11 @@ internal object LiveTvRecorder {
                                 retentionPlayback.remove(current.id)
                             }
                             RecordingOptimization.forget(current.id)
-                        } else RecordingNotices.show("The recording could not be fully removed; remaining files were kept")
+                        } else RecordingNotices.show(getString(Res.string.livetv_rec_delete_partial))
                     }
                 } finally { RecordingCommercialDetection.endMediaOpen() }
             } catch (cancelled: CancellationException) { throw cancelled }
-            catch (_: Exception) { RecordingNotices.show("The recording could not be fully removed; check its folder before retrying") }
+            catch (_: Exception) { RecordingNotices.show(getString(Res.string.livetv_rec_delete_check_folder)) }
             finally { retire(); stopServiceIfIdle() }
         }
     }
@@ -480,14 +523,14 @@ internal object LiveTvRecorder {
     /** Renames a finished recording after saving its metadata successfully. */
     suspend fun rename(expected: LiveTvRecording, input: String): String? = withContext(Dispatchers.Default) {
         try {
-            check(RecordingPlatform.available) { "Recording isn't available on this device" }
+            check(RecordingPlatform.available) { text("Recording isn't available on this device") { getString(Res.string.livetv_rec_problem_not_available) } }
             NetworkUploads.editWhenIdle {
                 synchronized(lock) {
                     val current = _recordings.value.firstOrNull { it.id == expected.id }
                     check(current != null && RecordingRename.sameRecording(current, expected)) { RecordingRename.CHANGED }
-                    check(current.id !in forced && jobs[current.id]?.isCompleted != false) { "This recording is still finishing. Try again shortly" }
+                    check(current.id !in forced && jobs[current.id]?.isCompleted != false) { text("This recording is still finishing. Try again shortly") { getString(Res.string.livetv_rec_still_finishing) } }
                     val path = "${current.dir}/info.json"
-                    val before = checkNotNull(RecordingPlatform.readText(path)) { "The recording's details couldn't be read" }
+                    val before = checkNotNull(RecordingPlatform.readText(path)) { text("The recording's details couldn't be read") { getString(Res.string.livetv_rec_details_unreadable) } }
                     val renamed = RecordingRename.info(before, current, input)
                     RecordingPlatform.replaceText(path, before, renamed)
                     _recordings.value = _recordings.value.map { if (it.id == current.id) it.copy(title = RecordingRename.title(input)!!) else it }
@@ -497,7 +540,7 @@ internal object LiveTvRecorder {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            e.message ?: "The recording's title couldn't be saved"
+            e.message ?: getString(Res.string.livetv_rec_title_save_failed)
         }
     }
 
@@ -508,17 +551,17 @@ internal object LiveTvRecorder {
                 synchronized(lock) {
                     val current = _recordings.value.firstOrNull { it.id == expected.id }
                     check(current != null && RecordingRename.sameRecording(current, expected) && current.keepForever == expected.keepForever) { RecordingRename.CHANGED }
-                    check(RecordingPlatform.ownsRecordingDirectory(current.dir, current.id) && !NetworkLibrary.isNetwork(current)) { "This recording isn't owned by this phone" }
-                    check(current.id !in forced && jobs[current.id]?.isCompleted != false) { "This recording is still finishing. Try again shortly" }
+                    check(RecordingPlatform.ownsRecordingDirectory(current.dir, current.id) && !NetworkLibrary.isNetwork(current)) { text("This recording isn't owned by this phone") { getString(Res.string.livetv_rec_not_owned_by_phone) } }
+                    check(current.id !in forced && jobs[current.id]?.isCompleted != false) { text("This recording is still finishing. Try again shortly") { getString(Res.string.livetv_rec_still_finishing) } }
                     val path = "${current.dir}/info.json"
-                    val before = checkNotNull(RecordingPlatform.readText(path)) { "The recording's details couldn't be read" }
+                    val before = checkNotNull(RecordingPlatform.readText(path)) { text("The recording's details couldn't be read") { getString(Res.string.livetv_rec_details_unreadable) } }
                     RecordingPlatform.replaceText(path, before, RecordingRetention.keepInfo(before, current, keep))
                     _recordings.value = _recordings.value.map { if (it === current) it.copy(keepForever = keep) else it }
                     null
                 }
             }
         } catch (e: CancellationException) { throw e }
-        catch (e: Exception) { e.message ?: "The recording's keep choice couldn't be saved" }
+        catch (e: Exception) { e.message ?: getString(Res.string.livetv_rec_keep_save_failed) }
     }
 
     /** Rechecks under both publication locks; no queued/manual delete or replacement is reused. */
@@ -626,7 +669,7 @@ internal object LiveTvRecorder {
         try {
             RecordingDocumentCapturePlatform.check(rec.dir)
             refresh?.invoke()?.let { url = it.url; hdrs = withUserAgent(it.headers); mediaPolicy = it.mediaPolicy; resolvedStreamType = it.streamType }
-            check(!StalkerGateway.isLocator(url)) { "The provider link could not be resolved." }
+            check(!StalkerGateway.isLocator(url)) { text("The provider link could not be resolved.") { getString(Res.string.livetv_rec_problem_link_unresolved) } }
             val isHls = looksHls(url) || resolvedStreamType == "hls"
             var hls = isHls
             // Catch-up saved as HLS: the plain (TS) form to switch to if the HLS one sends nothing,
@@ -699,7 +742,7 @@ internal object LiveTvRecorder {
                                 val secs = (recordedMs + (now - segmentStart)) / 1000.0
                                 rec = progress(rec, secs, RecordingPlatform.dirSize(rec.dir))
                                 if (!ensureSpace(protect = rec.id)) {
-                                    problem = "Storage ran out, so it stopped early"
+                                    problem = getString(Res.string.livetv_rec_problem_storage_ran_out)
                                     synchronized(lock) { stopRequested += rec.id }
                                 }
                             }
@@ -709,7 +752,7 @@ internal object LiveTvRecorder {
                             problem = null
                         } else if (!stopping(rec.id)) {
                             // Connected without an error but no video came: say so instead of staying silent.
-                            problem = NO_VIDEO
+                            problem = getString(Res.string.livetv_rec_problem_no_video)
                             rec = noteProblem(rec, problem)
                         }
                         if (finite) break // the whole show has come in
@@ -728,13 +771,13 @@ internal object LiveTvRecorder {
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: RecordingHttpError) {
-                        problem = "The provider answered HTTP ${e.code}"
+                        problem = getString(Res.string.livetv_rec_problem_http, e.code)
                         rec = noteProblem(rec, problem)
                         // Catch-up: try the other link forms.
                         if (finite && links.isNotEmpty()) url = links.removeFirst()
                     } catch (e: Exception) {
                         recordedMs += LiveTvClock.nowMs() - segmentStart
-                        problem = if (refresh != null) "The provider stream disconnected; it reconnected where it could" else "The connection dropped (${e.message ?: "unknown error"}); it reconnected where it could"
+                        problem = if (refresh != null) getString(Res.string.livetv_rec_problem_provider_disconnected) + getString(Res.string.livetv_rec_problem_reconnected) else getString(Res.string.livetv_rec_problem_connection_dropped, e.message ?: getString(Res.string.livetv_rec_problem_unknown_error)) + getString(Res.string.livetv_rec_problem_reconnected)
                         rec = noteProblem(rec, problem)
                     }
                 }
@@ -743,7 +786,7 @@ internal object LiveTvRecorder {
         } catch (e: CancellationException) {
             // Stopped by hand: finish below.
         } catch (e: Exception) {
-            problem = if (refresh != null) "The Stalker stream could not be recorded. Check the source and VPN settings." else e.message ?: "unknown error"
+            problem = if (refresh != null) getString(Res.string.livetv_rec_problem_stalker_unrecordable) else e.message ?: getString(Res.string.livetv_rec_problem_unknown_error)
         } finally {
             withContext(NonCancellable) {
                 val document = RecordingDocumentCapturePlatform.finish(rec.dir)
@@ -753,7 +796,7 @@ internal object LiveTvRecorder {
     }
 
     /** The end of [record]: the recording marked done or failed, and [onFinished] told. */
-    private fun finish(rec: LiveTvRecording, startPath: String, problem: String?, onFinished: (LiveTvRecording) -> Unit,
+    private suspend fun finish(rec: LiveTvRecording, startPath: String, incomingProblem: String?, onFinished: (LiveTvRecording) -> Unit,
         documentComplete: Boolean? = null) {
         // Already ended by [forceFinish] (and maybe deleted since): nothing more to do.
         if (synchronized(lock) { rec.id in forced }) {
@@ -762,6 +805,8 @@ internal object LiveTvRecorder {
             return
         }
         run {
+            // The HLS sentinel stays English inside record(); show the translated wording.
+            val problem = if (incomingProblem == HLS_SENT_NOTHING) getString(Res.string.livetv_rec_problem_hls_sent_nothing) else incomingProblem
             val byHand = stopping(rec.id)
             val latest = _recordings.value.firstOrNull { it.id == rec.id } ?: rec
             val path = latest.dir + "/" + latest.fileName
@@ -772,14 +817,14 @@ internal object LiveTvRecorder {
                 endedAtMs = LiveTvClock.nowMs(),
                 sizeBytes = RecordingPlatform.dirSize(latest.dir),
                 problem = if (hasVideo) problem?.takeIf { latest.durationSec < expectedSec * 0.9 }
-                else if (byHand) "Stopped before anything was recorded"
-                else (problem ?: latest.problem ?: "Nothing could be recorded from this channel ($NO_VIDEO_SHORT)")
+                else if (byHand) getString(Res.string.livetv_rec_problem_stopped_before_anything)
+                else (problem ?: latest.problem ?: getString(Res.string.livetv_rec_problem_nothing_recorded))
             )
             if (_recordings.value.any { it.id == done.id }) {
                 val saved = save(done)
                 if (done.dir.startsWith("doc-") && !saved) {
                     done = done.copy(status = RecordingStatus.FAILED,
-                        problem = "The recording metadata could not be finalized; written parts were preserved")
+                        problem = getString(Res.string.livetv_rec_problem_metadata_unfinalized))
                     save(done)
                 }
                 update(done); RecordingOptimization.finished(done); RecordingCommercialDetection.finished(done); NetworkUploads.finished(done)
@@ -850,12 +895,12 @@ internal object LiveTvRecorder {
             return RecordingPlatform.fetchTextAt(mediaUrl, hdrs, mediaPolicy)
         }
         var text = (initialPlaylist ?: checkedPlaylist()).let { (t, at) -> mediaUrl = at; t }
-        if (!text.removePrefix("\uFEFF").trimStart().startsWith("#EXTM3U")) return "The provider returned an invalid HLS playlist"
+        if (!text.removePrefix("\uFEFF").trimStart().startsWith("#EXTM3U")) return getString(Res.string.livetv_rec_problem_invalid_playlist)
         if (STREAM_INF.containsMatchIn(text)) {
-            mediaUrl = resolve(mediaUrl, pickVariant(text) ?: return "This channel's stream couldn't be read")
+            mediaUrl = resolve(mediaUrl, pickVariant(text) ?: return getString(Res.string.livetv_rec_problem_stream_unreadable))
             text = checkedPlaylist().let { (t, at) -> mediaUrl = at; t }
         }
-        if (text.contains("#EXT-X-KEY") && !text.contains("METHOD=NONE")) return "This channel is encrypted and can't be recorded"
+        if (text.contains("#EXT-X-KEY") && !text.contains("METHOD=NONE")) return getString(Res.string.livetv_rec_problem_encrypted)
         var path = filePath(rec)
         var lastSeq = -1L
         var target = 6
@@ -909,9 +954,9 @@ internal object LiveTvRecorder {
                                 } catch (e: CancellationException) {
                                     throw e
                                 } catch (e: RecordingHttpError) {
-                                    "The provider answered HTTP ${e.code} for the video pieces"
+                                    getString(Res.string.livetv_rec_problem_http_pieces, e.code)
                                 } catch (e: Exception) {
-                                    if (refresh != null) "The provider stream disconnected" else e.message ?: "unknown error"
+                                    if (refresh != null) getString(Res.string.livetv_rec_problem_provider_disconnected) else e.message ?: getString(Res.string.livetv_rec_problem_unknown_error)
                                 }
                                 // A catch-up show's list has every piece at once and isn't read again:
                                 // a piece that failed before any of it was saved gets a few more tries.
@@ -939,9 +984,9 @@ internal object LiveTvRecorder {
             }
             if (nothingYet()) return HLS_SENT_NOTHING
             onProgress(total, RecordingPlatform.dirSize(rec.dir))
-            if (!ensureSpace(protect = rec.id)) return "Storage ran out, so it stopped early"
+            if (!ensureSpace(protect = rec.id)) return getString(Res.string.livetv_rec_problem_storage_ran_out)
             if (finite && refresh != null && refreshNeeded)
-                return "The provider archive was interrupted; the saved recording is incomplete"
+                return getString(Res.string.livetv_rec_problem_archive_interrupted)
             // A finished playlist (a catch-up show): everything's saved.
             if (finite && mapDone && text.contains("#EXT-X-ENDLIST")) break
             delay((target * 1000L / 2).coerceIn(1_000L, 6_000L))
@@ -952,18 +997,18 @@ internal object LiveTvRecorder {
                     mediaUrl = renewed.url; hdrs = withUserAgent(renewed.headers); mediaPolicy = renewed.mediaPolicy
                     var renewedText = checkedPlaylist().let { (t, at) -> mediaUrl = at; t }
                     if (STREAM_INF.containsMatchIn(renewedText)) {
-                        mediaUrl = resolve(mediaUrl, pickVariant(renewedText) ?: return "This channel's stream couldn't be read")
+                        mediaUrl = resolve(mediaUrl, pickVariant(renewedText) ?: return getString(Res.string.livetv_rec_problem_stream_unreadable))
                         renewedText = checkedPlaylist().let { (t, at) -> mediaUrl = at; t }
                     }
                     if (renewedText.contains("#EXT-X-KEY") && !renewedText.contains("METHOD=NONE"))
-                        return "This channel is encrypted and can't be recorded"
+                        return getString(Res.string.livetv_rec_problem_encrypted)
                     refreshNeeded = false
                     renewedText
                 } else checkedPlaylist().let { (t, at) -> mediaUrl = at; t }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                problem = if (refresh != null) "The provider stream disconnected; it reconnected where it could" else "The connection dropped (${e.message ?: "unknown error"}); it reconnected where it could"
+                problem = if (refresh != null) getString(Res.string.livetv_rec_problem_provider_disconnected) + getString(Res.string.livetv_rec_problem_reconnected) else getString(Res.string.livetv_rec_problem_connection_dropped, e.message ?: getString(Res.string.livetv_rec_problem_unknown_error)) + getString(Res.string.livetv_rec_problem_reconnected)
                 if (refresh != null) refreshNeeded = true
                 // A live channel's list moves on while it's away, so it starts again at the newest
                 // pieces. A catch-up show's list is the same one: carry on from the last piece.
@@ -1076,7 +1121,7 @@ internal object LiveTvRecorder {
             }.getOrDefault(false)
             if (deleted) {
                 _recordings.value = _recordings.value.filterNot { it === r }
-                RecordingNotices.show("Storage is low: deleted the oldest recording, \"${r.title}\"")
+                RecordingNotices.show(text("Storage is low: deleted the oldest recording, \"${r.title}\"") { getString(Res.string.livetv_rec_storage_low_deleted_oldest, r.title) })
             }
         }
         return free() >= MIN_FREE
@@ -1098,12 +1143,12 @@ internal object LiveTvRecorder {
                 // A private interrupted journal is never inferred complete from nonzero bytes.
                 // Preserve original metadata/parts; imported pending flags cannot activate work.
                 out += rec.copy(status = RecordingStatus.FAILED,
-                    problem = "The recording folder was interrupted; its written parts were preserved")
+                    problem = getString(Res.string.livetv_rec_problem_folder_interrupted))
             } else if (rec.isRecording && !running) {
                 val hasVideo = RecordingPlatform.fileSize("$d/${rec.fileName}") > 0
                 val fixed = if (hasVideo) rec.copy(status = RecordingStatus.DONE, endedAtMs = LiveTvClock.nowMs(), sizeBytes = RecordingPlatform.dirSize(d),
-                    problem = "The app closed before it finished, so it stops early")
-                else rec.copy(status = RecordingStatus.FAILED, problem = "The app closed before anything was recorded")
+                    problem = getString(Res.string.livetv_rec_problem_app_closed_early))
+                else rec.copy(status = RecordingStatus.FAILED, problem = getString(Res.string.livetv_rec_problem_app_closed_nothing))
                 com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Recording \"${rec.title}\": the app closed while it was recording (${fixed.status})")
                 save(fixed)
                 out += fixed
@@ -1186,9 +1231,6 @@ internal object LiveTvRecorder {
         true
     }
 
-    private const val NO_VIDEO = "The provider answered but sent no video. If you're watching this channel, your provider may only allow one connection at a time"
-    private const val NO_VIDEO_SHORT = "no video came back"
-
     /** A live HLS recording starts this far before now (the newest pieces), not at the channel's look-back start. */
     private const val LIVE_LEAD_MS = 30_000L
     /** A catch-up HLS replay that's saved nothing after this long: switch to the TS link. */
@@ -1206,7 +1248,7 @@ internal object RecordingNotices {
 
     fun show(text: String) {
         _current.value = text
-        runCatching { RecordingPlatform.notify("notice", "Recordings", text) }
+        runCatching { RecordingPlatform.notify("notice", LiveTvRecorder.text("Recordings") { getString(Res.string.livetv_recordings) }, text) }
     }
 
     fun clear() { _current.value = null }
