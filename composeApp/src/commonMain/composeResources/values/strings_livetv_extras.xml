@@ -244,4 +244,14 @@
 <string name="livetv_od_quality_standard">Standard</string>
 <string name="livetv_od_episode_number">Episode %1$d</string>
 <string name="livetv_game_alerts_scores_word">Scores</string>
+<string name="livetv_rec_commercial_unavailable">Commercial detection is unavailable on this device</string>
+<string name="livetv_rec_commercial_choose_finished_local">Choose a finished recording saved on this device</string>
+<string name="livetv_rec_commercial_profile_changed">The active profile changed</string>
+<string name="livetv_rec_commercial_cannot_check">This recording cannot be checked for commercials</string>
+<string name="livetv_rec_commercial_waiting_idle">Waiting for a cool, charging, idle foreground device</string>
+<string name="livetv_rec_commercial_backend_unsupported">This recording backend cannot be checked on this device</string>
+<string name="livetv_rec_commercial_finished">Commercial check finished; the saved video was kept unchanged</string>
+<string name="livetv_rec_commercial_metadata_changed">Recording metadata changed; saved video kept unchanged</string>
+<string name="livetv_rec_commercial_stopped">Commercial check stopped; the saved video was kept unchanged</string>
+<string name="livetv_rec_commercial_check_stopped">The commercial check stopped; the saved video was kept unchanged</string>
 </resources>
