@@ -97,7 +97,7 @@ import nuvio.composeapp.generated.resources.livetv_no_results
 import nuvio.composeapp.generated.resources.livetv_on_demand
 import nuvio.composeapp.generated.resources.livetv_vod_empty_body
 import nuvio.composeapp.generated.resources.livetv_vod_empty_title
-import nuvio.composeapp.generated.resources.livetv_vod_groups_count
+import nuvio.composeapp.generated.resources.livetv_ui_groups
 import nuvio.composeapp.generated.resources.livetv_vod_manage_groups
 import nuvio.composeapp.generated.resources.livetv_vod_movies
 import nuvio.composeapp.generated.resources.livetv_vod_recently_added
@@ -168,7 +168,7 @@ internal fun OnDemandScreen(
         }
     }
     val playlistChoices = playlistGroupCounts.map { (id, name, n) ->
-        PlaylistChoice(id, name, pluralStringResource(Res.plurals.livetv_vod_groups_count, n, n))
+        PlaylistChoice(id, name, pluralStringResource(Res.plurals.livetv_ui_groups, n, n))
     }
     val playlistId = PlaylistFilter.effective(savedPlaylist, playlistChoices.map { it.id })
     val otherPlaylists = remember(categories, playlistId) {
@@ -223,7 +223,7 @@ internal fun OnDemandScreen(
         PlaylistDropdown(
             choices = playlistChoices,
             selectedId = playlistId,
-            allDetail = pluralStringResource(Res.plurals.livetv_vod_groups_count, categories.size, categories.size),
+            allDetail = pluralStringResource(Res.plurals.livetv_ui_groups, categories.size, categories.size),
             onSelect = PlaylistFilter::select,
             modifier = Modifier.padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s4),
         )

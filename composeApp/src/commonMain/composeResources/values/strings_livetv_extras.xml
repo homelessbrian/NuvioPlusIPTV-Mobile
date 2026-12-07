@@ -182,10 +182,6 @@
 <string name="livetv_rec_title_save_failed">The recording\'s title couldn\'t be saved</string>
 <string name="livetv_rec_not_owned_by_phone">This recording isn\'t owned by this phone</string>
 <string name="livetv_rec_keep_save_failed">The recording\'s keep choice couldn\'t be saved</string>
-<plurals name="livetv_vod_groups_count">
-    <item quantity="one">%1$d group</item>
-    <item quantity="other">%1$d groups</item>
-</plurals>
 <string name="livetv_sports_live_upcoming">Live &amp; Upcoming</string>
 <string name="livetv_rec_optimization_waiting_idle">Waiting until playback and recording are idle</string>
 <string name="livetv_rec_optimization_could_not_finish">Conversion could not finish; the saved recording was kept</string>
