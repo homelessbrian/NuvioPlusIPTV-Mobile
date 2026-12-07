@@ -186,4 +186,5 @@
     <item quantity="one">%1$d group</item>
     <item quantity="other">%1$d groups</item>
 </plurals>
+<string name="livetv_sports_live_upcoming">Live &amp; Upcoming</string>
 </resources>
