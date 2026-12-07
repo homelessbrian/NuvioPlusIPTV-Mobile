@@ -122,7 +122,9 @@ import nuvio.composeapp.generated.resources.livetv_rec_pad_default
 import nuvio.composeapp.generated.resources.livetv_rec_pad_hint
 import nuvio.composeapp.generated.resources.livetv_rec_pad_line_after
 import nuvio.composeapp.generated.resources.livetv_rec_pad_line_before
+import nuvio.composeapp.generated.resources.livetv_ui_hours_short
 import nuvio.composeapp.generated.resources.livetv_ui_minutes
+import nuvio.composeapp.generated.resources.livetv_ui_minutes_short
 import nuvio.composeapp.generated.resources.livetv_ui_none
 import org.jetbrains.compose.resources.pluralStringResource
 import nuvio.composeapp.generated.resources.action_cancel
@@ -1201,7 +1203,7 @@ internal fun ManualRecordingDialog(channel: LiveChannel, scheduleOnly: Boolean, 
             NuvioInputField(value = time, onValueChange = { time = it }, placeholder = stringResource(Res.string.livetv_rec_start_time_hint))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8)) {
-            DURATIONS_MIN.forEach { m -> Chip(label = if (m % 60 == 0) "${m / 60} h" else "$m min", selected = m == minutes, onClick = { minutes = m }) }
+            DURATIONS_MIN.forEach { m -> Chip(label = if (m % 60 == 0) pluralStringResource(Res.plurals.livetv_ui_hours_short, m / 60, m / 60) else pluralStringResource(Res.plurals.livetv_ui_minutes_short, m, m), selected = m == minutes, onClick = { minutes = m }) }
         }
         startMs?.let { Text(formatLocalDateTime(it) + " – " + formatClock(it + minutes * 60_000L), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted) }
         DialogButtons {

@@ -211,4 +211,12 @@
 <string name="livetv_ui_mv_change_pane">Change pane %1$d</string>
 <string name="livetv_ui_mv_clear_pane">Clear pane %1$d</string>
 <string name="livetv_ui_mv_close_controls">Close Multiview controls</string>
+<plurals name="livetv_ui_hours_short">
+    <item quantity="one">%1$d h</item>
+    <item quantity="other">%1$d h</item>
+</plurals>
+<plurals name="livetv_ui_minutes_short">
+    <item quantity="one">%1$d min</item>
+    <item quantity="other">%1$d min</item>
+</plurals>
 </resources>
