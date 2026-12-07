@@ -10,4 +10,39 @@
     <string name="livetv_show_on_profiles_description">Profiles switched off here get no channels, On Demand or Sports from %1$s. The playlist itself stays for everyone</string>
     <string name="livetv_vod_hide_non_english">Hide Non-English Titles</string>
     <string name="livetv_vod_hide_non_english_description">Leaves out movies and series made in another language (checked with TMDB, plus your provider’s own language groups and labels). Hidden titles are never loaded or looked up.</string>
+<string name="livetv_sports_open_multiview">Open Multiview</string>
+<string name="livetv_sports_refresh">Refresh</string>
+<string name="livetv_sports_networks">Networks</string>
+<string name="livetv_sports_your_teams">Your teams</string>
+<string name="livetv_sports_getting_today">Getting today\'s games…</string>
+<string name="livetv_sports_league_followed">League you follow</string>
+<string name="livetv_sports_yesterday">Yesterday</string>
+<string name="livetv_sports_today">Today</string>
+<string name="livetv_sports_tomorrow">Tomorrow</string>
+<string name="livetv_sports_day_today">today</string>
+<string name="livetv_sports_day_tomorrow">tomorrow</string>
+<string name="livetv_sports_day_yesterday">yesterday</string>
+<string name="livetv_sports_day_on">on %1$s</string>
+<string name="livetv_sports_no_league_games_day">No %1$s games %2$s</string>
+<string name="livetv_sports_next_match_day">Showing the next match day: %1$s</string>
+<string name="livetv_sports_no_league_games_ahead">No %1$s games %2$s or in the week ahead</string>
+<string name="livetv_sports_getting_games">Getting the games…</string>
+<string name="livetv_sports_more_sports">More sports</string>
+<string name="livetv_sports_channels_legend">Blue number: games on your channels · grey: all games that day</string>
+<string name="livetv_sports_hidden_count">%1$d hidden</string>
+<string name="livetv_sports_edit_league_list">Edit League List</string>
+<string name="livetv_sports_close_all">Close all</string>
+<string name="livetv_sports_open_all">Open all</string>
+<plurals name="livetv_sports_games_this_week">
+    <item quantity="one">%1$d game this week</item>
+    <item quantity="other">%1$d games this week</item>
+</plurals>
+<plurals name="livetv_sports_game_count">
+    <item quantity="one">%1$d game</item>
+    <item quantity="other">%1$d games</item>
+</plurals>
+<plurals name="livetv_sports_showing_leagues">
+    <item quantity="one">Showing %1$d league</item>
+    <item quantity="other">Showing %1$d leagues</item>
+</plurals>
 </resources>
