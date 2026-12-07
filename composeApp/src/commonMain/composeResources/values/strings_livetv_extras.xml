@@ -311,4 +311,12 @@
 <string name="livetv_sports_alert_run">RUN</string>
 <string name="livetv_sports_alert_full_time">FULL TIME</string>
 <string name="livetv_sports_alert_final">FINAL</string>
+<string name="livetv_rec_no_network_folder">No network folder is set up</string>
+<string name="livetv_rec_network_folder_changed">The network folder has changed</string>
+<string name="livetv_rec_no_longer_listed">This recording is no longer listed</string>
+<string name="livetv_rec_still_recording_on_tv">It\'s still recording on a TV. Delete it once it has finished</string>
+<string name="livetv_rec_network_folder_unreachable">The network folder couldn\'t be reached</string>
+<string name="livetv_rec_saved_title_unreadable">The recording\'s saved title couldn\'t be read</string>
+<string name="livetv_rec_deleted_from_network_folder">Deleted from the network folder</string>
+<string name="livetv_rec_tv_stopped_sending">The TV stopped sending this before it finished, so it may stop early</string>
 </resources>
