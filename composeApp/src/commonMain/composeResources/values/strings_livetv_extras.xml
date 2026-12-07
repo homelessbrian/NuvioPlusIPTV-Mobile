@@ -90,4 +90,13 @@
 <string name="livetv_thumbs_min_ago">%1$d min ago</string>
 <string name="livetv_thumbs_hours_ago">%1$d h ago</string>
 <string name="livetv_thumbs_days_ago">%1$d days ago</string>
+<string name="livetv_sports_badge_final">FINAL</string>
+<string name="livetv_sports_badge_ended">ENDED</string>
+<string name="livetv_sports_badge_off">OFF</string>
+<string name="livetv_sports_highlights">Highlights</string>
+<string name="livetv_sports_has_possession">%1$s has possession</string>
+<string name="livetv_sports_batting">%1$s batting</string>
+<string name="livetv_sports_coming_up">Coming up</string>
+<string name="livetv_sports_recording_set">Recording set</string>
+<string name="livetv_sports_not_on_channels_narrow">Not on your\nchannels</string>
 </resources>

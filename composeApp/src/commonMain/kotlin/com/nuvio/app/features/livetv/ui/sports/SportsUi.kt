@@ -52,6 +52,24 @@ import coil3.compose.AsyncImage
 import com.nuvio.app.core.ui.NuvioProgressBar
 import com.nuvio.app.core.ui.NuvioTokens
 import com.nuvio.app.core.ui.nuvio
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.iptv_sports_live
+import nuvio.composeapp.generated.resources.livetv_calendar_cancel_reminder
+import nuvio.composeapp.generated.resources.livetv_sports_badge_ended
+import nuvio.composeapp.generated.resources.livetv_sports_badge_final
+import nuvio.composeapp.generated.resources.livetv_sports_badge_off
+import nuvio.composeapp.generated.resources.livetv_sports_batting
+import nuvio.composeapp.generated.resources.livetv_sports_coming_up
+import nuvio.composeapp.generated.resources.livetv_sports_has_possession
+import nuvio.composeapp.generated.resources.livetv_sports_highlights
+import nuvio.composeapp.generated.resources.livetv_sports_not_on_channels
+import nuvio.composeapp.generated.resources.livetv_sports_not_on_channels_narrow
+import nuvio.composeapp.generated.resources.livetv_sports_on_now
+import nuvio.composeapp.generated.resources.livetv_sports_recording_set
+import nuvio.composeapp.generated.resources.livetv_sports_remind
+import nuvio.composeapp.generated.resources.livetv_sports_reminded
+import nuvio.composeapp.generated.resources.livetv_sports_you_follow_team
+import org.jetbrains.compose.resources.stringResource
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.sports.EventSource
 import com.nuvio.app.features.livetv.sports.GameState
@@ -254,9 +272,9 @@ internal fun SportsBadge(text: String, background: Color, color: Color = Color.W
 internal fun StateBadge(ev: SportsEvent, use24h: Boolean) {
     val tokens = MaterialTheme.nuvio
     when (ev.state) {
-        GameState.LIVE -> SportsBadge("LIVE", SportsLiveRed)
-        GameState.POST -> SportsBadge(if (ev.source == EventSource.GUIDE) "ENDED" else "FINAL", tokens.colors.surfaceElevated, tokens.colors.textSecondary)
-        GameState.OFF -> SportsBadge("OFF", tokens.colors.surfaceElevated, tokens.colors.textMuted)
+        GameState.LIVE -> SportsBadge(stringResource(Res.string.iptv_sports_live), SportsLiveRed)
+        GameState.POST -> SportsBadge(if (ev.source == EventSource.GUIDE) stringResource(Res.string.livetv_sports_badge_ended) else stringResource(Res.string.livetv_sports_badge_final), tokens.colors.surfaceElevated, tokens.colors.textSecondary)
+        GameState.OFF -> SportsBadge(stringResource(Res.string.livetv_sports_badge_off), tokens.colors.surfaceElevated, tokens.colors.textMuted)
         GameState.PRE -> SportsBadge(startLabel(ev, use24h), tokens.colors.surfaceElevated, tokens.colors.textPrimary)
     }
 }
@@ -299,12 +317,12 @@ internal fun ReminderBell(ev: SportsEvent, reminded: Boolean, size: Dp = 40.dp) 
             .size(size)
             .clip(RoundedCornerShape(NuvioTokens.Radius.md))
             .background(if (reminded) tokens.colors.accent.copy(alpha = 0.22f) else tokens.colors.background.copy(alpha = 0.6f))
-            .clickable(onClickLabel = if (reminded) "Cancel reminder" else "Remind me") { com.nuvio.app.features.livetv.sports.SportsRepository.toggleReminder(ev) },
+            .clickable(onClickLabel = if (reminded) stringResource(Res.string.livetv_calendar_cancel_reminder) else stringResource(Res.string.livetv_sports_remind)) { com.nuvio.app.features.livetv.sports.SportsRepository.toggleReminder(ev) },
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             if (reminded) Icons.Filled.Notifications else Icons.Outlined.NotificationsNone,
-            contentDescription = if (reminded) "Reminder set" else "Remind me",
+            contentDescription = if (reminded) stringResource(Res.string.livetv_sports_reminded) else stringResource(Res.string.livetv_sports_remind),
             tint = if (reminded) tokens.colors.accent else tokens.colors.textSecondary,
             modifier = Modifier.size(18.dp),
         )
@@ -322,7 +340,7 @@ internal fun HighlightsButton(onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4),
     ) {
         Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = tokens.colors.textPrimary, modifier = Modifier.size(14.dp))
-        Text("Highlights", style = MaterialTheme.typography.labelMedium, color = tokens.colors.textPrimary, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(Res.string.livetv_sports_highlights), style = MaterialTheme.typography.labelMedium, color = tokens.colors.textPrimary, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -374,7 +392,7 @@ internal fun OffenseMarker(side: Side, sport: Sport, showOffense: Boolean, size:
         else -> return
     }
     Icon(
-        marker, contentDescription = if (sport == Sport.AMERICAN_FOOTBALL) "${side.team.name} has possession" else "${side.team.name} batting",
+        marker, contentDescription = if (sport == Sport.AMERICAN_FOOTBALL) stringResource(Res.string.livetv_sports_has_possession, side.team.name) else stringResource(Res.string.livetv_sports_batting, side.team.name),
         modifier = Modifier.size(size).background(Color.Black, CircleShape).padding(1.dp), tint = Color.White,
     )
 }
@@ -397,7 +415,7 @@ private fun TeamLine(side: Side, sport: Sport, showOffense: Boolean, followed: B
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = score != null || (showOffense && side.onOffense)),
         )
-        if (followed) Icon(Icons.Filled.Star, contentDescription = "You follow this team", tint = Color(0xFFF5C400), modifier = Modifier.size(NuvioTokens.Icon.xs))
+        if (followed) Icon(Icons.Filled.Star, contentDescription = stringResource(Res.string.livetv_sports_you_follow_team), tint = Color(0xFFF5C400), modifier = Modifier.size(NuvioTokens.Icon.xs))
         if (record) side.record?.takeIf { it.isNotBlank() }?.let {
             Text(it, style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1)
         }
@@ -415,14 +433,14 @@ private fun StatusLine(ev: SportsEvent, now: Long, use24h: Boolean, hideScores: 
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
         when (ev.state) {
             GameState.LIVE -> {
-                SportsBadge("LIVE", SportsLiveRed)
-                Text(if (showScore) cornerStatus(ev, use24h, hideScores) else "On now", style = MaterialTheme.typography.labelMedium, color = SportsLiveRed, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                SportsBadge(stringResource(Res.string.iptv_sports_live), SportsLiveRed)
+                Text(if (showScore) cornerStatus(ev, use24h, hideScores) else stringResource(Res.string.livetv_sports_on_now), style = MaterialTheme.typography.labelMedium, color = SportsLiveRed, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
             }
             GameState.PRE -> {
                 Icon(Icons.Outlined.Schedule, contentDescription = null, tint = tokens.colors.accent, modifier = Modifier.size(13.dp))
                 Text(startLabel(ev, use24h), style = MaterialTheme.typography.labelMedium, color = tokens.colors.accent, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 Text(
-                    "· " + (if (ev.hasTime) countdownLabel(ev.startMs, now) else ev.note ?: "Coming up"),
+                    "· " + (if (ev.hasTime) countdownLabel(ev.startMs, now) else ev.note ?: stringResource(Res.string.livetv_sports_coming_up)),
                     style = MaterialTheme.typography.labelMedium, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
                 )
             }
@@ -473,7 +491,7 @@ internal fun GameCard(
         verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6),
     ) {
         StatusLine(ev, now, use24h, hideScores, showScore) {
-            if (recording) Icon(Icons.Filled.FiberManualRecord, contentDescription = "Recording set", tint = SportsLiveRed, modifier = Modifier.size(NuvioTokens.Icon.xs))
+            if (recording) Icon(Icons.Filled.FiberManualRecord, contentDescription = stringResource(Res.string.livetv_sports_recording_set), tint = SportsLiveRed, modifier = Modifier.size(NuvioTokens.Icon.xs))
             if (showLeague) {
                 LeagueMark(league, 16.dp)
                 Text(league?.short ?: "", style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1)
@@ -501,7 +519,7 @@ internal fun GameCard(
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
                 when {
                     ev.state == GameState.POST || channels == null -> Unit
-                    channels == 0 -> Text("Not on your\nchannels", style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, textAlign = TextAlign.End)
+                    channels == 0 -> Text(stringResource(Res.string.livetv_sports_not_on_channels_narrow), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, textAlign = TextAlign.End)
                     else -> ChannelsBadge(channels)
                 }
                 if (ev.state == GameState.PRE && ev.hasTime) ReminderBell(ev, reminded)
@@ -557,9 +575,9 @@ internal fun RowCard(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
             LeagueMark(league, 16.dp)
             Text(league?.short ?: "", style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            if (ev.state == GameState.LIVE) SportsBadge("LIVE", SportsLiveRed)
+            if (ev.state == GameState.LIVE) SportsBadge(stringResource(Res.string.iptv_sports_live), SportsLiveRed)
             Text(
-                text = if (ev.state == GameState.LIVE) (if (showScore) cornerStatus(ev, use24h, hideScores) else "On now") else whenLabel(ev, now, use24h, hideScores),
+                text = if (ev.state == GameState.LIVE) (if (showScore) cornerStatus(ev, use24h, hideScores) else stringResource(Res.string.livetv_sports_on_now)) else whenLabel(ev, now, use24h, hideScores),
                 style = MaterialTheme.typography.labelSmall,
                 color = when (ev.state) { GameState.LIVE -> SportsLiveRed; GameState.PRE -> tokens.colors.accent; else -> tokens.colors.textMuted },
                 fontWeight = FontWeight.Bold,
@@ -581,7 +599,7 @@ internal fun RowCard(
         Row(modifier = Modifier.fillMaxWidth().heightIn(min = 36.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8, Alignment.End)) {
             when {
                 ev.state == GameState.POST || channels == null -> Unit
-                channels == 0 -> Text("Not on your channels", style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, modifier = Modifier.weight(1f))
+                channels == 0 -> Text(stringResource(Res.string.livetv_sports_not_on_channels), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, modifier = Modifier.weight(1f))
                 else -> ChannelsBadge(channels)
             }
             if (ev.state == GameState.PRE && ev.hasTime) ReminderBell(ev, reminded, size = 36.dp)
