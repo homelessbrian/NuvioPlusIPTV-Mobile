@@ -24,6 +24,9 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_sports_from_addon
+import org.jetbrains.compose.resources.getString
 
 /**
  * Games from the sports addons you already have installed (HighFly, StremVerse, MediaFusion…).
@@ -156,7 +159,7 @@ internal object SportsAddonSource {
                 out += ChannelMatch(
                     channel = channelFor(g, s, i, s.label),
                     score = ADDON_SCORE,
-                    how = "From ${a.displayTitle}",
+                    how = getString(Res.string.livetv_sports_from_addon, a.displayTitle),
                     program = null,
                     quality = reportedSportsQuality(s.info)?.label,
                     catchup = false

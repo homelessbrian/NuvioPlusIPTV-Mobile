@@ -325,4 +325,5 @@
 <string name="livetv_sports_live_scores_stop">Stop</string>
 <string name="livetv_rec_notification_title">Recording Live TV</string>
 <string name="livetv_rec_notification_fallback">Recording</string>
+<string name="livetv_sports_from_addon">From %1$s</string>
 </resources>
