@@ -243,4 +243,5 @@
 <string name="livetv_od_uncategorized">Uncategorized</string>
 <string name="livetv_od_quality_standard">Standard</string>
 <string name="livetv_od_episode_number">Episode %1$d</string>
+<string name="livetv_game_alerts_scores_word">Scores</string>
 </resources>
