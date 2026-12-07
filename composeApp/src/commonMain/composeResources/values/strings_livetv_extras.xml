@@ -142,4 +142,9 @@
 <string name="livetv_sports_choose_different_channel">Choose a different channel</string>
 <string name="livetv_sports_back_to_automatic">Back to automatic</string>
 <string name="livetv_sports_network_automatic_again">%1$s is automatic again</string>
+<string name="livetv_sports_no_games_ahead">No games known for the days ahead.</string>
+<string name="livetv_sports_table_updated">updated %1$s</string>
+<string name="livetv_sports_view_division">Division</string>
+<string name="livetv_sports_view_conference">Conference</string>
+<string name="livetv_sports_view_league">League</string>
 </resources>
