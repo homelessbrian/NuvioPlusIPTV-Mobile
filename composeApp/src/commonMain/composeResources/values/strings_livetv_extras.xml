@@ -131,4 +131,15 @@
 <string name="livetv_sports_filter_teams">Filter teams</string>
 <string name="livetv_sports_no_teams_to_show">No teams to show</string>
 <string name="livetv_sports_automatic_region">Automatic (%1$s)</string>
+<string name="livetv_sports_network_intro">Each league\'s own channel, found in your playlists by name.</string>
+<string name="livetv_sports_network_saved">Saved: %1$s uses %2$s</string>
+<string name="livetv_sports_network_not_found">Not found. Choose a channel</string>
+<string name="livetv_sports_next_at">Next: %1$s</string>
+<plurals name="livetv_sports_n_more">
+    <item quantity="one">+1 more</item>
+    <item quantity="other">+%1$d more</item>
+</plurals>
+<string name="livetv_sports_choose_different_channel">Choose a different channel</string>
+<string name="livetv_sports_back_to_automatic">Back to automatic</string>
+<string name="livetv_sports_network_automatic_again">%1$s is automatic again</string>
 </resources>
