@@ -218,8 +218,8 @@ internal actual object EpgStore {
                         startMs = c.getLong(1),
                         stopMs = c.getLong(2),
                         title = c.getString(3).let { strings?.reuse(it) ?: it },
-                        episode = c.getString(4)?.let { strings?.reuse(it) ?: it },
-                        icon = c.getString(5)?.let { strings?.reuse(it) ?: it },
+                        episode = if (c.isNull(4)) null else c.getString(4).let { strings?.reuse(it) ?: it },
+                        icon = if (c.isNull(5)) null else c.getString(5).let { strings?.reuse(it) ?: it },
                         stalkerProgramId = if (c.isNull(6)) null else c.getString(6),
                         stalkerArchiveAvailable = c.getInt(7) != 0,
                         stalkerSourceIdentity = if (c.isNull(8)) null else c.getString(8).let { sourceIdentities.getOrPut(it) { it } }
