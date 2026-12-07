@@ -22,6 +22,28 @@ import nuvio.composeapp.generated.resources.livetv_rec_move_choose_local
 import nuvio.composeapp.generated.resources.livetv_rec_move_could_not_move
 import nuvio.composeapp.generated.resources.livetv_rec_move_could_not_move_check
 import nuvio.composeapp.generated.resources.livetv_rec_move_destination_changed
+import nuvio.composeapp.generated.resources.livetv_rec_move_err_already_on_device
+import nuvio.composeapp.generated.resources.livetv_rec_move_err_changed_before_commit
+import nuvio.composeapp.generated.resources.livetv_rec_move_err_changed_unavailable
+import nuvio.composeapp.generated.resources.livetv_rec_move_err_copy_exists
+import nuvio.composeapp.generated.resources.livetv_rec_move_err_create_folder
+import nuvio.composeapp.generated.resources.livetv_rec_move_err_destination_low
+import nuvio.composeapp.generated.resources.livetv_rec_move_err_files_changed
+import nuvio.composeapp.generated.resources.livetv_rec_move_err_linked_dirs
+import nuvio.composeapp.generated.resources.livetv_rec_move_err_linked_files
+import nuvio.composeapp.generated.resources.livetv_rec_move_err_media_incomplete
+import nuvio.composeapp.generated.resources.livetv_rec_move_err_metadata_changed
+import nuvio.composeapp.generated.resources.livetv_rec_move_err_metadata_grew
+import nuvio.composeapp.generated.resources.livetv_rec_move_err_metadata_invalid
+import nuvio.composeapp.generated.resources.livetv_rec_move_err_no_custom_folder
+import nuvio.composeapp.generated.resources.livetv_rec_move_err_not_enough_space
+import nuvio.composeapp.generated.resources.livetv_rec_move_err_not_verified
+import nuvio.composeapp.generated.resources.livetv_rec_move_err_permission_changed
+import nuvio.composeapp.generated.resources.livetv_rec_move_err_publish_failed
+import nuvio.composeapp.generated.resources.livetv_rec_move_err_recording_changed
+import nuvio.composeapp.generated.resources.livetv_rec_move_err_stopped_changed
+import nuvio.composeapp.generated.resources.livetv_rec_move_err_too_many_files
+import nuvio.composeapp.generated.resources.livetv_rec_move_err_too_many_folders
 import nuvio.composeapp.generated.resources.livetv_rec_move_moved_count
 import nuvio.composeapp.generated.resources.livetv_rec_move_only_finished_local
 import nuvio.composeapp.generated.resources.livetv_rec_move_original_kept
@@ -65,6 +87,34 @@ internal object RecordingMoves {
     /** A queued delete must not remove one transaction copy and rediscover the other. */
     internal fun editWhenIdle(edit: () -> Unit): Boolean = synchronized(admission) {
         if (busy) false else { edit(); true }
+    }
+
+    /** A move check's English message in the current language (unknown ones show as they are). */
+    private suspend fun moveProblemText(message: String?): String = when (message) {
+        "Recording changed or its drive is unavailable" -> getString(Res.string.livetv_rec_move_err_changed_unavailable)
+        "Recording is already on that device" -> getString(Res.string.livetv_rec_move_err_already_on_device)
+        "A copy of this recording already exists on the destination" -> getString(Res.string.livetv_rec_move_err_copy_exists)
+        "Cannot create the recording move folder" -> getString(Res.string.livetv_rec_move_err_create_folder)
+        "Recording metadata changed" -> getString(Res.string.livetv_rec_move_err_metadata_changed)
+        "Recording media is incomplete" -> getString(Res.string.livetv_rec_move_err_media_incomplete)
+        "Not enough space on the destination" -> getString(Res.string.livetv_rec_move_err_not_enough_space)
+        "Move stopped; recording, profile, playback or storage changed" -> getString(Res.string.livetv_rec_move_err_stopped_changed)
+        "Destination storage is low" -> getString(Res.string.livetv_rec_move_err_destination_low)
+        "The copied recording could not be verified" -> getString(Res.string.livetv_rec_move_err_not_verified)
+        "Recording files changed while moving" -> getString(Res.string.livetv_rec_move_err_files_changed)
+        "Could not publish the verified recording copy" -> getString(Res.string.livetv_rec_move_err_publish_failed)
+        "Recording changed before the move could be committed" -> getString(Res.string.livetv_rec_move_err_changed_before_commit)
+        "Recording move permission changed" -> getString(Res.string.livetv_rec_move_err_permission_changed)
+        "The recording has too many nested folders" -> getString(Res.string.livetv_rec_move_err_too_many_folders)
+        "Linked recording directories cannot be moved" -> getString(Res.string.livetv_rec_move_err_linked_dirs)
+        "Linked recording files cannot be moved" -> getString(Res.string.livetv_rec_move_err_linked_files)
+        "The recording has too many files to move safely" -> getString(Res.string.livetv_rec_move_err_too_many_files)
+        "Recording metadata is invalid or too large" -> getString(Res.string.livetv_rec_move_err_metadata_invalid)
+        "Recording metadata grew during the move" -> getString(Res.string.livetv_rec_move_err_metadata_grew)
+        "This move does not use a custom recording folder" -> getString(Res.string.livetv_rec_move_err_no_custom_folder)
+        "Recording changed" -> getString(Res.string.livetv_rec_move_err_recording_changed)
+        "Check failed." -> getString(Res.string.livetv_rec_move_could_not_move)
+        else -> message ?: getString(Res.string.livetv_rec_move_could_not_move)
     }
 
     private fun permitted(profile: Int): Boolean = !stopped.value &&
@@ -130,7 +180,7 @@ internal object RecordingMoves {
                 message = getString(Res.string.livetv_rec_move_stopped_kept)
             } catch (failure: Exception) {
                 val problem = if (failure is IllegalStateException || failure is IllegalArgumentException)
-                    failure.message ?: getString(Res.string.livetv_rec_move_could_not_move)
+                    moveProblemText(failure.message)
                 else getString(Res.string.livetv_rec_move_could_not_move_check)
                 message = if (done > 0) getString(Res.string.livetv_rec_move_partial, done, wanted.size, problem) else problem
             } finally {

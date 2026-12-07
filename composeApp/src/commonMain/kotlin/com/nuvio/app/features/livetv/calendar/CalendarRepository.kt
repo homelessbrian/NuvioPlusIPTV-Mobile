@@ -48,9 +48,12 @@ import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.livetv_calendar_airing_failed
+import nuvio.composeapp.generated.resources.livetv_calendar_a_channel_gone
 import nuvio.composeapp.generated.resources.livetv_calendar_movie_at_home
 import nuvio.composeapp.generated.resources.livetv_calendar_movie_home_unknown
 import nuvio.composeapp.generated.resources.livetv_calendar_movie_in_theaters
+import nuvio.composeapp.generated.resources.livetv_ui_cal_always_using
+import nuvio.composeapp.generated.resources.livetv_ui_cal_saved_using
 import org.jetbrains.compose.resources.getString
 
 /**
@@ -321,11 +324,18 @@ internal object CalendarRepository {
     /** What's saved for [e], in words, and where it's kept (to forget it). Null: nothing saved. */
     fun savedChoice(e: CalendarEntry): Pair<String, String>? {
         val chans = LiveTvRepository.channels.value
-        fun name(key: String) = chans.firstOrNull { it.key == key }?.name ?: "a channel no longer in your playlist"
-        channelPicks.value[showPickKey(e.contentId)]?.let { return "Using ${name(it)} for ${e.title}" to showPickKey(e.contentId) }
+        fun name(key: String) = chans.firstOrNull { it.key == key }?.name
+            ?: com.nuvio.app.features.livetv.record.LiveTvRecorder.text("a channel no longer in your playlist") { getString(Res.string.livetv_calendar_a_channel_gone) }
+        channelPicks.value[showPickKey(e.contentId)]?.let {
+            return com.nuvio.app.features.livetv.record.LiveTvRecorder.text("Using ${name(it)} for ${e.title}") {
+                getString(Res.string.livetv_ui_cal_saved_using, name(it), e.title)
+            } to showPickKey(e.contentId)
+        }
         val k = pickKey(e.network) ?: return null
         val v = channelPicks.value[k] ?: return null
-        return "Always using ${name(v)} for ${e.network}" to k
+        return com.nuvio.app.features.livetv.record.LiveTvRecorder.text("Always using ${name(v)} for ${e.network}") {
+            getString(Res.string.livetv_ui_cal_always_using, name(v), e.network)
+        } to k
     }
 
     data class SavedChannel(val pickKey: String, val label: String, val forShow: Boolean, val channel: String)
@@ -336,7 +346,7 @@ internal object CalendarRepository {
         val names = (_state.value.entries + _airing.value.entries).associate { it.contentId to it.title } +
             _follows.value.associate { (it.imdbId ?: it.id) to it.name }
         return channelPicks.value.map { (k, v) ->
-            val chText = chans[v]?.name ?: "a channel no longer in your playlist"
+            val chText = chans[v]?.name ?: com.nuvio.app.features.livetv.record.LiveTvRecorder.text("a channel no longer in your playlist") { getString(Res.string.livetv_calendar_a_channel_gone) }
             if (k.startsWith("show|")) SavedChannel(k, names[k.removePrefix("show|")] ?: k.removePrefix("show|"), true, chText)
             else SavedChannel(k, k, false, chText)
         }.sortedWith(compareBy<SavedChannel> { it.forShow }.thenBy { it.label.lowercase() })

@@ -47,7 +47,11 @@ import nuvio.composeapp.generated.resources.livetv_rec_schedule_already_on
 import nuvio.composeapp.generated.resources.livetv_rec_schedule_catchup_unavailable
 import nuvio.composeapp.generated.resources.livetv_rec_schedule_couldnt_record
 import nuvio.composeapp.generated.resources.livetv_rec_schedule_couldnt_save_catchup
+import nuvio.composeapp.generated.resources.livetv_rec_schedule_every_day
 import nuvio.composeapp.generated.resources.livetv_rec_schedule_manual
+import nuvio.composeapp.generated.resources.livetv_rec_schedule_on_days
+import nuvio.composeapp.generated.resources.livetv_rec_schedule_weekdays
+import nuvio.composeapp.generated.resources.livetv_rec_schedule_weekends
 import nuvio.composeapp.generated.resources.livetv_rec_schedule_missed
 import nuvio.composeapp.generated.resources.livetv_rec_schedule_missed_off
 import nuvio.composeapp.generated.resources.livetv_rec_schedule_recorded
@@ -159,13 +163,19 @@ internal object LiveTvRecordingScheduler {
             mutex.withLock { _repeats.value = _repeats.value + rule; save() }
             expandRepeats()
         }
-        val daysText = when (val d = RecordingRules.daysLabel(days)) {
-            "Every day", "Weekdays", "Weekends" -> d.lowercase()
-            else -> "on $d"
+        val daysTextEn = when (RecordingRules.daysKind(days)) {
+            RecordingRules.RepeatDaysKind.EVERY_DAY -> "every day"
+            RecordingRules.RepeatDaysKind.WEEKDAYS -> "weekdays"
+            RecordingRules.RepeatDaysKind.WEEKENDS -> "weekends"
+            RecordingRules.RepeatDaysKind.CUSTOM -> "on ${RecordingRules.daysLabel(days)}"
         }
-        // The repeat words above stay English until the daysLabel pass lands (they are compared
-        // by value right here); only the sentence around them is translated here.
-        return LiveTvRecorder.text("Recording \"${rule.title}\" $daysText at ${com.nuvio.app.core.format.formatLocalTime(startMs)}") {
+        return LiveTvRecorder.text("Recording \"${rule.title}\" $daysTextEn at ${com.nuvio.app.core.format.formatLocalTime(startMs)}") {
+            val daysText = when (RecordingRules.daysKind(days)) {
+                RecordingRules.RepeatDaysKind.EVERY_DAY -> getString(Res.string.livetv_rec_schedule_every_day)
+                RecordingRules.RepeatDaysKind.WEEKDAYS -> getString(Res.string.livetv_rec_schedule_weekdays)
+                RecordingRules.RepeatDaysKind.WEEKENDS -> getString(Res.string.livetv_rec_schedule_weekends)
+                RecordingRules.RepeatDaysKind.CUSTOM -> getString(Res.string.livetv_rec_schedule_on_days, RecordingRules.daysLabel(days))
+            }
             getString(Res.string.livetv_rec_schedule_manual, rule.title, daysText, com.nuvio.app.core.format.formatLocalTime(startMs))
         }
     }

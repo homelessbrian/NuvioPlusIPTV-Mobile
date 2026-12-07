@@ -151,6 +151,7 @@ import nuvio.composeapp.generated.resources.livetv_rec_repeat_stop
 import nuvio.composeapp.generated.resources.livetv_rec_repeat_pick
 import nuvio.composeapp.generated.resources.livetv_rec_repeat_weekends
 import nuvio.composeapp.generated.resources.livetv_rec_repeat_weekdays
+import nuvio.composeapp.generated.resources.livetv_rec_notification_fallback
 import nuvio.composeapp.generated.resources.livetv_rec_repeat_every_day
 import nuvio.composeapp.generated.resources.livetv_rec_repeat_once
 import nuvio.composeapp.generated.resources.livetv_rec_repeat
@@ -370,7 +371,7 @@ internal fun RecordingsScreen(
                 modifier = Modifier.padding(horizontal = NuvioTokens.Space.s16).padding(bottom = NuvioTokens.Space.s8),
                 verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8),
             ) {
-                recordingNow.forEach { r -> RecordingRow(r, now, onClick = { play(r) }, onLongClick = { sheet = r }) }
+                recordingNow.forEach { r -> RecordingRow(r, now, title = recordingDisplayTitle(r.title) + (r.episode?.let { "  ·  $it" } ?: ""), onClick = { play(r) }, onLongClick = { sheet = r }) }
             }
         }
         Row(
@@ -410,7 +411,7 @@ internal fun RecordingsScreen(
                     val optimization = optimizations[r.id].takeUnless { fromTv }
                     val optimizationText = optimization?.let { optimizationDisplayText(it) }
                     RecordingPosterCard(
-                        title = r.title + (r.episode?.let { " · $it" } ?: ""),
+                        title = recordingDisplayTitle(r.title) + (r.episode?.let { " · $it" } ?: ""),
                         posterTitle = r.title,
                         channelName = r.channelName,
                         channelLogo = r.channelLogo,
@@ -467,7 +468,7 @@ internal fun RecordingsScreen(
                         else -> ""
                     }
                     RecordingPosterCard(
-                        title = r.title,
+                        title = recordingDisplayTitle(r.title),
                         posterTitle = r.title.takeUnless { r.matchKeyword },
                         channelName = r.channel.name,
                         channelLogo = r.channel.logo,
@@ -479,11 +480,11 @@ internal fun RecordingsScreen(
                 }
                 gridItems(repeats, key = { "m:" + it.id }) { r ->
                     RecordingPosterCard(
-                        title = r.title,
+                        title = recordingDisplayTitle(r.title),
                         posterTitle = r.title,
                         channelName = r.channel.name,
                         channelLogo = r.channel.logo,
-                        line = RecordingRules.daysLabel(r.days) + " · " + minuteLabel(r.minuteOfDay),
+                        line = daysLabelText(r.days) + " · " + minuteLabel(r.minuteOfDay),
                         lineIsError = false,
                         onClick = { sheet = r },
                         onLongClick = { sheet = r },
@@ -872,6 +873,20 @@ private fun RecordingPosterCard(
 private fun minuteLabel(minuteOfDay: Int): String =
     (minuteOfDay / 60).toString().padStart(2, '0') + ":" + (minuteOfDay % 60).toString().padStart(2, '0')
 
+/** A repeat's days in the current language ("Every day", "Weekdays", "Weekends" or "Mon, Wed"). */
+@Composable
+private fun daysLabelText(days: Set<Int>): String = when (RecordingRules.daysKind(days)) {
+    RecordingRules.RepeatDaysKind.EVERY_DAY -> stringResource(Res.string.livetv_rec_repeat_every_day)
+    RecordingRules.RepeatDaysKind.WEEKDAYS -> stringResource(Res.string.livetv_rec_repeat_weekdays)
+    RecordingRules.RepeatDaysKind.WEEKENDS -> stringResource(Res.string.livetv_rec_repeat_weekends)
+    RecordingRules.RepeatDaysKind.CUSTOM -> RecordingRules.daysLabel(days)
+}
+
+/** A recording's title in the current language: untitled recordings were stored as "Recording". */
+@Composable
+private fun recordingDisplayTitle(title: String): String =
+    if (title == "Recording") stringResource(Res.string.livetv_rec_notification_fallback) else title
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RepeatSheet(r: RepeatRule, onDismiss: () -> Unit) {
@@ -882,7 +897,7 @@ private fun RepeatSheet(r: RepeatRule, onDismiss: () -> Unit) {
     NuvioModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s12), verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8)) {
             Text(r.title, style = MaterialTheme.typography.titleMedium, color = tokens.colors.textPrimary, fontWeight = FontWeight.SemiBold)
-            Text(r.channel.name + "  ·  " + RecordingRules.daysLabel(r.days) + "  ·  " + minuteLabel(r.minuteOfDay), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted)
+            Text(r.channel.name + "  ·  " + daysLabelText(r.days) + "  ·  " + minuteLabel(r.minuteOfDay), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted)
         }
         NuvioBottomSheetDivider()
         NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_rec_repeat_stop), icon = Icons.Filled.Delete, onClick = { LiveTvRecordingScheduler.removeRepeat(r.id); close() })
@@ -917,7 +932,7 @@ private fun RecordingSheet(
     fun close(then: () -> Unit = {}) { scope.launch { dismissNuvioBottomSheet(sheetState) { onDismiss(); then() } } }
     NuvioModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s12)) {
-            Text(rec.title, style = MaterialTheme.typography.titleMedium, color = tokens.colors.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(recordingDisplayTitle(rec.title), style = MaterialTheme.typography.titleMedium, color = tokens.colors.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(rec.channelName, formatLocalDateTime(rec.startedAtMs), rec.endedAtMs?.let { formatClock(it) }, RecordingRules.sizeLabel(rec.sizeBytes).takeIf { rec.sizeBytes > 0 }).joinToString("  ·  "),
                 style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted,

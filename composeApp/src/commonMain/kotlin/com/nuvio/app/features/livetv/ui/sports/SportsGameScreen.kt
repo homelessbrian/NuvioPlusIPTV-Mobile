@@ -404,7 +404,10 @@ private fun GamesStrip(games: List<SportsEvent>, currentId: String, use24h: Bool
             val top = if (sides.size == 2) {
                 val a = sides[0].team.abbr.ifBlank { sides[0].team.name.take(3).uppercase() }
                 val b = sides[1].team.abbr.ifBlank { sides[1].team.name.take(3).uppercase() }
-                if (showScore) "$a ${sides[0].score ?: "–"}–${sides[1].score ?: "–"} $b" else "$a v $b"
+                // Same word as the game page headline: "v" where the home side comes first,
+                // "at" where the away side does.
+                val sep = if ((league?.sport ?: Sport.OTHER).homeFirst) "v" else "at"
+                if (showScore) "$a ${sides[0].score ?: "–"}–${sides[1].score ?: "–"} $b" else "$a $sep $b"
             } else eventHeadline(g, league)
             val bottom = when (g.state) {
                 GameState.LIVE -> if (showScore) stringResource(Res.string.iptv_sports_live) + " " + cornerStatus(g, use24h, hideScores) else stringResource(Res.string.iptv_sports_live)
@@ -713,7 +716,7 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
                 val main: Pair<String, () -> Unit>? = when {
                     ev.state == GameState.POST && firstReplay != null -> (when (val kind = (firstReplay.how as? MatchReason.Video)?.kind) {
                         VideoKind.FULL_GAME, VideoKind.REPLAY -> stringResource(Res.string.iptv_sports_play_full_replay)
-                        null -> "Play " + firstReplay.how.englishText().substringBefore(" · ").lowercase()
+                        null -> stringResource(Res.string.livetv_sports_play_kind, firstReplay.how.englishText().substringBefore(" · ").lowercase())
                         else -> stringResource(Res.string.livetv_sports_play_kind, videoKindText(kind).lowercase())
                     }) to { playVideo(firstReplay) }
                     ev.state != GameState.POST && firstChannel != null -> stringResource(Res.string.iptv_rec_watch) to { SportsAutoplay.watch(ev, actions, matches.ifEmpty { gameMatches }) }

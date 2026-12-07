@@ -2,6 +2,10 @@ package com.nuvio.app.features.livetv.ui
 
 import com.nuvio.app.features.livetv.model.LiveSubtitleAppearance
 import com.nuvio.app.features.player.liveSubtitleValueLabel
+import nuvio.composeapp.generated.resources.livetv_account_banned
+import nuvio.composeapp.generated.resources.livetv_account_disabled
+import nuvio.composeapp.generated.resources.livetv_account_expired
+import nuvio.composeapp.generated.resources.livetv_account_trial
 import nuvio.composeapp.generated.resources.livetv_captions_by_default
 import nuvio.composeapp.generated.resources.livetv_captions_by_default_description
 import nuvio.composeapp.generated.resources.livetv_subtitle_position
@@ -2287,7 +2291,16 @@ private fun playlistStatus(pl: PlaylistSource, account: PlaylistAccount?, hidden
                 else -> stringResource(Res.string.livetv_ui_expires_in, pluralStringResource(Res.plurals.livetv_ui_days, d, d))
             }
         }
-        if (a.status.isNotBlank() && !a.status.equals("Active", true)) parts += a.status
+        // The provider's own status word ("Active", "Banned", …): "Active" is the normal case
+        // and is left out; the other known words are shown in the current language, and any
+        // status the provider invents is shown as it comes.
+        if (a.status.isNotBlank() && !a.status.equals("Active", true)) parts += when (a.status.lowercase()) {
+            "banned" -> stringResource(Res.string.livetv_account_banned)
+            "disabled" -> stringResource(Res.string.livetv_account_disabled)
+            "expired" -> stringResource(Res.string.livetv_account_expired)
+            "trial" -> stringResource(Res.string.livetv_account_trial)
+            else -> a.status
+        }
         if (a.maxConnections > 0) parts += stringResource(Res.string.livetv_ui_connections, a.activeConnections, a.maxConnections)
     }
     return parts.joinToString(" · ")

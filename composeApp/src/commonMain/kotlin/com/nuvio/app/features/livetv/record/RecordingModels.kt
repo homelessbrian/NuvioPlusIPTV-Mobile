@@ -497,12 +497,22 @@ object RecordingRules {
     /** Sunday = 1 … Saturday = 7, for a day counted from 1970-01-01 (a Thursday). */
     fun weekday(epochDay: Long): Int = (((epochDay + 4) % 7 + 7) % 7).toInt() + 1
 
-    /** "Every day", "Weekdays", "Weekends" or "Mon, Wed, Fri" (Monday first). The three words stay English: LiveTvRecordingScheduler compares them by value. */
-    fun daysLabel(days: Set<Int>): String = when {
-        days.size == 7 -> "Every day"
-        days == setOf(2, 3, 4, 5, 6) -> "Weekdays"
-        days == setOf(1, 7) -> "Weekends"
-        else -> listOf(2, 3, 4, 5, 6, 7, 1).filter { it in days }.joinToString(", ") { dayName(it) }
+    /** Which shape a repeat's day set has: compared by day set, never by the label's words. */
+    enum class RepeatDaysKind { EVERY_DAY, WEEKDAYS, WEEKENDS, CUSTOM }
+
+    fun daysKind(days: Set<Int>): RepeatDaysKind = when {
+        days.size == 7 -> RepeatDaysKind.EVERY_DAY
+        days == setOf(2, 3, 4, 5, 6) -> RepeatDaysKind.WEEKDAYS
+        days == setOf(1, 7) -> RepeatDaysKind.WEEKENDS
+        else -> RepeatDaysKind.CUSTOM
+    }
+
+    /** "Every day", "Weekdays", "Weekends" or "Mon, Wed, Fri" (Monday first). The three words stay English here: display sites resolve them with daysKind() and the repeat keys instead. */
+    fun daysLabel(days: Set<Int>): String = when (daysKind(days)) {
+        RepeatDaysKind.EVERY_DAY -> "Every day"
+        RepeatDaysKind.WEEKDAYS -> "Weekdays"
+        RepeatDaysKind.WEEKENDS -> "Weekends"
+        RepeatDaysKind.CUSTOM -> listOf(2, 3, 4, 5, 6, 7, 1).filter { it in days }.joinToString(", ") { dayName(it) }
     }
 
     /** Short weekday name, Sunday = 1 … Saturday = 7, in the phone's language. */
