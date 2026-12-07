@@ -230,4 +230,17 @@
 <string name="livetv_rec_move_could_not_move">The recording could not be moved; its original was kept</string>
 <string name="livetv_rec_move_could_not_move_check">The recording could not be moved. Check the drive and free space; its original was kept</string>
 <string name="livetv_rec_move_partial">Moved %1$d of %2$d; stopped: %3$s. The rest were left where they were</string>
+<string name="livetv_od_importing_movies_series">Importing movies and series from %1$s…</string>
+<string name="livetv_od_importing_movies">Importing movies from %1$s…</string>
+<string name="livetv_od_importing_series">Importing series from %1$s…</string>
+<string name="livetv_od_storing_movies">Storing %1$d movies from %2$s…</string>
+<string name="livetv_od_storing_series">Storing %1$d series from %2$s…</string>
+<string name="livetv_od_import_movies_failed">Couldn\'t import movies from %1$s: %2$s</string>
+<string name="livetv_od_import_series_failed">Couldn\'t import series from %1$s: %2$s</string>
+<string name="livetv_od_read_movies_failed">Couldn\'t read movies from %1$s: %2$s</string>
+<string name="livetv_od_read_series_failed">Couldn\'t read series from %1$s: %2$s</string>
+<string name="livetv_od_read_unsupported">Couldn\'t read movies and series from %1$s: unsupported source</string>
+<string name="livetv_od_uncategorized">Uncategorized</string>
+<string name="livetv_od_quality_standard">Standard</string>
+<string name="livetv_od_episode_number">Episode %1$d</string>
 </resources>
