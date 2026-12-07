@@ -46,6 +46,12 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_calendar_airing_failed
+import nuvio.composeapp.generated.resources.livetv_calendar_movie_at_home
+import nuvio.composeapp.generated.resources.livetv_calendar_movie_home_unknown
+import nuvio.composeapp.generated.resources.livetv_calendar_movie_in_theaters
+import org.jetbrains.compose.resources.getString
 
 /**
  * The Calendar: upcoming episodes of the shows in your Library and watch history, and release
@@ -372,7 +378,7 @@ internal object CalendarRepository {
             if (list == null) {
                 currentCoroutineContext().ensureActive()
                 com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Calendar: couldn't get the shows airing that day")
-                finishAiring(ticket, AiringToday(dayMs, emptyList(), false, "Couldn't get today's shows. Check your connection."))
+                finishAiring(ticket, AiringToday(dayMs, emptyList(), false, getString(Res.string.livetv_calendar_airing_failed)))
                 return@launch
             }
             val followed = _follows.value.flatMap { listOfNotNull(it.id, it.imdbId) }.toSet()
@@ -811,7 +817,7 @@ internal object CalendarRepository {
         return SportsDates.localDateOf(local)?.let { it to ms }
     }
 
-    private fun moviesOf(
+    private suspend fun moviesOf(
         m: Candidate,
         dates: CalendarSources.MovieDates,
         seen: Seen?,
@@ -831,13 +837,13 @@ internal object CalendarRepository {
         )
         val home = dates.digitalMs
         if (inWindow(dates.theaterMs)) {
-            out += entry(dates.theaterMs!!, CalendarTag.IN_THEATERS, home?.let { "At home ${fmt(it)}" } ?: "Not out to watch at home yet")
+            out += entry(dates.theaterMs!!, CalendarTag.IN_THEATERS, home?.let { getString(Res.string.livetv_calendar_movie_at_home, fmt(it)) } ?: getString(Res.string.livetv_calendar_movie_home_unknown))
         }
         if (inWindow(home)) {
-            out += entry(home!!, CalendarTag.AT_HOME, dates.theaterMs?.let { "In theaters ${fmt(it)}" })
+            out += entry(home!!, CalendarTag.AT_HOME, dates.theaterMs?.let { getString(Res.string.livetv_calendar_movie_in_theaters, fmt(it)) })
         }
         if (home == null && inWindow(dates.discMs)) {
-            out += entry(dates.discMs!!, CalendarTag.ON_DISC, dates.theaterMs?.let { "In theaters ${fmt(it)}" })
+            out += entry(dates.discMs!!, CalendarTag.ON_DISC, dates.theaterMs?.let { getString(Res.string.livetv_calendar_movie_in_theaters, fmt(it)) })
         }
         return out
     }

@@ -326,4 +326,16 @@
 <string name="livetv_rec_notification_title">Recording Live TV</string>
 <string name="livetv_rec_notification_fallback">Recording</string>
 <string name="livetv_sports_from_addon">From %1$s</string>
+<string name="livetv_calendar_airing_failed">Couldn\'t get today\'s shows. Check your connection.</string>
+<string name="livetv_calendar_movie_at_home">At home %1$s</string>
+<string name="livetv_calendar_movie_home_unknown">Not out to watch at home yet</string>
+<string name="livetv_calendar_movie_in_theaters">In theaters %1$s</string>
+<string name="livetv_mv_paused_by_app">Playback paused by another app. Select a tile to resume.</string>
+<string name="livetv_mv_connection_lost">Lost the connection to this stream. Select Retry or choose another channel.</string>
+<string name="livetv_mv_could_not_start">Playback could not start. Check the channel and VPN settings.</string>
+<string name="livetv_mv_limit_reached">The provider\'s connection limit was reached. Try fewer panes.</string>
+<string name="livetv_mv_channel_refused">The provider refused this channel. Check your subscription or choose another channel.</string>
+<string name="livetv_mv_cannot_decode">This stream cannot be decoded. Try fewer panes or another channel.</string>
+<string name="livetv_mv_protected_stream">This protected stream could not be opened on this device.</string>
+<string name="livetv_mv_could_not_play">This channel could not be played. Select it again to retry.</string>
 </resources>
