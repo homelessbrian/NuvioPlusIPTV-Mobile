@@ -319,4 +319,8 @@
 <string name="livetv_rec_saved_title_unreadable">The recording\'s saved title couldn\'t be read</string>
 <string name="livetv_rec_deleted_from_network_folder">Deleted from the network folder</string>
 <string name="livetv_rec_tv_stopped_sending">The TV stopped sending this before it finished, so it may stop early</string>
+<string name="livetv_sports_live_scores_channel">Live scores</string>
+<string name="livetv_sports_live_scores_channel_desc">The score while a team you follow is playing</string>
+<string name="livetv_sports_live_scores_waiting">Waiting for the game</string>
+<string name="livetv_sports_live_scores_stop">Stop</string>
 </resources>
