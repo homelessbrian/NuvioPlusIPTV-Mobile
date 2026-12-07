@@ -429,11 +429,11 @@ internal object LiveTvPlayback {
      * The server's time zone couldn't be found, so catch-up times are written in this device's own
      * zone and can land on a show hours away: says once per playlist (per app run) where to set it.
      */
-    private fun warnZoneUnknown(sourceId: String?, name: String?, url: String) {
+    private suspend fun warnZoneUnknown(sourceId: String?, name: String?, url: String) {
         if (sourceId == null || name == null || CatchupUrlBuilder.askedStamp(url) == null) return
         if (!synchronized(lock) { zoneWarned.add(sourceId) }) return
         NuvioToastController.show(
-            "\"$name\" didn't say its time zone, so replays may start at the wrong time. Pick it under Catch-up time zone in the playlist's menu in Live TV settings",
+            getString(Res.string.livetv_playback_zone_unknown, name),
             durationMillis = 6_000L,
         )
     }
