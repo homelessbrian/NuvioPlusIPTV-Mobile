@@ -207,4 +207,8 @@
 <string name="livetv_delete_source_title">%1$s "%2$s"?</string>
 <string name="livetv_stream_format_auto">Auto</string>
 <string name="livetv_playlist_default_name">Playlist</string>
+<string name="livetv_ui_mv_audio_selected">Audio selected</string>
+<string name="livetv_ui_mv_change_pane">Change pane %1$d</string>
+<string name="livetv_ui_mv_clear_pane">Clear pane %1$d</string>
+<string name="livetv_ui_mv_close_controls">Close Multiview controls</string>
 </resources>
