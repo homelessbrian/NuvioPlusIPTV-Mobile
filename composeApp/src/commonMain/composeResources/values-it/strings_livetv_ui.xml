@@ -185,4 +185,46 @@
     <string name="livetv_crash_report_loading">Lettura del rapporto salvato…</string>
     <string name="livetv_crash_report_empty">Nessun crash è stato ancora salvato. Su Android 11 e versioni successive, controlla anche le precedenti uscite di processo Android. Le versioni Android più vecchie possono mostrare solo le eccezioni salvate dopo l\'installazione di questa funzione.</string>
     <string name="livetv_crash_report_failed">Non è stato possibile leggere il rapporto salvato. Chiudi questa finestra e riprova.</string>
+    <string name="livetv_country_us">Stati Uniti</string>
+    <string name="livetv_country_ca">Canada</string>
+    <string name="livetv_country_gb">Regno Unito</string>
+    <string name="livetv_country_au">Australia</string>
+    <string name="livetv_country_de">Germania</string>
+    <string name="livetv_country_in">India</string>
+    <string name="livetv_country_jp">Giappone</string>
+    <string name="livetv_stream_format_auto">\"Auto\"</string>
+    <string name="livetv_playlist_default_name">Playlist</string>
+    <string name="livetv_country_ie">Irlanda</string>
+    <string name="livetv_country_nz">Nuova Zelanda</string>
+    <string name="livetv_country_fr">Francia</string>
+    <string name="livetv_country_es">Spagna</string>
+    <string name="livetv_country_it">Italia</string>
+    <string name="livetv_country_nl">Paesi Bassi</string>
+    <string name="livetv_country_be">Belgio</string>
+    <string name="livetv_country_se">Svezia</string>
+    <string name="livetv_country_no">Norvegia</string>
+    <string name="livetv_country_dk">Danimarca</string>
+    <string name="livetv_country_fi">Finlandia</string>
+    <string name="livetv_country_br">Brasile</string>
+    <string name="livetv_country_mx">Messico</string>
+    <string name="livetv_country_ar">Argentina</string>
+    <string name="livetv_country_kr">Corea del Sud</string>
+    <string name="livetv_country_za">Sudafrica</string>
+    <string name="livetv_offset_hours">%1$s%2$d h</string>
+    <string name="livetv_offset_hours_minutes">%1$s%2$d h %3$d min</string>
+    <string name="livetv_delete_source_title">%1$s \"%2$s\"?</string>
+    <string name="livetv_ui_mv_audio_selected">Audio selezionato</string>
+    <string name="livetv_ui_mv_change_pane">Cambia riquadro %1$d</string>
+    <string name="livetv_ui_mv_clear_pane">Svuota riquadro %1$d</string>
+    <string name="livetv_ui_mv_close_controls">Chiudi i controlli Multiview</string>
+    <plurals name="livetv_ui_hours_short">
+        <item quantity="one">%1$d h</item>
+        <item quantity="many">%1$d h</item>
+        <item quantity="other">%1$d h</item>
+    </plurals>
+    <plurals name="livetv_ui_minutes_short">
+        <item quantity="one">%1$d min</item>
+        <item quantity="many">%1$d min</item>
+        <item quantity="other">%1$d min</item>
+    </plurals>
 </resources>

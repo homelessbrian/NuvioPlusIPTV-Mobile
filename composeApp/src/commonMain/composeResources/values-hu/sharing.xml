@@ -497,4 +497,9 @@
         <item quantity="one">%d beállítás</item>
         <item quantity="other">%d beállítás</item>
     </plurals>
+    <string name="sharing_err_account_changed_review">Megváltozott a fiók. Nézd át újra a másolatot.</string>
+    <string name="sharing_err_source_changed_review">Megváltoztak a forrás beállításai. Nézd át újra a másolatot.</string>
+    <string name="sharing_err_dest_changed_review">Megváltoztak a cél beállításai. Nézd át újra a másolatot.</string>
+    <string name="sharing_err_account_changed_during_copy">A fiók megváltozott a másolás közben.</string>
+    <string name="sharing_err_dest_profile_removed">Egy célprofilt eltávolítottak.</string>
 </resources>

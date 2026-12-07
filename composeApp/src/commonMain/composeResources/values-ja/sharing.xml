@@ -496,4 +496,9 @@
     <plurals name="sharing_settings_count">
         <item quantity="other">%d 件の設定</item>
     </plurals>
+    <string name="sharing_err_account_changed_review">アカウントが変更されました。コピーをもう一度確認してください。</string>
+    <string name="sharing_err_source_changed_review">コピー元の設定が変更されました。コピーをもう一度確認してください。</string>
+    <string name="sharing_err_dest_changed_review">コピー先の設定が変更されました。コピーをもう一度確認してください。</string>
+    <string name="sharing_err_account_changed_during_copy">コピー中にアカウントが変更されました。</string>
+    <string name="sharing_err_dest_profile_removed">コピー先のプロフィールが削除されました。</string>
 </resources>

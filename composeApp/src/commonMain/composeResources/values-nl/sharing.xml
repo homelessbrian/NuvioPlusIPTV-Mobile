@@ -497,4 +497,9 @@
         <item quantity="one">%d instelling</item>
         <item quantity="other">%d instellingen</item>
     </plurals>
+    <string name="sharing_err_account_changed_review">Het account is gewijzigd. Bekijk de kopie opnieuw.</string>
+    <string name="sharing_err_source_changed_review">De broninstellingen zijn gewijzigd. Bekijk de kopie opnieuw.</string>
+    <string name="sharing_err_dest_changed_review">De doelinstellingen zijn gewijzigd. Bekijk de kopie opnieuw.</string>
+    <string name="sharing_err_account_changed_during_copy">Het account is gewijzigd tijdens het kopiëren.</string>
+    <string name="sharing_err_dest_profile_removed">Er is een doelprofiel verwijderd.</string>
 </resources>

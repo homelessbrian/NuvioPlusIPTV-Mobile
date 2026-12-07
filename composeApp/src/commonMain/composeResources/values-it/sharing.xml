@@ -498,4 +498,9 @@
         <item quantity="many">%d impostazioni</item>
         <item quantity="other">%d impostazioni</item>
     </plurals>
+    <string name="sharing_err_account_changed_review">L\'account è cambiato. Controlla di nuovo la copia.</string>
+    <string name="sharing_err_source_changed_review">Le impostazioni di origine sono cambiate. Controlla di nuovo la copia.</string>
+    <string name="sharing_err_dest_changed_review">Le impostazioni di destinazione sono cambiate. Controlla di nuovo la copia.</string>
+    <string name="sharing_err_account_changed_during_copy">L\'account è cambiato durante la copia.</string>
+    <string name="sharing_err_dest_profile_removed">Un profilo di destinazione è stato rimosso.</string>
 </resources>
