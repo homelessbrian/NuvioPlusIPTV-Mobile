@@ -460,7 +460,7 @@ internal fun OnDemandSeeAllScreen(
             },
         )
         Text(
-            text = sort.label + (category?.let { "  ·  ${it.count}" } ?: ""),
+            text = stringResource(sort.labelRes) + (category?.let { "  ·  ${it.count}" } ?: ""),
             style = MaterialTheme.typography.labelMedium,
             color = tokens.colors.textMuted,
             modifier = Modifier.padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s4),
@@ -480,7 +480,7 @@ internal fun OnDemandSeeAllScreen(
         DialogSurface(onDismissRequest = { sortDialog = false }, title = stringResource(Res.string.livetv_vod_sort)) {
             Column(verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
                 VodSort.entries.forEach { s ->
-                    DialogOption(text = s.label, selected = s == sort, onClick = {
+                    DialogOption(text = stringResource(s.labelRes), selected = s == sort, onClick = {
                         val saved = VodSort.encode(s)
                         if (categoryUid != null) LiveTvPreferences.setVodSort(categoryUid, saved)
                         else LiveTvPreferences.updateSettings { it.copy(vodDefaultSort = saved) }

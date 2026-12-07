@@ -370,4 +370,27 @@
 <string name="livetv_sports_match_head_to_head">Head to Head</string>
 <string name="livetv_sports_match_win_chance">Win Chance</string>
 <string name="livetv_sports_match_info_title">Match Info</string>
+<string name="livetv_weekday_monday">Monday</string>
+<string name="livetv_weekday_tuesday">Tuesday</string>
+<string name="livetv_weekday_wednesday">Wednesday</string>
+<string name="livetv_weekday_thursday">Thursday</string>
+<string name="livetv_weekday_friday">Friday</string>
+<string name="livetv_weekday_saturday">Saturday</string>
+<string name="livetv_weekday_sunday">Sunday</string>
+<string name="livetv_calendar_tag_new">New</string>
+<string name="livetv_calendar_tag_series_premiere">Series premiere</string>
+<string name="livetv_calendar_tag_season_premiere">Season premiere</string>
+<string name="livetv_calendar_tag_season_finale">Season finale</string>
+<string name="livetv_calendar_tag_series_finale">Series finale</string>
+<string name="livetv_calendar_tag_in_theaters">In theaters</string>
+<string name="livetv_calendar_tag_at_home">At home</string>
+<string name="livetv_calendar_tag_on_disc">On disc</string>
+<string name="livetv_calendar_tag_on_tv">On TV</string>
+<string name="livetv_calendar_follow_your_lists">Your lists</string>
+<string name="livetv_vod_sort_provider_order">Provider\'s order</string>
+<string name="livetv_vod_sort_name_az">A–Z</string>
+<string name="livetv_vod_sort_name_za">Z–A</string>
+<string name="livetv_vod_sort_newest">Newest release</string>
+<string name="livetv_vod_sort_oldest">Oldest release</string>
+<string name="livetv_vod_sort_rating">Highest rated</string>
 </resources>

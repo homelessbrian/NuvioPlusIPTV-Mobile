@@ -949,9 +949,6 @@ internal class SportsFeeds {
             return RaceSession(label, at, state, minutes, label == "Race")
         }
 
-        private val FULL_DAYS = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
-        private val SHORT_DAYS = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-
         /**
          * A race weekend from its sessions: live only while one is on (and named), otherwise the
          * next session's time, and finished once the race is over. Null when the feed doesn't list
@@ -982,7 +979,7 @@ internal class SportsFeeds {
                 next != null -> Triple(GameState.PRE, next.start, next)
                 else -> Triple(GameState.PRE, race.start, race)
             }
-            val raceDay = FULL_DAYS[SHORT_DAYS.indexOf(SportsDates.weekdayLabel(race.start)).coerceAtLeast(0)]
+            val raceDay = SportsDates.weekdayName(race.start)
             val note = when (state) {
                 GameState.LIVE -> if (session.race) "Race · Live" else "${session.label} · Live"
                 GameState.PRE -> when {

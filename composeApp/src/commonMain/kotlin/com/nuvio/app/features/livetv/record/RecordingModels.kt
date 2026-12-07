@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv.record
 
+import com.nuvio.app.core.i18n.localizedShortWeekdayName
 import com.nuvio.app.features.livetv.data.optBoolean
 import com.nuvio.app.features.livetv.data.optInt
 import com.nuvio.app.features.livetv.data.optJSONArray
@@ -455,15 +456,16 @@ object RecordingRules {
     /** Sunday = 1 … Saturday = 7, for a day counted from 1970-01-01 (a Thursday). */
     fun weekday(epochDay: Long): Int = (((epochDay + 4) % 7 + 7) % 7).toInt() + 1
 
-    /** "Every day", "Weekdays", "Weekends" or "Mon, Wed, Fri" (Monday first). */
+    /** "Every day", "Weekdays", "Weekends" or "Mon, Wed, Fri" (Monday first). The three words stay English: LiveTvRecordingScheduler compares them by value. */
     fun daysLabel(days: Set<Int>): String = when {
         days.size == 7 -> "Every day"
         days == setOf(2, 3, 4, 5, 6) -> "Weekdays"
         days == setOf(1, 7) -> "Weekends"
-        else -> listOf(2, 3, 4, 5, 6, 7, 1).filter { it in days }.joinToString(", ") { DAY_NAMES[it - 1] }
+        else -> listOf(2, 3, 4, 5, 6, 7, 1).filter { it in days }.joinToString(", ") { dayName(it) }
     }
 
-    val DAY_NAMES = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
+    /** Short weekday name, Sunday = 1 … Saturday = 7, in the phone's language. */
+    fun dayName(day: Int): String = localizedShortWeekdayName((day + 5) % 7)
 
     private val SE = Regex("""\bS(?:eason)?\s*0*(\d{1,3})\s*[\-.:,x]?\s*E(?:p(?:isode)?)?\s*0*(\d{1,4})\b""", RegexOption.IGNORE_CASE)
     private val SXE = Regex("""\b0*(\d{1,2})\s*x\s*0*(\d{1,4})\b""")

@@ -1194,7 +1194,7 @@ internal fun ManualRecordingDialog(channel: LiveChannel, scheduleOnly: Boolean, 
         if (pickingDays) Row(horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4), modifier = Modifier.horizontalScroll(rememberScrollState())) {
             // Monday first, Sunday last.
             listOf(2, 3, 4, 5, 6, 7, 1).forEach { d ->
-                Chip(label = RecordingRules.DAY_NAMES[d - 1], selected = d in repeatDays, onClick = {
+                Chip(label = RecordingRules.dayName(d), selected = d in repeatDays, onClick = {
                     repeatDays = if (d in repeatDays) repeatDays - d else repeatDays + d
                 })
             }
