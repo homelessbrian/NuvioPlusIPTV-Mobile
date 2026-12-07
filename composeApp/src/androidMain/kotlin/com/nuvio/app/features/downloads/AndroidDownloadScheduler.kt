@@ -41,6 +41,12 @@ import okhttp3.ConnectionPool
 import okhttp3.OkHttpClient
 import com.nuvio.app.features.livetv.ondemand.PlaylistDownloadUnavailableException
 import com.nuvio.app.features.livetv.ondemand.playlistDownloadSourceAllowed
+import com.nuvio.app.features.livetv.record.LiveTvRecorder
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.playlist_download_folder_unavailable
+import nuvio.composeapp.generated.resources.playlist_download_name_conflict
+import nuvio.composeapp.generated.resources.playlist_download_no_video
+import org.jetbrains.compose.resources.getString
 
 internal class AndroidDownloadScheduler(val context: Context) {
     val store = AndroidDownloadStore(File(context.filesDir, "download-transfers"))
@@ -299,9 +305,11 @@ internal class AndroidDownloadScheduler(val context: Context) {
     fun fail(transfer: AndroidDownloadTransfer, error: Exception) {
         updateActive(transfer) {
             val message = when {
+                error is DownloadFolderException -> LiveTvRecorder.text(error.message ?: "Download failed") { getString(Res.string.playlist_download_folder_unavailable) }
+                error is DownloadNameConflictException -> LiveTvRecorder.text(error.message ?: "Download failed") { getString(Res.string.playlist_download_name_conflict) }
+                error is DownloadFormatException -> LiveTvRecorder.text(error.message ?: "Download failed") { getString(Res.string.playlist_download_no_video) }
                 it.item.folder == null -> error.message
-                error is DownloadHttpException || error is DownloadFormatException || error is DownloadFolderException || error is PlaylistDownloadUnavailableException ||
-                    error is DownloadNameConflictException -> error.message
+                error is DownloadHttpException || error is PlaylistDownloadUnavailableException -> error.message
                 else -> "Download interrupted. Check the connection and available space, then retry."
             }
             it.copy(item = it.item.copy(status = DownloadStatus.Failed, errorMessage = message ?: "Download failed"))
