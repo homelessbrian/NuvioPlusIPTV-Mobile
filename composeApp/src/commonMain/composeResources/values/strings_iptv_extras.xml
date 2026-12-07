@@ -73,4 +73,6 @@
     <item quantity="one">1 channel</item>
     <item quantity="other">%1$d channels</item>
 </plurals>
+<string name="iptv_sports_guess_reason">Guess: %1$s</string>
+<string name="iptv_search_tag_playing">PLAYING</string>
 </resources>
