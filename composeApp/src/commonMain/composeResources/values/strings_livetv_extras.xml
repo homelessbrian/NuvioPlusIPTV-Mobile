@@ -364,4 +364,10 @@
 <string name="livetv_mv_already_added">Already added to Multiview (%1$d of %2$d).</string>
 <string name="livetv_mv_added">Added to Multiview (%1$d of %2$d). Open Multiview from the Live TV header.</string>
 <string name="livetv_rec_move_restore_selection_failed">Could not restore the original recording selection</string>
+<string name="livetv_sports_finding_highlights">Finding highlights…</string>
+<string name="livetv_sports_no_highlights_yet">No highlights for this game yet</string>
+<string name="livetv_sports_video_cant_play_now">That video can\'t be played right now</string>
+<string name="livetv_sports_match_head_to_head">Head to Head</string>
+<string name="livetv_sports_match_win_chance">Win Chance</string>
+<string name="livetv_sports_match_info_title">Match Info</string>
 </resources>

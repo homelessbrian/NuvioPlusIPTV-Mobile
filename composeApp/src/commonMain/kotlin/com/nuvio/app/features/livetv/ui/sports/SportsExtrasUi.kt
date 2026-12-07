@@ -83,26 +83,39 @@ internal class GameTab(val title: String, val content: @Composable () -> Unit)
  * head to head and form, the table, chances, match info, line-ups. Once it's on: stats (with the
  * top performers), line-ups, the table, win chance, match info, head to head.
  */
-internal fun gameExtrasTabs(ev: SportsEvent, x: GameExtras, sides: List<Side>, hideScores: Boolean): List<GameTab> {
+internal fun gameExtrasTabs(
+    ev: SportsEvent,
+    x: GameExtras,
+    sides: List<Side>,
+    hideScores: Boolean,
+    statsTabTitle: String = "Stats",
+    lineupsTabTitle: String = "Line-ups",
+    headToHeadTabTitle: String = "Head to Head",
+    formTabTitle: String = "Form",
+    chancesTabTitle: String = "Chances",
+    winChanceTabTitle: String = "Win Chance",
+    tableTabTitle: String = "Table",
+    matchInfoTabTitle: String = "Match Info",
+): List<GameTab> {
     val pre = ev.state == GameState.PRE
     val away = sides.firstOrNull { !it.home }
     val home = sides.firstOrNull { it.home }
-    val stats = if (!pre && !hideScores && (x.stats.isNotEmpty() || x.performers.isNotEmpty() || x.standouts.isNotEmpty())) GameTab("Stats") {
+    val stats = if (!pre && !hideScores && (x.stats.isNotEmpty() || x.performers.isNotEmpty() || x.standouts.isNotEmpty())) GameTab(statsTabTitle) {
         Column(verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s10)) {
             if (x.stats.isNotEmpty()) Panel(stringResource(Res.string.livetv_sports_match_team_stats)) { StatsPanel(x, away, home) }
             if (x.performers.isNotEmpty() || x.standouts.isNotEmpty()) Panel(stringResource(Res.string.sports_roster_top_players)) { SportsTopPlayers(x, sides) }
         }
     } else null
-    val lineups = if (x.lineups.isNotEmpty()) GameTab("Line-ups") { Panel(stringResource(Res.string.livetv_sports_match_lineups)) { LineupsPanel(x) } } else null
-    val h2h = if (!hideScores && (x.form.isNotEmpty() || x.meetings.isNotEmpty())) GameTab(if (x.meetings.isNotEmpty()) "Head to Head" else "Form") {
+    val lineups = if (x.lineups.isNotEmpty()) GameTab(lineupsTabTitle) { Panel(stringResource(Res.string.livetv_sports_match_lineups)) { LineupsPanel(x) } } else null
+    val h2h = if (!hideScores && (x.form.isNotEmpty() || x.meetings.isNotEmpty())) GameTab(if (x.meetings.isNotEmpty()) headToHeadTabTitle else formTabTitle) {
         Column(verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s10)) {
             if (x.form.isNotEmpty()) Panel(stringResource(Res.string.livetv_sports_match_form)) { FormPanel(x) }
             if (x.meetings.isNotEmpty()) Panel(stringResource(Res.string.livetv_sports_match_earlier_meetings)) { MeetingsPanel(x) }
         }
     } else null
-    val chance = if (x.hasOdds && !hideScores) GameTab(if (pre) "Chances" else "Win Chance") { Panel(if (pre) stringResource(Res.string.livetv_sports_match_chances) else stringResource(Res.string.livetv_sports_match_win_probability)) { ChancePanel(x, away, home) } } else null
-    val table = if (!hideScores && x.table.isNotEmpty()) GameTab("Table") { Panel(x.tableTitle ?: stringResource(Res.string.livetv_sports_match_table)) { TablePanel(x) } } else null
-    val info = if (x.hasMatchInfo) GameTab("Match Info") { Panel(stringResource(Res.string.livetv_sports_match_info)) { InfoPanel(x) } } else null
+    val chance = if (x.hasOdds && !hideScores) GameTab(if (pre) chancesTabTitle else winChanceTabTitle) { Panel(if (pre) stringResource(Res.string.livetv_sports_match_chances) else stringResource(Res.string.livetv_sports_match_win_probability)) { ChancePanel(x, away, home) } } else null
+    val table = if (!hideScores && x.table.isNotEmpty()) GameTab(tableTabTitle) { Panel(x.tableTitle ?: stringResource(Res.string.livetv_sports_match_table)) { TablePanel(x) } } else null
+    val info = if (x.hasMatchInfo) GameTab(matchInfoTabTitle) { Panel(stringResource(Res.string.livetv_sports_match_info)) { InfoPanel(x) } } else null
     return if (pre) listOfNotNull(h2h, table, chance, info, lineups)
     else listOfNotNull(stats, lineups, table, chance, info, h2h)
 }

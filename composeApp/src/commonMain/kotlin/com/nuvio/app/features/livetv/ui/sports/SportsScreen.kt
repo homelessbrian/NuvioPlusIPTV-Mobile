@@ -109,6 +109,7 @@ import nuvio.composeapp.generated.resources.livetv_sports_day_today
 import nuvio.composeapp.generated.resources.livetv_sports_day_tomorrow
 import nuvio.composeapp.generated.resources.livetv_sports_day_yesterday
 import nuvio.composeapp.generated.resources.livetv_sports_edit_league_list
+import nuvio.composeapp.generated.resources.livetv_sports_finding_highlights
 import nuvio.composeapp.generated.resources.livetv_sports_finished
 import nuvio.composeapp.generated.resources.livetv_sports_following
 import nuvio.composeapp.generated.resources.livetv_sports_game_count
@@ -124,12 +125,14 @@ import nuvio.composeapp.generated.resources.livetv_sports_more_sports
 import nuvio.composeapp.generated.resources.livetv_sports_my_sports
 import nuvio.composeapp.generated.resources.livetv_sports_networks
 import nuvio.composeapp.generated.resources.livetv_sports_next_match_day
+import nuvio.composeapp.generated.resources.livetv_sports_no_highlights_yet
 import nuvio.composeapp.generated.resources.livetv_sports_no_league_games_ahead
 import nuvio.composeapp.generated.resources.livetv_sports_no_league_games_day
 import nuvio.composeapp.generated.resources.livetv_sports_nothing_followed
 import nuvio.composeapp.generated.resources.livetv_sports_nothing_today
 import nuvio.composeapp.generated.resources.livetv_sports_open_all
 import nuvio.composeapp.generated.resources.livetv_sports_open_multiview
+import nuvio.composeapp.generated.resources.livetv_sports_video_cant_play_now
 import nuvio.composeapp.generated.resources.livetv_sports_pick_teams
 import nuvio.composeapp.generated.resources.livetv_sports_refresh
 import nuvio.composeapp.generated.resources.livetv_sports_search
@@ -205,7 +208,14 @@ fun SportsScreen(
     var showTeamPicker by remember { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     val scope = rememberCoroutineScope()
-    val onHighlights: (SportsEvent) -> Unit = { ev -> playGameHighlights(ev, actions, scope) }
+    val onHighlights: (SportsEvent) -> Unit = { ev ->
+        playGameHighlights(
+            ev, actions, scope,
+            findingText = stringResource(Res.string.livetv_sports_finding_highlights),
+            noHighlightsText = stringResource(Res.string.livetv_sports_no_highlights_yet),
+            cantPlayText = stringResource(Res.string.livetv_sports_video_cant_play_now),
+        )
+    }
 
     Column(modifier = modifier.fillMaxSize().background(tokens.colors.background).statusBarsPadding().liveTvSideInsets()) {
         SportsHubHeader(

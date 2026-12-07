@@ -545,10 +545,17 @@ private fun previewColumns(table: Standings) = table.columns.takeLast(3)
  * league's own), plays the best highlight (a recap or highlights, else whatever is first: a full
  * replay or a condensed game), and opens the game's page when there's nothing yet.
  */
-internal fun playGameHighlights(ev: SportsEvent, actions: SportsActions, scope: CoroutineScope) {
+internal fun playGameHighlights(
+    ev: SportsEvent,
+    actions: SportsActions,
+    scope: CoroutineScope,
+    findingText: String = "Finding highlights…",
+    noHighlightsText: String = "No highlights for this game yet",
+    cantPlayText: String = "That video can't be played right now",
+) {
     val repo = SportsRepository
     scope.launch {
-        NuvioToastController.show("Finding highlights…")
+        NuvioToastController.show(findingText)
         repo.openGame(ev)
         val found = try {
             withTimeoutOrNull(15_000L) {
@@ -564,14 +571,14 @@ internal fun playGameHighlights(ev: SportsEvent, actions: SportsActions, scope: 
         val list = SportsVideos.merge(addon, official, settings.showHighlights, settings.showCondensed)
         val pick = list.firstOrNull { it.how.contains("Highlights", true) || it.how.startsWith("Recap", true) } ?: list.firstOrNull()
         if (pick == null) {
-            NuvioToastController.show("No highlights for this game yet")
+            NuvioToastController.show(noHighlightsText)
             actions.onOpenGame(ev)
             return@launch
         }
         val channel = runCatching { repo.playableVideo(pick.channel) }.getOrNull()
         if (channel != null) actions.onPlay(channel, ev.title)
         else {
-            NuvioToastController.show("That video can't be played right now")
+            NuvioToastController.show(cantPlayText)
             actions.onOpenGame(ev)
         }
     }

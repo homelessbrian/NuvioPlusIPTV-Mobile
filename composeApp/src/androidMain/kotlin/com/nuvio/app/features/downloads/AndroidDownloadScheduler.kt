@@ -43,6 +43,7 @@ import com.nuvio.app.features.livetv.ondemand.PlaylistDownloadUnavailableExcepti
 import com.nuvio.app.features.livetv.ondemand.playlistDownloadSourceAllowed
 import com.nuvio.app.features.livetv.record.LiveTvRecorder
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.playlist_download_could_not_start
 import nuvio.composeapp.generated.resources.playlist_download_folder_unavailable
 import nuvio.composeapp.generated.resources.playlist_download_name_conflict
 import nuvio.composeapp.generated.resources.playlist_download_no_video
@@ -61,9 +62,7 @@ internal class AndroidDownloadScheduler(val context: Context) {
         if (existing && Build.VERSION.SDK_INT >= 34) return transfer
         try {
             if (Build.VERSION.SDK_INT >= 34) {
-                check(jobScheduler().schedule(buildJob(transfer)) == JobScheduler.RESULT_SUCCESS) {
-                    "Android could not start the download. Open the app and try again."
-                }
+                if (jobScheduler().schedule(buildJob(transfer)) != JobScheduler.RESULT_SUCCESS) throw DownloadStartException()
             } else {
                 val work = OneTimeWorkRequestBuilder<DownloadsTransferWorker>()
                     .setInputData(workDataOf(FILE_NAME to item.fileName, GENERATION to transfer.generation))
@@ -308,6 +307,7 @@ internal class AndroidDownloadScheduler(val context: Context) {
                 error is DownloadFolderException -> LiveTvRecorder.text(error.message ?: "Download failed") { getString(Res.string.playlist_download_folder_unavailable) }
                 error is DownloadNameConflictException -> LiveTvRecorder.text(error.message ?: "Download failed") { getString(Res.string.playlist_download_name_conflict) }
                 error is DownloadFormatException -> LiveTvRecorder.text(error.message ?: "Download failed") { getString(Res.string.playlist_download_no_video) }
+                error is DownloadStartException -> LiveTvRecorder.text(error.message ?: "Download failed") { getString(Res.string.playlist_download_could_not_start) }
                 it.item.folder == null -> error.message
                 error is DownloadHttpException || error is PlaylistDownloadUnavailableException -> error.message
                 else -> "Download interrupted. Check the connection and available space, then retry."

@@ -265,8 +265,15 @@ import nuvio.composeapp.generated.resources.livetv_sports
 import nuvio.composeapp.generated.resources.livetv_sports_channels_from
 import nuvio.composeapp.generated.resources.livetv_sports_follow
 import nuvio.composeapp.generated.resources.livetv_sports_following
+import nuvio.composeapp.generated.resources.livetv_sports_match_chances
+import nuvio.composeapp.generated.resources.livetv_sports_match_form
+import nuvio.composeapp.generated.resources.livetv_sports_match_head_to_head
+import nuvio.composeapp.generated.resources.livetv_sports_match_info_title
+import nuvio.composeapp.generated.resources.livetv_sports_match_lineups
 import nuvio.composeapp.generated.resources.livetv_sports_match_overview
+import nuvio.composeapp.generated.resources.livetv_sports_match_stats
 import nuvio.composeapp.generated.resources.livetv_sports_match_table
+import nuvio.composeapp.generated.resources.livetv_sports_match_win_chance
 import nuvio.composeapp.generated.resources.iptv_sports_network_no_guide_info
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -641,7 +648,19 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
     val incidents = if (!hide && ev.state != GameState.PRE) extras?.incidents.orEmpty() else emptyList()
     val timeline = if (incidents.isNotEmpty()) GameTab(stringResource(Res.string.livetv_sports_match_timeline)) { } else null
     val tabs = listOfNotNull(overview?.let { GameTab(stringResource(Res.string.livetv_sports_match_overview), it) }, timeline) +
-        (extras?.let { gameExtrasTabs(ev, it, sides, hide) } ?: emptyList())
+        (extras?.let {
+            gameExtrasTabs(
+                ev, it, sides, hide,
+                statsTabTitle = stringResource(Res.string.livetv_sports_match_stats),
+                lineupsTabTitle = stringResource(Res.string.livetv_sports_match_lineups),
+                headToHeadTabTitle = stringResource(Res.string.livetv_sports_match_head_to_head),
+                formTabTitle = stringResource(Res.string.livetv_sports_match_form),
+                chancesTabTitle = stringResource(Res.string.livetv_sports_match_chances),
+                winChanceTabTitle = stringResource(Res.string.livetv_sports_match_win_chance),
+                tableTabTitle = stringResource(Res.string.livetv_sports_match_table),
+                matchInfoTabTitle = stringResource(Res.string.livetv_sports_match_info_title),
+            )
+        } ?: emptyList())
     var tabName by remember(ev.id) { mutableStateOf<String?>(null) }
     val tab = tabs.firstOrNull { it.title == tabName } ?: tabs.firstOrNull()
     val previewSupported = isMultiviewSupported && ev.state != GameState.POST
