@@ -22,6 +22,13 @@ import kotlinx.serialization.json.JsonPrimitive
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.livetv_od_other_category
 import nuvio.composeapp.generated.resources.livetv_od_uncategorized
+import nuvio.composeapp.generated.resources.livetv_repository_guide_user_agent_hint
+import nuvio.composeapp.generated.resources.livetv_repository_http_blocked
+import nuvio.composeapp.generated.resources.livetv_repository_http_login_refused
+import nuvio.composeapp.generated.resources.livetv_repository_http_not_found
+import nuvio.composeapp.generated.resources.livetv_repository_http_refused
+import nuvio.composeapp.generated.resources.livetv_repository_http_server_error
+import nuvio.composeapp.generated.resources.livetv_repository_http_too_many
 import nuvio.composeapp.generated.resources.livetv_xtream_account_expired
 import nuvio.composeapp.generated.resources.livetv_xtream_account_status
 import nuvio.composeapp.generated.resources.livetv_xtream_empty_response
@@ -460,14 +467,14 @@ internal class XtreamClient(
 
         /** Plain-English reasons for the HTTP errors people actually hit. */
         fun httpError(code: Int): String = when (code) {
-            401, 403 -> "HTTP $code: the provider refused the request (wrong login, or it blocks this app; try setting a user agent)"
-            404 -> "HTTP 404: nothing at that address (check the server, port and link)"
-            429 -> "HTTP 429: too many requests, try again in a few minutes"
+            401, 403 -> getString(Res.string.livetv_repository_http_refused, code)
+            404 -> getString(Res.string.livetv_repository_http_not_found)
+            429 -> getString(Res.string.livetv_repository_http_too_many)
             // Not standard codes: Xtream panels use these when an account is over its connection
             // limit, expired, or blocked for the moment.
-            456, 458, 461 -> "HTTP $code: the provider refused this login for now (too many connections, expired, or blocked). Close other apps using it and try again later."
-            502, 503, 504, 520, 521, 522, 523, 524 -> "HTTP $code: the provider's server didn't respond, try again later"
-            884 -> "HTTP 884: the provider blocked this app (try setting a user agent)"
+            456, 458, 461 -> getString(Res.string.livetv_repository_http_login_refused, code)
+            502, 503, 504, 520, 521, 522, 523, 524 -> getString(Res.string.livetv_repository_http_server_error, code)
+            884 -> getString(Res.string.livetv_repository_http_blocked)
             else -> "HTTP $code"
         }
     }

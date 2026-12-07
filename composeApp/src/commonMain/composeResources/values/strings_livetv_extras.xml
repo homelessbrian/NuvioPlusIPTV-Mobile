@@ -467,4 +467,25 @@
 <string name="livetv_rec_schedule_couldnt_save_catchup">\"%1$s\" couldn\'t be saved from catch-up: %2$s</string>
 <string name="livetv_rec_schedule_catchup_unavailable">\"%1$s\" couldn\'t be saved: this channel\'s catch-up isn\'t available</string>
 <string name="livetv_rec_unknown_problem">unknown problem</string>
+<string name="livetv_repository_reading_playlist_count">Reading "%1$s": %2$d channels…</string>
+<string name="livetv_repository_downloading_playlist_size">Downloading playlist "%1$s" (%2$s)…</string>
+<string name="livetv_repository_http_refused">HTTP %1$d: the provider refused the request (wrong login, or it blocks this app; try setting a user agent)</string>
+<string name="livetv_repository_http_not_found">HTTP 404: nothing at that address (check the server, port and link)</string>
+<string name="livetv_repository_http_too_many">HTTP 429: too many requests, try again in a few minutes</string>
+<string name="livetv_repository_http_login_refused">HTTP %1$d: the provider refused this login for now (too many connections, expired, or blocked). Close other apps using it and try again later.</string>
+<string name="livetv_repository_http_server_error">HTTP %1$d: the provider\'s server didn\'t respond, try again later</string>
+<string name="livetv_repository_http_blocked">HTTP 884: the provider blocked this app (try setting a user agent)</string>
+<string name="livetv_repository_guide_user_agent_hint">If this guide\'s provider asks for a specific user agent, enter it in the guide\'s settings.</string>
+<string name="livetv_thumbs_msg_making">Making thumbnails…</string>
+<string name="livetv_thumbs_msg_low_memory">Thumbnails paused: low memory</string>
+<string name="livetv_thumbs_msg_4k_off">4K thumbnails off in settings</string>
+<string name="livetv_thumbs_msg_torrent">No thumbnails for torrents</string>
+<string name="livetv_thumbs_msg_dash">No thumbnails for DASH links</string>
+<string name="livetv_thumbs_msg_catchup_direct">No thumbnails for this catch-up (it would need a second connection to your provider)</string>
+<string name="livetv_thumbs_msg_protected">This stream is protected: no thumbnails</string>
+<string name="livetv_thumbs_msg_link_kind">No thumbnails for this kind of link</string>
+<string name="livetv_thumbs_msg_stopped">Thumbnails stopped working for this video</string>
+<string name="livetv_thumbs_msg_no_pictures">The server didn\'t send thumbnail pictures</string>
+<string name="livetv_thumbs_msg_format">This video\'s format can\'t make thumbnails on this device</string>
+<string name="livetv_thumbs_msg_open_failed">This video couldn\'t be opened for thumbnails</string>
 </resources>

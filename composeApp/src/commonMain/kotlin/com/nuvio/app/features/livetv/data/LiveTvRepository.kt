@@ -6,12 +6,15 @@ import nuvio.composeapp.generated.resources.livetv_repository_adding_from_many
 import nuvio.composeapp.generated.resources.livetv_repository_adding_from_one
 import nuvio.composeapp.generated.resources.livetv_repository_downloading_guide
 import nuvio.composeapp.generated.resources.livetv_repository_downloading_guide_size
+import nuvio.composeapp.generated.resources.livetv_repository_downloading_playlist_size
+import nuvio.composeapp.generated.resources.livetv_repository_guide_user_agent_hint
 import nuvio.composeapp.generated.resources.livetv_repository_matching_guide
 import nuvio.composeapp.generated.resources.livetv_repository_matching_guide_count
 import nuvio.composeapp.generated.resources.livetv_repository_matching_guide_data
 import nuvio.composeapp.generated.resources.livetv_repository_reading_channels
 import nuvio.composeapp.generated.resources.livetv_repository_reading_channels_from
 import nuvio.composeapp.generated.resources.livetv_repository_reading_channels_from_count
+import nuvio.composeapp.generated.resources.livetv_repository_reading_playlist_count
 import nuvio.composeapp.generated.resources.livetv_repository_storing_guide
 import nuvio.composeapp.generated.resources.livetv_repository_storage_full
 import nuvio.composeapp.generated.resources.livetv_repository_guide_update_storage_full
@@ -930,7 +933,7 @@ internal object LiveTvRepository {
 
     /** An Xtream login: the API's channel list written as an M3U; get.php when the API won't answer. */
     private suspend fun downloadXtream(pl: PlaylistSource, file: String): Boolean {
-        val viaApi = runCatching { xtream.livePlaylistM3u(pl) { count -> setStatus(loading = true, message = "Reading \"${pl.name}\": $count channels…") } }
+        val viaApi = runCatching { xtream.livePlaylistM3u(pl) { count -> setStatus(loading = true, message = getString(Res.string.livetv_repository_reading_playlist_count, pl.name, count)) } }
         val playlist = viaApi.getOrNull()
         if (playlist != null) {
             playlist.account.account?.let { a ->
@@ -950,7 +953,7 @@ internal object LiveTvRepository {
         // The panel's API failed: the plain playlist link usually still works.
         REPORT.add("Playlist \"${pl.name}\": the Xtream API didn't answer (${e?.message?.take(120) ?: "no reason given"}); trying the plain playlist link")
         return LiveTvFiles.download(pl.resolvedUrl(), LiveTvDirs.PLAYLISTS, file, pl.userAgent) { bytes ->
-            setStatus(loading = true, message = "Downloading playlist \"${pl.name}\" (${sizeLabel(bytes)})…")
+            setStatus(loading = true, message = getString(Res.string.livetv_repository_downloading_playlist_size, pl.name, sizeLabel(bytes)))
         }
     }
 
@@ -963,7 +966,7 @@ internal object LiveTvRepository {
      */
     private suspend fun downloadM3u(pl: PlaylistSource, file: String): Boolean {
         val url = pl.resolvedUrl()
-        val progress: (Long) -> Unit = { bytes -> setStatus(loading = true, message = "Downloading playlist \"${pl.name}\" (${sizeLabel(bytes)})…") }
+        val progress: (Long) -> Unit = { bytes -> setStatus(loading = true, message = getString(Res.string.livetv_repository_downloading_playlist_size, pl.name, sizeLabel(bytes))) }
         if (pl.userAgent.isNotBlank()) return LiveTvFiles.download(url, LiveTvDirs.PLAYLISTS, file, pl.userAgent, onProgress = progress)
         val first = pl.fallbackUserAgent.ifBlank { XtreamClient.DEFAULT_UA }
         val second = if (first == XtreamClient.DEFAULT_UA) PLAYER_UA else XtreamClient.DEFAULT_UA
@@ -1411,7 +1414,7 @@ internal object LiveTvRepository {
         val changed = try {
             LiveTvFiles.download(target.url, LiveTvDirs.EPG, file, second, onProgress = progress)
         } catch (e: HttpStatusException) {
-            throw HttpStatusException(e.code, XtreamClient.httpError(e.code) + ". If this guide's provider asks for a specific user agent, enter it in the guide's settings.")
+            throw HttpStatusException(e.code, XtreamClient.httpError(e.code) + ". " + getString(Res.string.livetv_repository_guide_user_agent_hint))
         }
         REPORT.add("Guide \"${target.name}\": loaded with ${nameOf(second)}" + if (target.sourceId != null) "; using it for this guide from now on" else "")
         target.sourceId?.let { id ->
