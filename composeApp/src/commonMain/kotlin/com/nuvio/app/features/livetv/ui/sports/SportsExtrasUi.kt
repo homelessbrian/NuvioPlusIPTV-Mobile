@@ -49,6 +49,12 @@ import nuvio.composeapp.generated.resources.livetv_sports_match_team_stats
 import nuvio.composeapp.generated.resources.livetv_sports_match_venue
 import nuvio.composeapp.generated.resources.livetv_sports_match_weather
 import nuvio.composeapp.generated.resources.livetv_sports_match_win_probability
+import nuvio.composeapp.generated.resources.livetv_sports_table_gd
+import nuvio.composeapp.generated.resources.livetv_sports_table_l
+import nuvio.composeapp.generated.resources.livetv_sports_table_p
+import nuvio.composeapp.generated.resources.livetv_sports_table_pct
+import nuvio.composeapp.generated.resources.livetv_sports_table_pts
+import nuvio.composeapp.generated.resources.livetv_sports_table_w
 import nuvio.composeapp.generated.resources.sports_roster_top_players
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -240,10 +246,16 @@ private fun ChancePanel(x: GameExtras, away: Side?, home: Side?) {
 @Composable
 private fun TablePanel(x: GameExtras) {
     val tokens = MaterialTheme.nuvio
+    // The heads behind the code, in the phone's language; without a code the stored list shows.
+    val heads = when (x.tableHeadCode) {
+        "soccer" -> listOf(stringResource(Res.string.livetv_sports_table_p), stringResource(Res.string.livetv_sports_table_gd), stringResource(Res.string.livetv_sports_table_pts))
+        "us" -> listOf(stringResource(Res.string.livetv_sports_table_w), stringResource(Res.string.livetv_sports_table_l), stringResource(Res.string.livetv_sports_table_pct))
+        else -> x.tableHead
+    }
     Row {
         Text("", modifier = Modifier.width(28.dp))
         Text("", modifier = Modifier.weight(1f))
-        x.tableHead.forEach { Text(it, style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, modifier = Modifier.width(44.dp), textAlign = TextAlign.End) }
+        heads.forEach { Text(it, style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, modifier = Modifier.width(44.dp), textAlign = TextAlign.End) }
     }
     x.table.forEach { r ->
         r.group?.let { g ->

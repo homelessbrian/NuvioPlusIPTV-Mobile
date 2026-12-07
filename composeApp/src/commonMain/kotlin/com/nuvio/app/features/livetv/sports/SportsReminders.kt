@@ -5,6 +5,7 @@ import com.nuvio.app.features.livetv.LiveTvAlarms
 import com.nuvio.app.features.livetv.LiveTvDeepLinks
 import com.nuvio.app.features.livetv.model.LiveTvClock
 import com.nuvio.app.features.livetv.record.RecordingPlatform
+import com.nuvio.app.features.livetv.ui.sports.displayStatusText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -203,7 +204,7 @@ internal object SportsReminders {
             else -> getString(Res.string.livetv_sports_alert_score)
         }
         val heading = if (a.final) (if (sport == Sport.FOOTBALL || sport == Sport.HANDBALL) getString(Res.string.livetv_sports_alert_full_time) else getString(Res.string.livetv_sports_alert_final)) else "$what · ${a.team.name}"
-        val text = if (a.final) score else score + (ev.status?.let { " · $it" } ?: "")
+        val text = if (a.final) score else score + (ev.displayStatusText()?.let { " · $it" } ?: "")
         NuvioToastController.show("$heading  $text", durationMillis = 4_000L)
         RecordingPlatform.notifyReminder("sport-alert:${ev.id}", heading, text, LiveTvDeepLinks.sportsGameUrl(ev.id), important = false)
     }

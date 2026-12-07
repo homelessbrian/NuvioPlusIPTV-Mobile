@@ -2,6 +2,7 @@ package com.nuvio.app.features.livetv.sports
 
 import com.nuvio.app.features.livetv.LiveTvDeepLinks
 import com.nuvio.app.features.livetv.model.LiveTvClock
+import com.nuvio.app.features.livetv.ui.sports.displayStatusText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -130,6 +131,6 @@ internal object SportsLiveWatch {
     /** "63'", "2nd Quarter 4:12", or "Starting soon". */
     private suspend fun detail(ev: SportsEvent): String? = when (ev.state) {
         GameState.PRE -> getString(Res.string.livetv_sports_starting_soon)
-        else -> ev.status?.takeIf { it.isNotBlank() }
+        else -> ev.displayStatusText()?.takeIf { it.isNotBlank() }
     }
 }

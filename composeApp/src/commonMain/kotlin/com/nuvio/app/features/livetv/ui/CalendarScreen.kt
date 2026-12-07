@@ -797,7 +797,7 @@ private fun GameRow(e: CalendarEntry, onClick: (CalendarEntry) -> Unit) {
         }
         event.copy(
             startMs = session.startMs, endMs = end, hasTime = true, state = state, subtitle = session.label,
-            status = if (state == GameState.POST) "Final" else null, note = null, progress = null,
+            status = if (state == GameState.POST) "Final" else null, statusCode = if (state == GameState.POST) "final" else null, note = null, progress = null,
             standings = if (session.race) event.standings else emptyList(),
         )
     }

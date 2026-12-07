@@ -584,4 +584,27 @@
 <string name="livetv_sports_video_recap">Recap</string>
 <string name="livetv_sports_video_play">Play</string>
 <string name="livetv_sports_play_kind">Play %1$s</string>
+<string name="livetv_sports_live">Live</string>
+<string name="livetv_sports_half_time">Half-time</string>
+<string name="livetv_sports_first_half">1st half</string>
+<string name="livetv_sports_second_half">2nd half</string>
+<string name="livetv_sports_time_to_be_confirmed">Time to be confirmed</string>
+<string name="livetv_sports_starts_today">Starts today</string>
+<string name="livetv_sports_until_date">Until %1$s</string>
+<string name="livetv_sports_race">Race</string>
+<string name="livetv_sports_race_live">Race · Live</string>
+<string name="livetv_sports_session_live">%1$s · Live</string>
+<string name="livetv_sports_race_next">Next: %1$s · Race %2$s</string>
+<string name="livetv_sports_round">Round %1$d</string>
+<string name="livetv_sports_week">Week %1$d</string>
+<string name="livetv_sports_moment_goal">Goal</string>
+<string name="livetv_sports_moment_assist">(assist: %1$s)</string>
+<string name="livetv_sports_moment_unassisted">(unassisted)</string>
+<string name="livetv_sports_play_score">Score</string>
+<string name="livetv_sports_table_p">P</string>
+<string name="livetv_sports_table_gd">GD</string>
+<string name="livetv_sports_table_pts">Pts</string>
+<string name="livetv_sports_table_w">W</string>
+<string name="livetv_sports_table_l">L</string>
+<string name="livetv_sports_table_pct">PCT</string>
 </resources>
