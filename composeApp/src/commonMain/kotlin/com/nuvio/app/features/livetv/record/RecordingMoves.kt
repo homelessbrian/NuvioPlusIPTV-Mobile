@@ -16,6 +16,23 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import com.nuvio.app.core.auth.AuthRepository
 import com.nuvio.app.core.auth.AuthState
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_rec_move_already_in_progress
+import nuvio.composeapp.generated.resources.livetv_rec_move_choose_local
+import nuvio.composeapp.generated.resources.livetv_rec_move_could_not_move
+import nuvio.composeapp.generated.resources.livetv_rec_move_could_not_move_check
+import nuvio.composeapp.generated.resources.livetv_rec_move_destination_changed
+import nuvio.composeapp.generated.resources.livetv_rec_move_moved_count
+import nuvio.composeapp.generated.resources.livetv_rec_move_only_finished_local
+import nuvio.composeapp.generated.resources.livetv_rec_move_original_kept
+import nuvio.composeapp.generated.resources.livetv_rec_move_partial
+import nuvio.composeapp.generated.resources.livetv_rec_move_stopped_changed
+import nuvio.composeapp.generated.resources.livetv_rec_move_stopped_discarded
+import nuvio.composeapp.generated.resources.livetv_rec_move_stopped_kept
+import nuvio.composeapp.generated.resources.livetv_rec_move_stop_work_first
+import nuvio.composeapp.generated.resources.livetv_rec_move_wait_delete
+import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.getString
 
 internal data class RecordingMoveState(val active: Boolean = false, val title: String = "", val bytes: Long = 0,
     val total: Long = 0, val index: Int = 0, val count: Int = 0, val message: String? = null)
@@ -63,31 +80,32 @@ internal object RecordingMoves {
         startLocked(recordings, destinationId)
     }
     private fun startLocked(recordings: List<LiveTvRecording>, destinationId: String): String? {
-        if (busy) return "A recording move is already in progress"
-        if (documentDeletes != 0) return "Wait for recording deletion to finish before moving"
+        if (busy) return LiveTvRecorder.text("A recording move is already in progress") { getString(Res.string.livetv_rec_move_already_in_progress) }
+        if (documentDeletes != 0) return LiveTvRecorder.text("Wait for recording deletion to finish before moving") { getString(Res.string.livetv_rec_move_wait_delete) }
         val profile = LiveTvPreferences.activeProfile.value
         ownerGeneration.value = LiveTvPreferences.activeProfileGeneration
         ownerUser = (AuthRepository.state.value as? AuthState.Authenticated)?.userId
         stopped.value = false
-        if (!permitted(profile)) return "Stop playback, recording or other recording work before moving"
+        if (!permitted(profile)) return LiveTvRecorder.text("Stop playback, recording or other recording work before moving") { getString(Res.string.livetv_rec_move_stop_work_first) }
         val wanted = recordings.distinctBy { it.id }
         if (wanted.isEmpty() || wanted.any { it.status != RecordingStatus.DONE || NetworkLibrary.isNetwork(it) ||
                 NetworkUploads.isPending(it) || !RecordingPlatform.ownsRecordingDirectory(it.dir, it.id) })
-            return "Only finished local recordings without pending uploads can be moved"
+            return LiveTvRecorder.text("Only finished local recordings without pending uploads can be moved") { getString(Res.string.livetv_rec_move_only_finished_local) }
         if (destinationId != RecordingStorageSelection.normalize(destinationId) || destinationId == RecordingStorageSelection.NETWORK)
-            return "Choose an available local recording device"
+            return LiveTvRecorder.text("Choose an available local recording device") { getString(Res.string.livetv_rec_move_choose_local) }
         protectedIds = wanted.mapTo(HashSet()) { it.id }
         ownerProfile.value = profile
         mutable.value = RecordingMoveState(active = true, title = wanted.first().title, count = wanted.size)
         val task = scope.launch(start = CoroutineStart.LAZY) {
             var done = 0
-            var message = "Move stopped; incomplete copies were discarded and originals kept"
+            var message = getString(Res.string.livetv_rec_move_stopped_discarded)
+            val stoppedChanged = getString(Res.string.livetv_rec_move_stopped_changed)
             RecordingCommercialDetection.beginMediaOpen()
             try {
                 RecordingCommercialDetection.awaitClosure()
                 NetworkUploads.withStorageLock {
                     for ((index, expected) in wanted.withIndex()) {
-                        check(permitted(profile)) { "Move stopped; playback, profile or storage work changed" }
+                        check(permitted(profile)) { stoppedChanged }
                         var location = expected.dir
                         fun current(): Boolean = permitted(profile) && LiveTvRecorder.recordings.value.any {
                             it.id == expected.id && it.startedAtMs == expected.startedAtMs && it.dir == location && it.status == RecordingStatus.DONE
@@ -101,20 +119,20 @@ internal object RecordingMoves {
                         done++
                         if (!moved.sourceRemoved) {
                             val restored = moved.restoreSource && LiveTvRecorder.restoreMoveSource(expected, moved.destination)
-                            message = if (restored) "Destination changed; the intact original is still selected"
-                                else "Original kept: files, storage or permissions changed before removal"
+                            message = if (restored) getString(Res.string.livetv_rec_move_destination_changed)
+                                else getString(Res.string.livetv_rec_move_original_kept)
                             return@withStorageLock
                         }
                     }
-                    message = "Moved $done recording${if (done == 1) "" else "s"}"
+                    message = getPluralString(Res.plurals.livetv_rec_move_moved_count, done, done)
                 }
             } catch (_: CancellationException) {
-                message = "Move stopped; recordings already moved stay moved and unfinished originals are kept"
+                message = getString(Res.string.livetv_rec_move_stopped_kept)
             } catch (failure: Exception) {
                 val problem = if (failure is IllegalStateException || failure is IllegalArgumentException)
-                    failure.message ?: "The recording could not be moved; its original was kept"
-                else "The recording could not be moved. Check the drive and free space; its original was kept"
-                message = if (done > 0) "Moved $done of ${wanted.size}; stopped: $problem. The rest were left where they were" else problem
+                    failure.message ?: getString(Res.string.livetv_rec_move_could_not_move)
+                else getString(Res.string.livetv_rec_move_could_not_move_check)
+                message = if (done > 0) getString(Res.string.livetv_rec_move_partial, done, wanted.size, problem) else problem
             } finally {
                 RecordingCommercialDetection.endMediaOpen()
                 protectedIds = emptySet()
