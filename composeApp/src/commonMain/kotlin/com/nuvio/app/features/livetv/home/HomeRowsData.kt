@@ -76,7 +76,7 @@ internal object HomeLiveRowsData {
             val section = list.sections.firstOrNull { it.group.id == row.source }?.channels
             row.id to (section ?: when (row.source) {
                 // The Favorites / Recently watched groups can be hidden from the guide; the row still has them.
-                ChannelGroup.FAVORITES -> user.favorites.mapNotNull { byKey[it] }
+                ChannelGroup.FAVORITES -> list.favorites
                 ChannelGroup.RECENT -> user.recent.mapNotNull { byKey[it] }.filterNot { ParentalControls.isAdultChannel(it) }
                 else -> emptyList()
             })
