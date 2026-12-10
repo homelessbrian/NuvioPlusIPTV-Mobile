@@ -675,6 +675,11 @@ internal object SportsRepository {
                 }
             }
             val tFirst = LiveTvClock.nowMs()
+            // The other leagues' saved scores (well over a hundred files) are read when something
+            // needs them (the Sports page, a Home Sports row, a followed game, a game picked to
+            // watch) or a few minutes after the app opened, not at start-up: that read took the
+            // processor and memory the first screen needed.
+            awaitOtherLeaguesWanted()
             runCatching { withContext(Dispatchers.Default) { loadCache(skip = first) } }
             cacheReady.value = true
             LiveTvLoadReport.add(
@@ -684,6 +689,37 @@ internal object SportsRepository {
             runCatching { updateLoop() }
         }
         scope.launch { runCatching { matchLoop() } }
+    }
+
+    /** A Home Sports row is shown (or a reminder woke the app): every league's saved scores are wanted now. */
+    fun wantAllSavedScores() { otherLeaguesWanted.value = true }
+
+    private val otherLeaguesWanted = MutableStateFlow(false)
+
+    private suspend fun awaitOtherLeaguesWanted() {
+        val t0 = LiveTvClock.nowMs()
+        while (viewers.value == 0 && !otherLeaguesWanted.value && !followedGameOn() && SportsLive.picked.value == null &&
+            !com.nuvio.app.features.livetv.AppSettled.settledFor(OTHER_LEAGUES_AFTER_HOME, OTHER_LEAGUES_FALLBACK)
+        ) {
+            withTimeoutOrNull(1_000) { combine(viewers, otherLeaguesWanted) { v, w -> v > 0 || w }.first { it } }
+        }
+        val waited = LiveTvClock.nowMs() - t0
+        if (waited > 1_000) LiveTvLoadReport.add("Sports: other leagues' saved scores read ${waited / 1000} s after start-up")
+    }
+
+    /** A team you follow (with Scoring Alerts) or a game you asked alerts for is about to start or playing. */
+    private fun followedGameOn(): Boolean {
+        val f = follows.value
+        val alerts = settings.value.scoringAlerts && f.teams.isNotEmpty()
+        val picked = f.alertGames.mapTo(HashSet()) { it.eventId }
+        if (!alerts && picked.isEmpty()) return false
+        val now = LiveTvClock.nowMs()
+        return (leagueData.value.values + weekData.value.values).any { d ->
+            d.events.any { ev ->
+                ev.hasTime && ev.state != GameState.POST && now >= ev.startMs - 5 * MINUTE && now < ev.startMs + 4 * HOUR &&
+                    (ev.id in picked || (alerts && ev.sides.any { f.followsTeam(ev.leagueId, it.team.id) }))
+            }
+        }
     }
 
     /** The Sports page (or a game) is on screen: keep scores fresh. */
@@ -717,6 +753,7 @@ internal object SportsRepository {
      */
     suspend fun awaitSaved() {
         start()
+        wantAllSavedScores()
         withTimeoutOrNull(3_000) { cacheReady.first { it } }
     }
 
@@ -2632,6 +2669,10 @@ internal object SportsRepository {
     private const val HOUR = 60 * MINUTE
     /** The safety-net round: this long after the last one. */
     private const val SAFETY_ROUND = 4 * HOUR
+    /** The other leagues' saved scores: this long after the first screen is drawn… */
+    private const val OTHER_LEAGUES_AFTER_HOME = 180_000L
+    /** …or this long after the app started, when it's never marked drawn. */
+    private const val OTHER_LEAGUES_FALLBACK = 240_000L
     /** Full channel searches (they read the whole guide) at most this often, except a channel pick. */
     private const val MIN_FULL_MATCH_GAP = 10 * MINUTE
     /** Quick matches (names and networks only) for games' details moving, at most this often. */

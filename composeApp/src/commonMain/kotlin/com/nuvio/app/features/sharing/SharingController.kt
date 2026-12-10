@@ -51,7 +51,7 @@ internal object SharingController: SharingValues {
         PlayerSettingsRepository.onProfileChanged()
         StreamBadgeSettingsRepository.onProfileChanged()
         P2pSettingsRepository.onProfileChanged()
-        HomeCatalogSettingsRepository.onProfileChanged()
+        HomeCatalogSettingsRepository.reloadSettings()
         MetaScreenSettingsRepository.onProfileChanged()
         ContinueWatchingPreferencesRepository.onProfileChanged()
         EpisodeReleaseNotificationsRepository.onProfileChanged()

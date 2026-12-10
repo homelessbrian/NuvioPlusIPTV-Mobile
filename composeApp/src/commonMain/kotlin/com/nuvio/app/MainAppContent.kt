@@ -564,6 +564,8 @@ internal fun MainAppContent(
     ) {
         if (ownsAppRuntime) {
             onRootContentReady?.invoke(rootContentReady)
+            // Live TV hook: start-up reads (saved channels and guide, Sports' other leagues) wait for this.
+            if (rootContentReady) com.nuvio.app.features.livetv.AppSettled.markDrawn()
         }
     }
 
@@ -797,6 +799,13 @@ internal fun MainAppContent(
             (isMultiviewSupported && currentRoute is LiveTvMultiviewRoute)
         if (inPlaybackFlow) {
             resumePromptItem = null
+        }
+        // Live TV hook: a movie or episode (not a Live TV channel or recording) is open in the player.
+        if (ownsAppRuntime) {
+            val movie = (currentRoute as? PlayerRoute)?.let {
+                com.nuvio.app.features.player.PlayerLaunchStore.contentTypeOf(it.launchId) != LiveTvPlayback.CONTENT_TYPE
+            } == true
+            com.nuvio.app.features.livetv.data.VideoPlaying.setMovieOpen(movie)
         }
     }
 
@@ -1110,6 +1119,11 @@ internal fun MainAppContent(
         /** The player's Multiview button: the one Multiview, with this channel in the first pane. */
         fun openMultiviewWith(channelKey: String? = null) {
             if (!isMultiviewSupported) return
+            // A game's add-on stream is only known to Sports: its Multiview seeds it in the first pane.
+            if (channelKey?.startsWith("addon:") == true) {
+                openSportsMultiview(channelKey)
+                return
+            }
             channelKey?.let(MultiviewQueue::addFirst)
             navController.navigate(LiveTvMultiviewRoute()) {
                 if (navController.currentRoute is PlayerRoute) popUpTo<PlayerRoute> { inclusive = true }

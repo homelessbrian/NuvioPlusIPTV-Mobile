@@ -1,6 +1,26 @@
 # Nuvio + IPTV Mobile
 
-## Highlights
+## Hotfix
+
+### Fixed
+- Favorites and your own groups follow Name/Number sort again. If you rearrange one by hand, that list keeps your order
+- Channels that use newer Kodi DRM lines now also play in playlists you added before the last update
+- Multiview opened from the player while watching a game's add-on stream keeps that stream in the first pane, instead of stopping and leaving the panes empty
+- Home no longer loses its rows (leaving only Continue Watching) when your synced settings arrive after the app opens
+- Opening the app while a movie or episode is playing no longer makes the video stall
+- Finished recordings no longer show as failed the next time the app starts, and a recording deleted while it's recording stays deleted
+- Channels you matched by hand to a playlist's built-in guide keep that guide on your other devices after syncing, instead of showing a blank guide
+
+### Also new
+- **Sort by name (A–Z):** long-press Favorites or one of your own groups to put it in A–Z order
+- **Remove from Home:** long-press an On Demand card on Home to remove it, or remove it from Continue Watching
+- Uses less memory and starts up smoother
+
+---
+
+## Everything from the last release
+
+### Highlights
 - **Now on iPhone and iPad:** Corey has brought Nuvio + IPTV Mobile to iOS, and his latest build is up to date with this release. It uses the same Nuvio account sync, so your setup comes with you. Get it from [Corey's latest release](https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/latest)
 - **Profiles & Sync:** profiles, sync and backups now live on one page in Settings. You can also choose, setting by setting, what's shared between profiles and what syncs to your other devices, and copy only some settings to another profile. Live TV keeps one **Sync & backups** row that opens it
 - **One Calendar:** Nuvio Mobile's new Calendar (Agenda and Month, with landscape and tablet layouts) with everything from ours built in: games, shows in your guide, recordings and reminders
@@ -9,18 +29,18 @@
 - **Network folder Home and Away addresses:** add a second address (like Tailscale) for when you're away from home
 - **Search Settings** now finds Live TV settings too and jumps straight to them
 
-## Live TV
+### Live TV
 - **Recently watched:** remove one channel, or long-press the group to clear it
 - **Assign EPG** shows each guide's channel IDs and marks the one in use
 - A **24-hour clock** switch under Channel display
 - Backups now find copies of a channel even when playlists space its name differently ("itv1" and "itv 1")
 - Playlists that use newer Kodi DRM lines now play
 
-## Recordings and downloads
+### Recordings and downloads
 - Your place in a recording, its watched tick and the minutes left are remembered and synced across your phones and TVs
 - Downloads are shared by every profile on the phone, like on the TV. Hidden and PIN-locked playlists stay hidden on each profile
 
-## Sports
+### Sports
 - Follow all of a sport's leagues at once, follow a whole league from Pick your teams, and turn every found league on or off in Edit League List
 - A live game with no channel yet is looked for right away and plays once it's found
 - Finding games in your guide is much faster
@@ -28,17 +48,17 @@
 - Fight weight classes show in full on the game page
 - Added the CONCACAF W Championship
 
-## Settings
+### Settings
 - Each profile keeps its own menu and tab choices, like on the TV
 - Crash reports can be shared as a file, so they're easy to attach on Discord
 
-## From Nuvio Mobile 1.1.0-beta.6
+### From Nuvio Mobile 1.1.0-beta.6
 - Nuvio's new episode Calendar with alerts, now merged with ours
 - Premieres of series in your library show in Continue Watching
 - Drag to reorder your add-ons
 - Many player, subtitle and translation fixes from the Nuvio team
 
-## Fixed
+### Fixed
 - The app no longer closes when opening the Library in French
 - Xtream servers with a folder in their address (like http://host/iptv) now work
 - Sports scores load with the app's VPN on, and in countries where they failed with "HTTP 403"

@@ -167,7 +167,7 @@ internal object LiveTvRepository {
         scope.launch {
             // The channel list saved last time goes on screen first; only playlists that changed
             // since are read again (quietly, the channels already showing).
-            runCatching { mutex.withLock { runCatching { loadSavedChannels() }; rebuildLocked() } }
+            runCatching { mutex.withLock { runCatching { loadSavedChannels() }; rebuildLocked(waitForMovie = true) } }
             // Copies made before they had tags of their own get them now (once; safe to re-run).
             runCatching {
                 val n = prefs.convertCopiesToPlacements(_channels.value)
@@ -197,6 +197,9 @@ internal object LiveTvRepository {
 
     /** An automatic check for anything past its update time; remembers when it finished. */
     private suspend fun autoCheck() {
+        // Automatic updates (downloading and reading playlists and guides) don't start while a
+        // movie or episode plays: they competed with the video for memory and it stalled.
+        VideoPlaying.awaitNoMovie()
         try { runCatching { refreshInternal(forcePlaylists = false, forceEpg = false, routine = true) } }
         finally { lastAutoCheckAt = LiveTvClock.nowMs() }
     }
@@ -745,11 +748,15 @@ internal object LiveTvRepository {
      * changed playlist or guide file): it stays there while the guide is matched again, so the
      * guide is never empty at start-up just because it's being brought up to date.
      */
-    private suspend fun rebuildLocked(matchGuide: Boolean = true) {
+    private suspend fun rebuildLocked(matchGuide: Boolean = true, waitForMovie: Boolean = false) {
         // Channels already on screen (a rebuild after a change): reading the guide again isn't announced.
         val hadChannels = _channels.value.isNotEmpty()
         routineRun = hadChannels
         try {
+            // The start-up load ([waitForMovie]): when the saved list is out of date and playlists
+            // have to be read again, that waits while a movie or episode plays (those reads take a
+            // lot of memory and the video stalled). The saved list itself is already on screen.
+            if (waitForMovie && hadChannels && channelsOutOfDate()) awaitMovieForStartupRead("channel list")
             val t0 = LiveTvClock.nowMs()
             buildChannels()
             if (!hadChannels) REPORT.add("Start-up: channels ready from the saved playlists: ${_channels.value.size} in ${LiveTvClock.nowMs() - t0} ms")
@@ -773,11 +780,29 @@ internal object LiveTvRepository {
                     }
                     routineRun = true
                 }
+                if (waitForMovie) awaitMovieForStartupRead("guide")
                 setStatus(loading = true, message = "Matching guide data…")
                 buildPrograms(settings, targets)
             }
         } finally { routineRun = false }
         _status.value = _status.value.copy(loading = false, loadedOnce = true, silent = false)
+    }
+
+    /** Any playlist whose saved channels are out of date (its file changed since): reading it again is the heavy part. */
+    private fun channelsOutOfDate(): Boolean {
+        val old = _channels.value.groupBy { it.sourceId }
+        return prefs.currentPlaylists().filter { it.liveEnabled && !it.isStalker }.any { pl ->
+            LiveTvFiles.exists(LiveTvDirs.PLAYLISTS, playlistFile(pl.id)) &&
+                (builtSegments[pl.id] != playlistSegment(pl) || old[pl.id] == null)
+        }
+    }
+
+    /** See [rebuildLocked]: waits while a movie or episode plays, and says so in the report. */
+    private suspend fun awaitMovieForStartupRead(what: String) {
+        if (!VideoPlaying.movieOpen.value) return
+        val t0 = LiveTvClock.nowMs()
+        VideoPlaying.awaitNoMovie()
+        REPORT.add("Start-up $what read waited ${(LiveTvClock.nowMs() - t0) / 1000} s for the movie or episode to finish")
     }
 
     private suspend fun sweepLeftoverFiles() = withContext(Dispatchers.Default) {
@@ -1169,7 +1194,10 @@ internal object LiveTvRepository {
             "${LiveTvFiles.size(LiveTvDirs.PLAYLISTS, f)}:${LiveTvFiles.lastModified(LiveTvDirs.PLAYLISTS, f)}" +
             // Stray entries are left out unless that's switched off. Only "off" is added, so lists
             // saved before this setting existed stay valid (they're cleaned at the next update).
-            if (prefs.currentSettings().hideStrayEntries) "" else ":stray=off"
+            (if (prefs.currentSettings().hideStrayEntries) "" else ":stray=off") +
+            // Playlist reading version: changing it makes each playlist read once more after an
+            // update, so channels saved by an older version pick up the newer Kodi DRM lines.
+            ":read=2"
     }
 
     private class ChannelEntryFailure(cause: Throwable) : RuntimeException(cause)
@@ -1500,11 +1528,23 @@ internal object LiveTvRepository {
                 ownersByUrl.getOrPut(url) { HashSet() } += pl.id
                 if (existing == null) {
                     targets += EpgTarget(
-                        "auto_" + stableHash(url), null, "${pl.name} (built-in)", url, pl.effectiveUserAgent,
+                        GuideIds.builtIn(url), null, "${pl.name} (built-in)", url, pl.effectiveUserAgent,
                         playlistId = pl.id, shiftMs = pl.guideShiftMinutes * MINUTE,
                         autoAgent = pl.userAgent.isBlank(),
                     )
                 }
+            }
+        }
+        // Built-in guides used to be named differently here than on the TV, so a channel matched to
+        // one by hand lost its guide after syncing. Now named like the TV; picks saved under the old
+        // name (here, or on a phone not updated yet) are read as the new one.
+        val renamed = targets.filter { it.sourceId == null && it.stalkerSource == null && it.addonSource == null && it.url.isNotBlank() }
+            .associate { GuideIds.oldBuiltIn(it.url) to it.fileId }
+        prefs.setGuideIdAliases(renamed)
+        // A guide already downloaded under its old name is kept (moved to the new name), not downloaded again.
+        renamed.forEach { (old, new) ->
+            if (old != new && LiveTvFiles.exists(LiveTvDirs.EPG, epgFile(old)) && !LiveTvFiles.exists(LiveTvDirs.EPG, epgFile(new))) {
+                LiveTvFiles.replace(LiveTvDirs.EPG, epgFile(old), epgFile(new))
             }
         }
         // Which playlists each guide is for (each playlist's Guides switches). A playlist's own
@@ -2188,11 +2228,13 @@ internal object LiveTvRepository {
         return channels.map { c ->
             val id = stableId(c.key)
             val cleaned = if (terms.isEmpty()) null else ChannelNameEditor.clean(c.name, terms, spaced[c.sourceId].orEmpty()).takeIf { it != c.name }
-            c.copy(
-                name = user.channelNames[c.key] ?: id?.let { namesById[it] } ?: cleaned ?: c.name,
-                number = user.channelNumbers[c.key] ?: id?.let { numbersById[it] } ?: c.number,
-                group = user.groupNames[c.groupId] ?: cleanedGroups[c.group]?.ifBlank { null } ?: c.group
-            )
+            val name = user.channelNames[c.key] ?: id?.let { namesById[it] } ?: cleaned ?: c.name
+            val number = user.channelNumbers[c.key] ?: id?.let { numbersById[it] } ?: c.number
+            val group = user.groupNames[c.groupId] ?: cleanedGroups[c.group]?.ifBlank { null } ?: c.group
+            // Only channels that actually change are copied: the rest stay the same objects as
+            // the playlist's list, so the app doesn't hold every channel twice.
+            if (name == c.name && number == c.number && group == c.group) c
+            else c.copy(name = name, number = number, group = group)
         }
     }
 
@@ -2234,16 +2276,6 @@ internal object LiveTvRepository {
     }
 
     // ---------------------------------------------------------------- helpers
-
-    private fun stableHash(s: String): String {
-        // FNV-1a, 64-bit: a stable file name for a guide link (no hashing library in common code).
-        var h = -3750763034362895579L
-        for (ch in s) {
-            h = h xor ch.code.toLong()
-            h *= 1099511628211L
-        }
-        return h.toULong().toString(16).padStart(16, '0')
-    }
 
     private const val HOUR = 60L * 60L * 1000L
 

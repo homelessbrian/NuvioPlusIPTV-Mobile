@@ -748,10 +748,14 @@ data class LiveUserState(
     val vodSorts: Map<String, String> = emptyMap(),
     val vodTidy: Boolean = false,
     val vodTidyHidden: Set<String> = emptySet(),
+    /** On Demand titles taken off Home's On Demand rows (their uids); Continue Watching keeps its own list. */
+    val vodHiddenHome: Set<String> = emptySet(),
     /** Playlists this profile doesn't show (their ids): no channels, On Demand or Sports from them. */
     val hiddenPlaylists: Set<String> = emptySet(),
     /** Groups you starred ("Add to favorite groups"): listed first. */
     val favoriteGroups: Set<String> = emptySet(),
+    /** Favorites / your own groups arranged by hand: they keep that order even with Name or Number sort. */
+    val ownOrderLists: Set<String> = emptySet(),
 ) {
     /** An On Demand category (uid "movie:<playlist>:<category>") hidden here, on its own or with its playlist. */
     fun hidesVodCategory(uid: String): Boolean =

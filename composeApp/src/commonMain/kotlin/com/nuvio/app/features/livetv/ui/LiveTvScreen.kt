@@ -404,7 +404,7 @@ fun LiveTvScreen(
                     item(key = "g:$id") {
                         GroupCard(section.group, section.channels, isCollapsed, playlistTag = if (playlistId == null && playlistChoices.size > 1) playlistNames[section.group.sourceId] else null,
                             onPickFavorites = if (id != ChannelGroup.FAVORITES && id != ChannelGroup.RECENT && section.channels.isNotEmpty()) ({ pickFavoritesFor = section }) else null,
-                            onLongClick = if (section.group.special && id != ChannelGroup.RECENT) null else ({
+                            onLongClick = if (section.group.special && id != ChannelGroup.RECENT && id != ChannelGroup.FAVORITES) null else ({
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress); sheetGroup = section.group
                             })) {
                             if (section.group.locked) unlockGroup = section.group
@@ -456,7 +456,7 @@ fun LiveTvScreen(
     }
 
     sheetGroup?.let { g ->
-        GroupActionsSheet(g, onDismiss = { sheetGroup = null })
+        GroupActionsSheet(g, channels = state.sections.firstOrNull { it.group.id == g.id }?.channels.orEmpty(), onDismiss = { sheetGroup = null })
     }
 
     pickFavoritesFor?.let { sec ->

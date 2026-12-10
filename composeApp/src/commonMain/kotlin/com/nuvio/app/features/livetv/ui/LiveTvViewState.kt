@@ -172,10 +172,13 @@ internal object LiveTvViewState {
             return placed + sorted(list.filter { it.key !in placedKeys })
         }
 
+        // Favorites follow Name / Number sort, until you arrange them by hand (then your order stays).
+        // The Home row's Favorites use the same order.
+        val shownFavorites = if (ChannelGroup.FAVORITES in user.ownOrderLists) favorites else sorted(favorites)
+
         val sections = ArrayList<LiveGroupSection>()
         if (s.showFavoritesGroup && favorites.isNotEmpty()) {
-            // Favorites always show in your own order — if you move a channel, it moves.
-            sections += LiveGroupSection(ChannelGroup(ChannelGroup.FAVORITES, "Favorites", favorites.size, special = true), favorites)
+            sections += LiveGroupSection(ChannelGroup(ChannelGroup.FAVORITES, "Favorites", favorites.size, special = true), shownFavorites)
         }
         if (s.showRecentGroup && recent.isNotEmpty()) {
             sections += LiveGroupSection(ChannelGroup(ChannelGroup.RECENT, "Recently watched", recent.size, special = true), recent)
@@ -185,12 +188,13 @@ internal object LiveTvViewState {
         val custom = user.customGroups.filter { it.id !in user.hiddenGroups }
         custom.forEach { g ->
             if (g.id in lockedIds) { regular += LiveGroupSection(ChannelGroup(g.id, g.name, 0, locked = true), emptyList()); return@forEach }
-            // Your own groups keep your order too, so Move up/down always shows.
+            // Your own groups work like Favorites: sorted, or your order once you've arranged them.
             val list = g.channelKeys.mapNotNull { spot ->
                 pool[ChannelPlacement.baseKeyOf(spot)]
                     ?.takeIf { it.groupId !in lockedIds && it.groupId !in hiddenLocked }
                     ?.let { placedChannel(it, spot, user) }
             }.filter { it.key !in user.hiddenChannels }
+                .let { if (g.id in user.ownOrderLists) it else sorted(it) }
             regular += LiveGroupSection(ChannelGroup(g.id, g.name, list.size), list)
         }
         // Locked playlist groups keep their place in the list, with nothing inside until unlocked.
@@ -263,7 +267,7 @@ internal object LiveTvViewState {
             // Adult channels stay out of search while adult content is locked.
             visible = sorted(if (parental && s.lockAdultContent) visible.filterNot { ParentalControls.isAdultChannel(it) } else visible),
             favoriteKeys = user.favorites.toHashSet(),
-            favorites = favorites,
+            favorites = shownFavorites,
             customGroups = custom,
             hasSources = hasSources,
             lockedGroupIds = lockedIds,
