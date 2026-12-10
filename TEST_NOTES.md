@@ -16,6 +16,9 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Faster and lighter
 
+- Matching the guide on very large playlists uses much less memory
+- Live TV and Sports use less memory with very large playlists (fewer extra copies of the channel list)
+- With two or more guides on a very large playlist, each guide's full channel list is no longer kept in memory while the next guide is read
 - Smoother start: Live TV's saved channels and guide load just after the app's first screen appears (straight away when you open Live TV, Sports, Multiview or a Home Live TV row), and Sports reads the other leagues' saved scores only when they're needed or a few minutes later
 - Opening the app while a movie or episode plays no longer re-reads an out-of-date channel list or guide until it ends, and automatic playlist/guide updates wait until it ends (stops the video stalling)
 

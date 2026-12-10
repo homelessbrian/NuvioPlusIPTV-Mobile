@@ -120,26 +120,33 @@ internal object LiveTvViewState {
     fun build(channels: List<LiveChannel>, user: LiveUserState, s: LiveTvSettings, hasSources: Boolean, unlocked: Set<String> = emptySet()): LiveTvListState {
         // A playlist this profile doesn't show ("Show on Profiles") supplies nothing, your own groups included.
         val ownChannels = if (user.hiddenPlaylists.isEmpty()) channels else channels.filter { !user.hidesPlaylistOf(it) }
-        val shown = ownChannels.filter { it.key !in user.hiddenChannels && it.groupId !in user.hiddenGroups }
+        // Nothing hidden or locked (the usual case): the same list is passed on, not copied again.
+        val shown = ownChannels.filterOrSame { it.key !in user.hiddenChannels && it.groupId !in user.hiddenGroups }
         // Parental controls: channels in locked groups stay out of every list until unlocked.
         val parental = ParentalControls.enabled(s)
         fun locked(id: String, name: String): Boolean =
             parental && id !in unlocked && (id in user.lockedGroups || (s.lockAdultContent && ParentalControls.isAdult(name)))
         val lockedIds = HashSet<String>()
         val lockedTitles = LinkedHashMap<String, String>()
-        shown.distinctBy { it.groupId }.forEach { c -> if (locked(c.groupId, c.group)) { lockedIds += c.groupId; lockedTitles[c.groupId] = c.group } }
+        if (parental) {
+            val seenGroups = HashSet<String>()
+            shown.forEach { c -> if (seenGroups.add(c.groupId) && locked(c.groupId, c.group)) { lockedIds += c.groupId; lockedTitles[c.groupId] = c.group } }
+        }
         user.customGroups.forEach { g -> if (g.id !in user.hiddenGroups && locked(g.id, g.name)) { lockedIds += g.id; lockedTitles[g.id] = g.name } }
-        val visible = shown.filter { it.groupId !in lockedIds }
+        val visible = if (lockedIds.isEmpty()) shown else shown.filterOrSame { it.groupId !in lockedIds }
         val byKey = visible.associateBy { it.key }
         // Every channel from a playlist this profile shows, for building copy spots: a spot can
         // show even when the channel's own group (or its home spot) is hidden.
-        val pool = ownChannels.associateBy { it.key }
+        // Only built when something needs it (favorites from a hidden group, copied channels).
+        val pool by lazy(LazyThreadSafetyMode.NONE) { ownChannels.associateBy { it.key } }
         // What your own groups can show: also channels whose playlist group is hidden (hiding a
         // group only hides that group). Channels in a locked group stay out.
         val hiddenLocked = run {
             val out = HashSet<String>()
-            ownChannels.filter { it.groupId in user.hiddenGroups }.distinctBy { it.groupId }
-                .forEach { c -> if (locked(c.groupId, c.group)) out += c.groupId }
+            if (parental && user.hiddenGroups.isNotEmpty()) {
+                val seen = HashSet<String>()
+                ownChannels.forEach { c -> if (c.groupId in user.hiddenGroups && seen.add(c.groupId) && locked(c.groupId, c.group)) out += c.groupId }
+            }
             out
         }
         // A favorite stays in Favorites when its group is hidden (hiding a group only hides the
@@ -331,4 +338,14 @@ internal object LiveTvViewState {
             else -> 3
         }
     }
+}
+
+/** [filter], but the list itself when every item passes (no copy of a huge channel list). */
+internal inline fun <T> List<T>.filterOrSame(keep: (T) -> Boolean): List<T> {
+    val firstOut = indexOfFirst { !keep(it) }
+    if (firstOut < 0) return this
+    val out = ArrayList<T>(size - 1)
+    for (i in 0 until firstOut) out += this[i]
+    for (i in firstOut + 1 until size) this[i].let { if (keep(it)) out += it }
+    return out
 }

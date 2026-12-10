@@ -1647,7 +1647,8 @@ internal object LiveTvRepository {
         // of their own, so their listings are stored under the spot's tag. Spots without
         // their own guide read the original's listings and need nothing here.
         val userNow = prefs.currentUserState()
-        val byBaseKey = shownChannels.associateBy { it.key }
+        // Built only when a copy spot has a guide of its own (a map of every channel otherwise).
+        val byBaseKey by lazy { shownChannels.associateBy { it.key } }
         val spotChannels = buildList {
             val spots = HashSet<String>()
             userNow.channelCopies.values.forEach { spots += it }
@@ -1664,7 +1665,15 @@ internal object LiveTvRepository {
         val now = LiveTvClock.nowMs()
         val windowStart = now - settings.epgPastHours.coerceAtLeast(1) * HOUR
         val windowEnd = now + settings.epgFutureDays.coerceAtLeast(1) * 24 * HOUR
-        val overrides = prefs.currentUserState().epgOverrides.filterKeys { key -> channels.any { it.key == key } }
+        // Only the hand-picked keys are looked up (one pass over the channels, no set of every key).
+        val overrides = prefs.currentUserState().epgOverrides.let { picked ->
+            if (picked.isEmpty()) emptyMap()
+            else {
+                val present = HashSet<String>()
+                channels.forEach { if (it.key in picked) present += it.key }
+                picked.filterKeys { it in present }
+            }
+        }
 
         val byTvgId = HashMap<String, MutableList<LiveChannel>>()
         val byName = HashMap<String, MutableList<LiveChannel>>()
@@ -1680,23 +1689,30 @@ internal object LiveTvRepository {
                 byTvgId.getOrPut(addonId.lowercase()) { ArrayList() }.add(c)
                 // Guide matching off: only the add-on's own guide (by id), no matching by name.
                 if (c.sourceId in noNameMatch) return@forEach
-                normalize(c.tvgName ?: "").takeIf { it.isNotEmpty() }?.let { byName.getOrPut(it) { ArrayList() }.add(c) }
-                normalize(c.name).takeIf { it.isNotEmpty() }?.let { byName.getOrPut(it) { ArrayList() }.add(c) }
+                val tvgKey = normalize(c.tvgName ?: "")
+                if (tvgKey.isNotEmpty()) byName.getOrPut(tvgKey) { ArrayList() }.add(c)
+                normalize(c.name).takeIf { it.isNotEmpty() && it != tvgKey }?.let { byName.getOrPut(it) { ArrayList() }.add(c) }
                 return@forEach
             }
             if (c.sourceId in noNameMatch) return@forEach
             c.tvgId?.lowercase()?.takeIf { it.isNotBlank() }?.let { byTvgId.getOrPut(it) { ArrayList() }.add(c) }
-            normalize(c.tvgName ?: "").takeIf { it.isNotEmpty() }?.let { byName.getOrPut(it) { ArrayList() }.add(c) }
-            normalize(c.name).takeIf { it.isNotEmpty() }?.let { byName.getOrPut(it) { ArrayList() }.add(c) }
-            c.tvgId?.let { idName(it) }?.takeIf { it.length >= 3 }?.let { k ->
-                val l = byName.getOrPut(k) { ArrayList() }
-                if (c !in l) l.add(c)
+            // Each channel goes into a name's list once, even when its names read the same.
+            val tvgKey = normalize(c.tvgName ?: "")
+            if (tvgKey.isNotEmpty()) byName.getOrPut(tvgKey) { ArrayList() }.add(c)
+            val nameKey = normalize(c.name)
+            if (nameKey.isNotEmpty() && nameKey != tvgKey) byName.getOrPut(nameKey) { ArrayList() }.add(c)
+            c.tvgId?.let { idName(it) }?.takeIf { it.length >= 3 && it != tvgKey && it != nameKey }?.let { k ->
+                byName.getOrPut(k) { ArrayList() }.add(c)
             }
         }
 
         class Candidate(val score: Int, val sourceId: String, val xmltvId: String, val programs: List<EpgProgram>, val icon: String?)
         val best = HashMap<String, Candidate>()
+        // Every guide's whole channel list is only kept while a picker that shows them is open:
+        // otherwise each big guide's list stayed in memory while the next guide was read.
+        val keepLists = listsWanted > 0
         val sourceLists = ArrayList<EpgSourceChannels>()
+        val readFiles = HashSet<String>()
         // What each channel was matched to last time, for a guide file that turns out broken.
         val storedMatches: Map<String, EpgAssignment> by lazy {
             runCatching { EpgStore.autoMatches() }.getOrDefault(emptyMap()) + overrides
@@ -1709,15 +1725,28 @@ internal object LiveTvRepository {
             setStatus(loading = true, message = "Matching guide \"${target.name}\"" + (if (targets.size > 1) " (${order + 1} of ${targets.size})" else "") + "…")
             val src = target.fileId
             val pinnedHere = overrides.filterValues { it.sourceId == src }.entries.groupBy({ it.value.xmltvId }, { it.key })
-            val idHits = HashMap<String, MutableSet<LiveChannel>>()
-            val nameHits = HashMap<String, MutableSet<LiveChannel>>()
+            // A guide channel's matches keep the list they were found as (no extra copy each);
+            // only a guide channel matched through more than one list gets a merged set.
+            val idHits = HashMap<String, Collection<LiveChannel>>()
+            val nameHits = HashMap<String, Collection<LiveChannel>>()
+            val mergedIds = HashSet<String>()
+            val mergedNames = HashSet<String>()
+            fun addHit(hits: HashMap<String, Collection<LiveChannel>>, merged: HashSet<String>, id: String, chans: Collection<LiveChannel>) {
+                val cur = hits[id]
+                when {
+                    cur == null -> hits[id] = chans
+                    cur === chans -> Unit
+                    id in merged -> (cur as MutableCollection<LiveChannel>).addAll(chans)
+                    else -> { hits[id] = LinkedHashSet<LiveChannel>(cur).also { it.addAll(chans) }; merged += id }
+                }
+            }
             fun matchOne(id: String, names: List<String>) {
                 // Only channels of playlists this guide is switched on for.
-                byTvgId[id.lowercase()]?.filter { guideFor(src, it.sourceId) }?.takeIf { it.isNotEmpty() }?.let { idHits.getOrPut(id) { LinkedHashSet() }.addAll(it) }
+                byTvgId[id.lowercase()]?.filter { guideFor(src, it.sourceId) }?.takeIf { it.isNotEmpty() }?.let { addHit(idHits, mergedIds, id, it) }
                 // Names match only within the same country: "AT| TV1" isn't Bulgaria's "TV1.bg".
                 val theirs = guideCountry(id)
                 (names.map { normalize(it) } + normalize(id) + idName(id)).distinct().forEach { k ->
-                    if (k.isNotEmpty()) byName[k]?.filter { guideFor(src, it.sourceId) }?.let { sameCountry(it, theirs) }?.takeIf { it.isNotEmpty() }?.let { nameHits.getOrPut(id) { LinkedHashSet() }.addAll(it) }
+                    if (k.isNotEmpty()) byName[k]?.filter { guideFor(src, it.sourceId) }?.let { sameCountry(it, theirs) }?.takeIf { it.isNotEmpty() }?.let { addHit(nameHits, mergedNames, id, it) }
                 }
             }
             if (target.stalkerSource != null) {
@@ -1750,7 +1779,8 @@ internal object LiveTvRepository {
                         }
                     }
                 }
-                sourceLists += EpgSourceChannels(src, target.name, target.name,
+                readFiles += src
+                if (keepLists) sourceLists += EpgSourceChannels(src, target.name, target.name,
                     raw.map { EpgChannelEntry(it.id, listOf(it.name), it.logo) }, used, guideUsers[src])
                 REPORT.add("Guide \"${target.name}\": ${raw.size} portal channels, ${native.size} with listings, ${used.size} used")
                 continue
@@ -1808,7 +1838,8 @@ internal object LiveTvRepository {
                             val score = if (key in overrides) 9 else 3
                             if (list.isNotEmpty() && (best[key]?.score ?: -1) < score) best[key] = Candidate(score, src, a.xmltvId, list.shiftedBy(-shift), null)
                         }
-                        sourceLists += EpgSourceChannels(src, target.name, hostOf(target.url) ?: target.name,
+                        readFiles += src
+                        if (keepLists) sourceLists += EpgSourceChannels(src, target.name, hostOf(target.url) ?: target.name,
                             listed.values.map { EpgChannelEntry(it.id, it.displayNames, it.icon) }, mine.values.mapTo(HashSet()) { it.xmltvId }, guideUsers[src])
                         REPORT.add("Guide \"${target.name}\": the new copy is broken (${result.error}) and has less in it ($newCount listings ahead) than the one stored before ($oldCount); kept the stored one")
                         continue
@@ -1824,8 +1855,7 @@ internal object LiveTvRepository {
                 }
                 if (fixed > 0) REPORT.add("Guide \"${target.name}\": $fixed channels listed more than once in the file now have one schedule")
             }
-            val entries = listed.values.map { EpgChannelEntry(it.id, it.displayNames, it.icon) }
-                .ifEmpty { result.programChannelIds.map { EpgChannelEntry(it, emptyList(), null) } }
+            val entryCount = if (listed.isNotEmpty()) listed.size else result.programChannelIds.size
             val used = HashSet<String>()
             fun offer(xid: String, chans: Collection<LiveChannel>, idMatch: Boolean, pinned: Boolean) {
                 val list = collected[xid]?.let { cleanListings(it) } ?: return
@@ -1844,9 +1874,15 @@ internal object LiveTvRepository {
             pinnedHere.forEach { (xid, keys) -> offer(xid, keys.mapNotNull { k -> channels.firstOrNull { it.key == k } }, idMatch = true, pinned = true) }
             idHits.forEach { (xid, chans) -> offer(xid, chans, idMatch = true, pinned = false) }
             nameHits.forEach { (xid, chans) -> offer(xid, chans, idMatch = false, pinned = false) }
-            sourceLists += EpgSourceChannels(src, target.name, hostOf(target.url) ?: target.name, entries, used, guideUsers[src])
-            REPORT.add("Guide \"${target.name}\": ${entries.size} guide channels, ${collected.size} kept with listings, ${used.size} used, read in ${LiveTvClock.nowMs() - readT0} ms")
-            if (entries.size >= 20 && used.isEmpty()) REPORT.add("Guide \"${target.name}\" matched none of the channels: its channel ids and names don't match the playlist's")
+            readFiles += src
+            if (keepLists) sourceLists += EpgSourceChannels(
+                src, target.name, hostOf(target.url) ?: target.name,
+                listed.values.map { EpgChannelEntry(it.id, it.displayNames, it.icon) }
+                    .ifEmpty { result.programChannelIds.map { EpgChannelEntry(it, emptyList(), null) } },
+                used, guideUsers[src]
+            )
+            REPORT.add("Guide \"${target.name}\": $entryCount guide channels, ${collected.size} kept with listings, ${used.size} used, read in ${LiveTvClock.nowMs() - readT0} ms")
+            if (entryCount >= 20 && used.isEmpty()) REPORT.add("Guide \"${target.name}\" matched none of the channels: its channel ids and names don't match the playlist's")
         }
 
         val programs = HashMap<String, List<EpgProgram>>(best.size)
@@ -1894,7 +1930,6 @@ internal object LiveTvRepository {
         // taken on the third guide download in a row that finds it the same way.
         run {
             val sourceOf = channels.associate { it.key to it.sourceId }
-            val readFiles = sourceLists.mapTo(HashSet()) { it.sourceId }
             // Add-on lists with name matching switched off lose their name matches on purpose.
             val nameOff = nameMatchOff()
             val stored = runCatching { EpgStore.autoMatches() }.getOrDefault(emptyMap())
@@ -1931,7 +1966,8 @@ internal object LiveTvRepository {
         _autoMatches.value = auto
         _epgLogos.value = logos
         // Every guide's channel list is only kept while Assign EPG or the logo picker is open.
-        if (listsWanted > 0) _epgSources.value = sourceLists
+        // (A picker opened during the update reads its own lists, see ensureSourceLists.)
+        if (keepLists && listsWanted > 0) _epgSources.value = sourceLists
         val (from, to) = defaultWindow(now)
         val copies = GuideWindowCopies(from, to)
         val window = HashMap<String, List<EpgProgram>>(best.size)
