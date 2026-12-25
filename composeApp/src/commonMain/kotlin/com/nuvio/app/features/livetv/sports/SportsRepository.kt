@@ -895,6 +895,8 @@ internal object SportsRepository {
 
     /** The last "leagues failed" line written to the report (the same one isn't written again). */
     private var lastFailLine: String? = null
+    /** When a league whose scores couldn't be read may be asked again. */
+    private val scoreRetryAt = SyncMap<String, Long>()
     /** Only the first score round (and slow ones) go in the report: a round runs every 30 seconds. */
     private var firstScoresReported = false
 
@@ -917,6 +919,8 @@ internal object SportsRepository {
         fun fastLeague(l: League) = isMine(l, f) || l.id in playingLeagues || SportsCatalog.shown(l, s)
         val due = allEspnLeagues().filter { l ->
             if (onlyRequested && l.id !in requested) return@filter false
+            // A league that just failed waits before it's asked again (a refresh by hand asks at once).
+            if (!force && scoreRetryAt[l.id]?.let { now < it } == true) return@filter false
             val d = data[l.id]
             val age = now - (d?.fetchedAt ?: 0L)
             val live = d?.events?.any { it.state == GameState.LIVE || (it.state == GameState.PRE && it.startMs in (now - 15 * MINUTE)..(now + 10 * MINUTE)) } == true
@@ -953,6 +957,7 @@ internal object SportsRepository {
             val gate = Semaphore(4)
             val failed = ArrayList<String>()
             val reasons = LinkedHashSet<String>()
+            var goneCount = 0
             val failLock = Mutex()
             val roundT0 = LiveTvClock.nowMs()
             // For the Start-Up Report: unchanged ready-made files, ready-made files read, direct reads.
@@ -971,6 +976,7 @@ internal object SportsRepository {
                         fromCompact(l, "d", days, now, leagueData.value[l.id] != null) { i -> if (i == 1) 20 * MINUTE else 90 * MINUTE }
                     }.getOrNull()
                     if (compact != null) {
+                        scoreRetryAt.remove(l.id)
                         val at = LiveTvClock.nowMs()
                         val games = compact.games
                         if (games == null) {
@@ -1001,6 +1007,7 @@ internal object SportsRepository {
                     }
                     if (r.isSuccess) count(2)
                     r.onSuccess { raws ->
+                        scoreRetryAt.remove(l.id)
                         if (compactSeen.remove("d|" + l.id) != null) compactDirty = true
                         val parsed = raws.flatMap { raw -> runCatching { SportsFeeds.parseScoreboard(l, raw) }.getOrElse { emptyList() } }
                             .distinctBy { it.id }
@@ -1010,8 +1017,11 @@ internal object SportsRepository {
                         // With Score Delay on, alerts come from the delayed scores instead (see watchDelayedScores).
                         if (before != null && scoreDelayMs.value <= 0) noticeScoring(l, before, parsed)
                     }.onFailure { e ->
+                        // ESPN doesn't know this league (any more): not worth asking every few seconds.
+                        val gone = describe(e).let { "HTTP 400" in it || "HTTP 404" in it }
+                        scoreRetryAt[l.id] = LiveTvClock.nowMs() + if (gone) 15 * MINUTE else MINUTE
                         failLock.lock()
-                        try { failed += l.name; reasons += describe(e) } finally { failLock.unlock() }
+                        try { failed += l.name; reasons += describe(e); if (gone) goneCount++ } finally { failLock.unlock() }
                         leagueData.update { m ->
                             val old = m[l.id]
                             m + (l.id to LeagueData(old?.events.orEmpty(), old?.fetchedAt ?: (LiveTvClock.nowMs() - 4 * MINUTE), e.message))
@@ -1029,8 +1039,15 @@ internal object SportsRepository {
                 firstScoresReported = true
                 LiveTvLoadReport.add("Sports scores: ${due.size} leagues checked in ${LiveTvLoadReport.seconds(took)} s (${counts[0]} unchanged, ${counts[1] + counts[2]} read, ${counts[1]} of them ready-made, ${failed.size} failed)")
             }
-            _problem.value = if (failed.size >= due.size && due.isNotEmpty()) getString(Res.string.iptv_sports_scores_unreachable, why) else null
-            _updatedAt.value = LiveTvClock.nowMs()
+            // Only when nothing has come in for a while: one league ESPN has dropped, checked on
+            // its own, doesn't mean the scores can't be reached.
+            val doneAt = LiveTvClock.nowMs()
+            if (failed.size < due.size) {
+                _updatedAt.value = doneAt
+                _problem.value = null
+            } else if (doneAt - _updatedAt.value >= 6 * MINUTE && (goneCount < failed.size || goneCount >= 3)) {
+                _problem.value = getString(Res.string.iptv_sports_scores_unreachable, why)
+            }
             saveCompactSeen()
             rebuildLiveScores()
         } finally {

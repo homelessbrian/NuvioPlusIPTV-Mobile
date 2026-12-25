@@ -46,7 +46,9 @@ import com.nuvio.app.features.livetv.sports.Sport
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_done
 import nuvio.composeapp.generated.resources.livetv_sports_edit_league_list
+import nuvio.composeapp.generated.resources.livetv_sports_follow
 import nuvio.composeapp.generated.resources.livetv_sports_following
+import nuvio.composeapp.generated.resources.livetv_sports_unfollow
 import nuvio.composeapp.generated.resources.livetv_sports_hidden_count
 import nuvio.composeapp.generated.resources.livetv_sports_leagues_remove_desc
 import nuvio.composeapp.generated.resources.livetv_sports_more_leagues
@@ -71,8 +73,9 @@ import org.jetbrains.compose.resources.stringResource
 internal fun LeaguesBar(settings: SportsSettings, follows: SportsFollows, onClick: () -> Unit) {
     val tokens = MaterialTheme.nuvio
     val repo = SportsRepository
-    val count = remember(settings, follows) { repo.activeLeagues(settings, follows).size }
-    val hidden = remember(settings, follows) { repo.hiddenLeagueCount(settings, follows) }
+    val extraVersion by SportsCatalog.extraVersion.collectAsStateWithLifecycle()
+    val count = remember(settings, follows, extraVersion) { repo.activeLeagues(settings, follows).size }
+    val hidden = remember(settings, follows, extraVersion) { repo.hiddenLeagueCount(settings, follows) }
     val summary = pluralStringResource(Res.plurals.livetv_sports_showing_leagues, count, count) +
         if (hidden > 0) " · " + stringResource(Res.string.livetv_sports_hidden_count, hidden) else ""
     Row(
@@ -106,8 +109,9 @@ internal fun LeaguesSheet(onDismiss: () -> Unit) {
     var filter by remember { mutableStateOf("") }
     val mine = remember(follows) { repo.followedLeagueIds(follows) }
     // Follows your own order too (press and hold a league to move it), so a moved league is seen in its new place.
-    val ordered = remember(settings.region, settings.leagueOrder) { SportsCatalog.ordered(settings) }
-    val onWhenOpened = remember { repo.activeLeagues(settings, follows).mapTo(HashSet()) { it.id } }
+    val extraVersion by SportsCatalog.extraVersion.collectAsStateWithLifecycle()
+    val ordered = remember(settings.region, settings.leagueOrder, extraVersion) { SportsCatalog.ordered(settings) }
+    val onWhenOpened = remember(extraVersion) { repo.activeLeagues(settings, follows).mapTo(HashSet()) { it.id } }
     val query = filter.trim()
     // Resolved in the composable body: the search runs inside remember, where stringResource can't be called.
     val sportLabels = Sport.entries.associateWith { stringResource(it.labelRes) }
@@ -222,6 +226,15 @@ private fun LeagueChoiceRow(league: League, settings: SportsSettings, followed: 
             })
             MenuItem(stringResource(Res.string.livetv_source_move_down, league.name), enabled = i in 0 until sportLeagues.lastIndex, onClick = {
                 SportsRepository.updateSettings { SportsCatalog.moveLeague(league, 1, it) }; moveMenu = false
+            })
+            // On in Sports and followed are two things: following the whole league is offered here too.
+            val follows by SportsRepository.follows.collectAsStateWithLifecycle()
+            val pinned = league.id in follows.pins
+            val whole = league.id in follows.leagues
+            MenuItem(stringResource(if (pinned || whole) Res.string.livetv_sports_unfollow else Res.string.livetv_sports_follow), onClick = {
+                if (whole) SportsRepository.toggleLeague(league.id)
+                if (pinned || !whole) SportsRepository.togglePin(league.id)
+                moveMenu = false
             })
         }
     }

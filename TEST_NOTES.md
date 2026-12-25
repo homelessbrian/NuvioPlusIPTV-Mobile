@@ -9,6 +9,10 @@ too. Typing in the box uses the box instead and leaves this file alone.
 -->
 
 ## Live TV
+- Move several channels or groups at once (Discord #233): in Manage, long-press to select more than one, then drag any of them to move them all. Back clears the selection. To test: a few favorites that aren't next to each other, groups, and dragging the same one twice in a row.
+- Stream format is now set for each Xtream playlist: tap the playlist, then Stream format. Changing it for all of them in Settings › Live TV asks first, so it no longer replaces the formats you picked on your TV without warning.
+- A failed update no longer replaces your saved channel list with a broken one (bArKEr).
+- If a different account signs in on this phone, the app asks before syncing instead of mixing the two setups. Please try it if two people share a device.
 
 ## Recordings
 
@@ -17,10 +21,20 @@ too. Typing in the box uses the box instead and leaves this file alone.
 
 
 ## Sports
+- Fixed: Sports no longer says it couldn't reach the scores service when only one league has a problem (ESPN dropped rugby's Nations Championship). A league that fails is also asked less often. Please leave Sports open for a while and check that the red message stays away, and that it does appear after a few minutes offline.
+- Pick Your Teams lists every league, including the ones without teams: Boxing, UFC, Formula 1, MotoGP, Darts, Snooker, WWE and more (Discord #254, #256). Pressing and holding a league in Edit League List can now follow it. To test: follow and unfollow Boxing from both places, and search for a team.
+- Fixed: the Sports settings button closed the app in English and French, and so did the Sports list in Profiles & Sync › Choices for each setting. Please open both.
 
 ## Other
-- Updated to Nuvio Mobile 1.1.0-beta.10: library statuses, much better automatic subtitle sync with a new panel, Simkl rewatches, rebuilt Trakt sync, rating order and remembered brightness. Please check Home, Continue Watching, Trakt sign-in and sync, the player, external players and subtitles.
-- Updates: everyone now starts on Stable. Frequent test builds are only for people who pick Beta in Settings › About › Update channel and confirm the warning, and switching back offers the last Stable version when it fits.
-- Test notes are now split: private test builds use their own list, so they no longer take lines away from the public Beta notes.
-- New "Build Private Test App" button in Actions: keeps sending test builds to the private test app, even after Build Test App switches to public Beta releases.
-
+- Fixed: a stray \ showed in front of apostrophes and quote marks in some texts, in every language.
+- Fixed: On Demand on the phone couldn't download its genre list, so sorting movies and shows into genres could be slow or incomplete. Please open On Demand and check that genres fill in.
+- Fixed: the private test app on phones didn't show the newest test build after the move to Nuvio Mobile beta.10. It shows up as an update again.
+- NuTube downloads now find the video the same way the player does, so kids' videos like Blippi that play but wouldn't download should save. If one still fails, the Downloads page says why, and so does the report. Please try a few videos, long ones too, with the quality on Ask each time and on a set quality.
+- Fixed: the Downloads heading no longer breaks in the middle of the word, and a failed download says so instead of sitting under Downloading.
+- Trailers have one more way to find their video. Please check that they still play.
+- On Demand keeps your saved titles and categories when the provider sends a bad reply (bArKEr).
+- Music add-ons now play on the phone's speaker and Bluetooth instead of falling back to YouTube (bArKEr). A song an add-on doesn't have can take up to 6 seconds to start.
+- Home's Live TV rows have a switch to hide channel numbers (the row's own options).
+- Settings › Downloads has a switch to hide Download in the ⋮ menu on movie and show pages.
+- Playback › Up Next: "Are You Still Watching?" now always shows. It is greyed out, with a note, while Auto-play Next Episode is off.
+- Sports: leagues like FIBA, EuroLeague and Liga ACB no longer go missing from the league lists, or show without a name in Following, when the page opens quickly.

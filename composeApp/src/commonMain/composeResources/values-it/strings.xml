@@ -2858,7 +2858,7 @@
   <string name="rewatch_prompt_title">Hai già finito questo titolo.</string>
   <string name="rewatch_prompt_confirm">Sì</string>
   <string name="rewatch_prompt_dismiss">No</string>
-  <string name="settings_poster_show_library_badge">Mostra il badge \"Nella libreria\"</string>
+  <string name="settings_poster_show_library_badge">Mostra il badge "Nella libreria"</string>
   <string name="settings_continue_watching_show_premieres_title">Mostra le prime visioni in Continua a guardare</string>
   <string name="settings_continue_watching_show_premieres_description">Mostra il primo episodio delle nuove serie della tua libreria in Continua a guardare.</string>
   <string name="settings_content_discovery_catalogs_description">Scegli, rinomina e riordina i cataloghi e le collezioni mostrati nella Home.</string>

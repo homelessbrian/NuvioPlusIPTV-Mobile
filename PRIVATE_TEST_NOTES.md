@@ -17,12 +17,9 @@ uses the box instead and leaves this file alone.
 
 
 ## Sports
+- Fixed: Sports no longer says it couldn't reach the scores service when only one league has a problem (ESPN dropped rugby's Nations Championship). A league that fails is also asked less often. Please leave Sports open for a while and check that the red message stays away, and that it does appear after a few minutes offline.
 
 ## Other
-- Updated to Nuvio Mobile 1.1.0-beta.10: library statuses, much better automatic subtitle sync with a new panel, Simkl rewatches, rebuilt Trakt sync, rating order and remembered brightness. Please check Home, Continue Watching, Trakt sign-in and sync, the player, external players and subtitles.
-- Updates: everyone now starts on Stable. Frequent test builds are only for people who pick Beta in Settings › About › Update channel and confirm the warning, and switching back offers the last Stable version when it fits.
-- Test notes are now split: private test builds use their own list, so they no longer take lines away from the public Beta notes.
-- New "Build Private Test App" button in Actions: keeps sending test builds to the private test app, even after Build Test App switches to public Beta releases.
-- Music: songs that failed with "The link stopped working" now try other ways of getting the song from YouTube before giving up. Failed song downloads now show in the debug report (what YouTube answered).
-- Music Library opens much faster: your YouTube Music likes and playlists show straight away from the last visit and update quietly in the background, and the first songs appear while a big library is still loading. Pull down to refresh still reloads everything.
-
+- Fixed: a stray \ showed in front of apostrophes and quote marks in some texts, in every language.
+- Playback › Up Next: "Are You Still Watching?" now always shows. It is greyed out, with a note, while Auto-play Next Episode is off.
+- Sports: leagues like FIBA, EuroLeague and Liga ACB no longer go missing from the league lists, or show without a name in Following, when the page opens quickly.

@@ -43,6 +43,8 @@ import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.core.ui.nuvioTypeScale
 import com.nuvio.app.features.watched.WatchedRepository
 import com.nuvio.app.features.profiles.ProfileRepository
+import nuvio.composeapp.generated.resources.dlp_downloading
+import nuvio.composeapp.generated.resources.downloads_status_failed
 import nuvio.composeapp.generated.resources.playlist_download_reconnect
 import nuvio.composeapp.generated.resources.playlist_download_folder
 import nuvio.composeapp.generated.resources.playlist_download_choose
@@ -135,6 +137,8 @@ fun DownloadsScreen(
                 } else {
                     selectedShowTitle ?: stringResource(Res.string.downloads_show_downloads)
                 },
+                // "Downloads" shrinks to fit beside the buttons instead of breaking in the middle of the word.
+                singleLineTitle = selectedShowId == null,
                 onBack = {
                     if (selectedShowId != null) {
                         onBackFromShow?.invoke() ?: run { selectedShowId = null }
@@ -284,8 +288,12 @@ private fun LazyListScope.downloadsRootContent(
                     it.state == MediaDownloadState.WaitingForWifi }
             val stopped = activeItems.any { it.status == DownloadStatus.Paused } ||
                 activeMedia.any { it.state == MediaDownloadState.Paused }
+            val failed = activeItems.count { it.status == DownloadStatus.Failed } +
+                activeMedia.count { it.state == MediaDownloadState.Failed }
+            val unfinished = activeItems.size + activeMedia.size - failed
             ActiveDownloadsCard(
-                count = activeItems.size + activeMedia.size,
+                title = if (unfinished > 0) stringResource(Res.string.dlp_downloading, unfinished)
+                    else stringResource(Res.string.downloads_status_failed) + " · " + failed,
                 actionText = when {
                     going -> stringResource(Res.string.downloads_pause_all)
                     stopped -> stringResource(Res.string.downloads_resume_all)

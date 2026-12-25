@@ -59,7 +59,7 @@
     <string name="livetv_ui_sync_use_saved">Usa la configurazione salvata</string>
     <string name="livetv_ui_sync_combine">Combina entrambe</string>
     <string name="livetv_ui_sync_title">Sincronizzazione configurazione</string>
-    <string name="livetv_ui_sync_official_only">La sincronizzazione configurazione funziona con l\'accesso ufficiale Nuvio.</string>
+    <string name="livetv_ui_sync_official_only">La sincronizzazione configurazione funziona con l'accesso ufficiale Nuvio.</string>
     <string name="livetv_ui_sync_sign_in">Accedi con il tuo account Nuvio per mantenere la configurazione Live TV uguale su tutti i tuoi dispositivi.</string>
     <string name="livetv_ui_sync_keeps">Mantiene playlist e impostazioni uguali su ogni dispositivo in cui accedi.</string>
     <string name="livetv_ui_sync_turn_on">Attiva</string>
@@ -67,7 +67,7 @@
     <string name="livetv_ui_sync_now">Sincronizza ora</string>
     <string name="livetv_ui_sync_now_desc">Controlla le modifiche dagli altri tuoi dispositivi</string>
     <string name="livetv_ui_sync_earlier">Ripristina copia precedente</string>
-    <string name="livetv_ui_sync_earlier_desc">Torna alla copia salvata prima dell\'ultima modifica</string>
+    <string name="livetv_ui_sync_earlier_desc">Torna alla copia salvata prima dell'ultima modifica</string>
     <string name="livetv_ui_sync_off">Disattiva sincronizzazione configurazione</string>
     <string name="livetv_ui_sync_off_desc">Interrompi la sincronizzazione qui. La copia salvata resta salvata</string>
     <string name="livetv_ui_sync_delete">Elimina configurazione salvata</string>
@@ -77,7 +77,7 @@
     <string name="livetv_ui_sync_delete_q">Eliminare la configurazione salvata?</string>
     <string name="livetv_ui_sync_delete_msg">La copia salvata viene rimossa e la sincronizzazione si disattiva qui. Questo dispositivo mantiene la sua configurazione.</string>
     <string name="livetv_ui_sync_earlier_q">Ripristinare la copia precedente?</string>
-    <string name="livetv_ui_sync_earlier_msg">Sostituisce la configurazione su questo dispositivo e la copia salvata con quella salvata prima dell\'ultima modifica.</string>
+    <string name="livetv_ui_sync_earlier_msg">Sostituisce la configurazione su questo dispositivo e la copia salvata con quella salvata prima dell'ultima modifica.</string>
     <string name="livetv_ui_cancel">Annulla</string>
     <string name="livetv_ui_continue">Continua</string>
     <string name="livetv_ui_sync_save_msg">Salva playlist, guide, Preferiti e impostazioni per gli altri tuoi dispositivi. I tuoi accessi IPTV sono criptati. I tuoi dispositivi mobili possono condividere il loro layout. Nelle impostazioni Live TV (Sincronizzazione configurazione) puoi scegliere cosa sincronizzare, disattivarla o eliminare la copia salvata.</string>
@@ -97,7 +97,7 @@
     <string name="livetv_ui_syncpart_calendar">Calendario</string>
     <string name="livetv_ui_syncpart_calendar_desc">Serie seguite e nascoste.</string>
     <string name="livetv_ui_syncpart_behavior">Comportamento e opzioni</string>
-    <string name="livetv_ui_syncpart_behavior_desc">Frequenza di aggiornamento di elenchi e guide, opzioni di registrazione e catch-up, ordinamento, sorgenti di ricerca e scelte del Calendario. Non l\'aspetto, quindi è condiviso anche con il tuo telefono.</string>
+    <string name="livetv_ui_syncpart_behavior_desc">Frequenza di aggiornamento di elenchi e guide, opzioni di registrazione e catch-up, ordinamento, sorgenti di ricerca e scelte del Calendario. Non l'aspetto, quindi è condiviso anche con il tuo telefono.</string>
     <string name="livetv_ui_syncpart_look">Aspetto e layout</string>
     <string name="livetv_ui_syncpart_look_desc">Layout e opzioni visive per i tuoi dispositivi mobili.</string>
     <plurals name="livetv_ui_groups">
@@ -130,7 +130,7 @@
     <string name="livetv_ui_rec_away">La tua cartella di rete non è raggiungibile in questo momento</string>
     <string name="livetv_ui_rec_settings">Impostazioni registrazione</string>
     <string name="livetv_ui_rec_away_has">Le registrazioni nella tua cartella di rete si riproducono quando è raggiungibile (a casa o tramite la tua VPN).</string>
-    <string name="livetv_ui_rec_away_none">La tua cartella di rete (%1$s) non è raggiungibile, quindi le sue registrazioni non possono essere elencate. Controlla il suo indirizzo con l\'ingranaggio qui sopra.</string>
+    <string name="livetv_ui_rec_away_none">La tua cartella di rete (%1$s) non è raggiungibile, quindi le sue registrazioni non possono essere elencate. Controlla il suo indirizzo con l'ingranaggio qui sopra.</string>
     <string name="livetv_ui_rec_net_unreachable">Cartella di rete irraggiungibile</string>
     <string name="livetv_ui_rec_copying">Copia nella cartella di rete · %1$d%</string>
     <string name="livetv_ui_rec_waiting_net">In attesa della cartella di rete</string>
@@ -149,7 +149,7 @@
     <string name="livetv_ui_tap_to_manage">Tocca per gestire</string>
     <string name="livetv_ui_add_multiview">Aggiungi a Multiview</string>
     <string name="livetv_ui_backups">Backup</string>
-    <string name="livetv_ui_also_showing">\"Trasmettono anche %1$s\"</string>
+    <string name="livetv_ui_also_showing">"Trasmettono anche %1$s"</string>
     <string name="livetv_ui_this_game">questa partita</string>
     <string name="livetv_ui_addon_stream">Stream addon · %1$s</string>
     <string name="livetv_ui_same_channel_other">Stesso canale, altri stream</string>
@@ -180,10 +180,10 @@
     <string name="livetv_ui_layout">Aspetto</string>
     <string name="livetv_ui_pane">Riquadro</string>
     <string name="livetv_crash_report_title">Rapporto crash</string>
-    <string name="livetv_crash_report_description">Visualizza, copia o condividi l\'ultimo errore dell\'app salvato.</string>
-    <string name="livetv_crash_report_subtitle">Salvato su questo dispositivo. I registri di uscita Android potrebbero descrivere una versione precedente dell\'app. La condivisione è una tua scelta.</string>
+    <string name="livetv_crash_report_description">Visualizza, copia o condividi l'ultimo errore dell'app salvato.</string>
+    <string name="livetv_crash_report_subtitle">Salvato su questo dispositivo. I registri di uscita Android potrebbero descrivere una versione precedente dell'app. La condivisione è una tua scelta.</string>
     <string name="livetv_crash_report_loading">Lettura del rapporto salvato…</string>
-    <string name="livetv_crash_report_empty">Nessun crash è stato ancora salvato. Su Android 11 e versioni successive, controlla anche le precedenti uscite di processo Android. Le versioni Android più vecchie possono mostrare solo le eccezioni salvate dopo l\'installazione di questa funzione.</string>
+    <string name="livetv_crash_report_empty">Nessun crash è stato ancora salvato. Su Android 11 e versioni successive, controlla anche le precedenti uscite di processo Android. Le versioni Android più vecchie possono mostrare solo le eccezioni salvate dopo l'installazione di questa funzione.</string>
     <string name="livetv_crash_report_failed">Non è stato possibile leggere il rapporto salvato. Chiudi questa finestra e riprova.</string>
     <string name="livetv_country_us">Stati Uniti</string>
     <string name="livetv_country_ca">Canada</string>
@@ -192,7 +192,7 @@
     <string name="livetv_country_de">Germania</string>
     <string name="livetv_country_in">India</string>
     <string name="livetv_country_jp">Giappone</string>
-    <string name="livetv_stream_format_auto">\"Auto\"</string>
+    <string name="livetv_stream_format_auto">"Auto"</string>
     <string name="livetv_playlist_default_name">Playlist</string>
     <string name="livetv_country_ie">Irlanda</string>
     <string name="livetv_country_nz">Nuova Zelanda</string>
@@ -212,7 +212,7 @@
     <string name="livetv_country_za">Sudafrica</string>
     <string name="livetv_offset_hours">%1$s%2$d h</string>
     <string name="livetv_offset_hours_minutes">%1$s%2$d h %3$d min</string>
-    <string name="livetv_delete_source_title">%1$s \"%2$s\"?</string>
+    <string name="livetv_delete_source_title">%1$s "%2$s"?</string>
     <string name="livetv_ui_mv_audio_selected">Audio selezionato</string>
     <string name="livetv_ui_mv_change_pane">Cambia riquadro %1$d</string>
     <string name="livetv_ui_mv_clear_pane">Svuota riquadro %1$d</string>

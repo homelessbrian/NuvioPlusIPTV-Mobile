@@ -2290,10 +2290,10 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="collections_editor_tmdb_without_genres">Hariç tutulan tür kimlikleri</string>
     <string name="collections_editor_tmdb_without_genres_helper">Bu TMDB tür numaralarıyla eşleşen başlıkları hariç tutun.</string>
     <string name="collections_editor_tmdb_without_genres_placeholder">Animasyon için 16</string>
-    <string name="collections_editor_tmdb_without_keywords">Hariç tutulan anahtar kelime ID\'leri</string>
+    <string name="collections_editor_tmdb_without_keywords">Hariç tutulan anahtar kelime ID'leri</string>
     <string name="collections_editor_tmdb_without_keywords_helper">Bu TMDB anahtar kelime numaralarıyla eşleşen yapımları hariç tutun.</string>
     <string name="collections_editor_tmdb_without_keywords_placeholder">9715</string>
-    <string name="collections_editor_tmdb_without_companies">Hariç tutulan şirket ID\'leri</string>
+    <string name="collections_editor_tmdb_without_companies">Hariç tutulan şirket ID'leri</string>
     <string name="collections_editor_tmdb_without_companies_helper">Bu TMDB şirket numaralarıyla ilişkili yapımları hariç tutun.</string>
     <string name="collections_editor_tmdb_without_companies_placeholder">420</string>
     <string name="collections_editor_tmdb_without_watch_providers">Hariç tutulan platform kimlikleri</string>
@@ -2541,7 +2541,7 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="random_episode_unwatched">İzlenmemiş Bölümler</string>
     <string name="random_episode_include_watched">Tüm Bölümler</string>
     <string name="random_episode_empty_subtitle">Karıştırılacak bölüm bulunamadı.</string>
-    <string name="random_episode_caught_up">Tüm bölümleri izlediniz. Tekrar izlemek için \"Tüm Bölümler\" seçeneğini kullanın.</string>
+    <string name="random_episode_caught_up">Tüm bölümleri izlediniz. Tekrar izlemek için "Tüm Bölümler" seçeneğini kullanın.</string>
     <string name="random_episode_loading">Bölümler yükleniyor…</string>
     <string name="shuffle_starting">Karıştırma başlatılıyor…</string>
     <string name="shuffle_choose_episodes">Hangi bölümlerin karıştırılacağını seçin.</string>

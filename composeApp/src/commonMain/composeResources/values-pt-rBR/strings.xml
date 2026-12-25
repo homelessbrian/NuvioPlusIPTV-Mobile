@@ -123,7 +123,7 @@
     <string name="collections_editor_shape_square">Quadrado</string>
     <string name="collections_editor_shape_wide">Largo</string>
     <string name="collections_editor_show_all_tab_desc">Combinar todos os catálogos em uma única aba</string>
-    <string name="collections_editor_show_all_tab">Mostrar aba \"Todos\"</string>
+    <string name="collections_editor_show_all_tab">Mostrar aba "Todos"</string>
     <string name="collections_editor_show_gif_when_configured_desc">Reproduzir o GIF configurado em vez da capa estática quando disponível.</string>
     <string name="collections_editor_show_gif_when_configured">Mostrar GIF quando configurado</string>
     <string name="collections_editor_source_count">%1$d fonte(s) · %2$s</string>
@@ -803,7 +803,7 @@
     <string name="settings_poster_description">Ajuste largura do card e raio dos cantos.</string>
     <string name="settings_poster_hide_labels">Ocultar rótulos</string>
     <string name="settings_poster_always_show_landscape_clearlogo">Sempre usar imagem de fundo com logo para pôsteres em paisagem</string>
-    <string name="settings_poster_show_library_badge">Mostrar selo \"Na biblioteca\"</string>
+    <string name="settings_poster_show_library_badge">Mostrar selo "Na biblioteca"</string>
     <string name="settings_poster_landscape_mode">Pôsteres em paisagem</string>
     <string name="settings_poster_live_preview">Pré-visualização ao vivo</string>
     <string name="settings_poster_option_with_value">%1$s (%2$s)</string>
@@ -2300,7 +2300,7 @@
     <string name="cloud_library_playback_disabled">A biblioteca na nuvem está desativada.</string>
     <!-- IntroDB settings -->
     <string name="settings_playback_introdb_invalid_api_key">Chave de API inválida ou falha na conexão</string>
-    <string name="addons_manifest_missing_field">Campo ausente no manifesto: \"%1$s\"</string>
+    <string name="addons_manifest_missing_field">Campo ausente no manifesto: "%1$s"</string>
     <string name="collections_editor_tmdb_collection_title_format">Coleção TMDB %1$s</string>
     <string name="collections_editor_tmdb_director_title_format">Diretor do TMDB %1$s</string>
     <string name="collections_editor_tmdb_discover_title">Explorar TMDB</string>

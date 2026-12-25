@@ -71,7 +71,7 @@
     </plurals>
     <string name="livetv_thumbs_title">Sličice za traženje</string>
     <string name="livetv_thumbs_desc">Prikazuje sliku za pregled iznad trake za premotavanje dok je povlačite. Slike se izrađuju na ovom telefonu iz samog videozapisa</string>
-    <string name="livetv_thumbs_works">Radi na: filmovima i emisijama (uključujući strujane HLS poveznice), snimkama, sportskim ponavljanjima i najboljim trenucima te strujanom (HLS) catch-upu.\\nNe radi na: kanalima uživo, torrentima, DASH poveznicama, zaštićenim streamovima ili catch-upu koji se reproducira izravno od pružatelja kao jedna datoteka (trebala bi drugu vezu na vašem računu kod pružatelja).</string>
+    <string name="livetv_thumbs_works">Radi na: filmovima i emisijama (uključujući strujane HLS poveznice), snimkama, sportskim ponavljanjima i najboljim trenucima te strujanom (HLS) catch-upu.\nNe radi na: kanalima uživo, torrentima, DASH poveznicama, zaštićenim streamovima ili catch-upu koji se reproducira izravno od pružatelja kao jedna datoteka (trebala bi drugu vezu na vašem računu kod pružatelja).</string>
     <string name="livetv_thumbs_low_memory">Ovaj uređaj ima ograničenu memoriju. Sličice mogu uzrokovati zastajkivanje. Ako se to dogodi, same se zaustavljaju, a pregled to i kaže.</string>
     <string name="livetv_thumbs_include_4k_title">Uključi 4K i HDR</string>
     <string name="livetv_thumbs_include_4k_desc">Izrađuje i minijature za 4K i HDR videozapise. Na uređajima s puno memorije uključeno je od početka, a na slabijima isključeno, ali možeš uključiti bilo gdje i isprobati. 4K minijature mogu zastajkivati ili ne raditi na slabijim uređajima i troše više podataka. Slike HDR videozapisa mogu izgledati isprano. Linkovi koji se streamaju koriste svoju najmanju verziju, pa je to za njih rijetko važno</string>
@@ -102,7 +102,7 @@
     <string name="livetv_sports_batting">%1$s na udarcu</string>
     <string name="livetv_sports_coming_up">Slijedi</string>
     <string name="livetv_sports_recording_set">Snimanje postavljeno</string>
-    <string name="livetv_sports_not_on_channels_narrow">Nije na vašim\\nkanalima</string>
+    <string name="livetv_sports_not_on_channels_narrow">Nije na vašim\nkanalima</string>
     <string name="livetv_repository_updating_playlist">Ažuriranje popisa „%1$s”…</string>
     <string name="livetv_repository_reading_channels">Čitanje kanala…</string>
     <string name="livetv_repository_adding_from_one">Dodavanje kanala iz „%1$s”…</string>

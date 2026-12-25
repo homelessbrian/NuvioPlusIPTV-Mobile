@@ -71,7 +71,7 @@
     </plurals>
     <string name="livetv_thumbs_title">Miniaturas de avance</string>
     <string name="livetv_thumbs_desc">Muestra una vista previa sobre la barra de búsqueda mientras la arrastras. Las imágenes se crean en este teléfono a partir del propio vídeo</string>
-    <string name="livetv_thumbs_works">Funciona con: películas y series (incluidos enlaces HLS en streaming), grabaciones, repeticiones y destacados de deportes, y catch-up en streaming (HLS).\\nNo funciona con: canales en directo, torrents, enlaces DASH, streams protegidos ni catch-up que se reproduce directamente desde el proveedor como un solo archivo (necesitaría una segunda conexión en tu cuenta del proveedor).</string>
+    <string name="livetv_thumbs_works">Funciona con: películas y series (incluidos enlaces HLS en streaming), grabaciones, repeticiones y destacados de deportes, y catch-up en streaming (HLS).\nNo funciona con: canales en directo, torrents, enlaces DASH, streams protegidos ni catch-up que se reproduce directamente desde el proveedor como un solo archivo (necesitaría una segunda conexión en tu cuenta del proveedor).</string>
     <string name="livetv_thumbs_low_memory">Este dispositivo tiene poca memoria. Las miniaturas pueden provocar tirones. Si lo hacen, se pausan solas y la vista previa lo indica.</string>
     <string name="livetv_thumbs_include_4k_title">Incluir 4K y HDR</string>
     <string name="livetv_thumbs_include_4k_desc">También crea miniaturas para vídeos 4K y HDR. Empieza activado en dispositivos con mucha memoria y desactivado en los más modestos, pero puedes activarlo en cualquiera y probar. Las miniaturas 4K pueden dar tirones o no funcionar en dispositivos modestos, y usan más datos. Las imágenes de vídeos HDR pueden verse descoloridas. Los enlaces transmitidos usan su versión más pequeña, así que rara vez les afecta</string>
@@ -102,7 +102,7 @@
     <string name="livetv_sports_batting">%1$s batea</string>
     <string name="livetv_sports_coming_up">Próximamente</string>
     <string name="livetv_sports_recording_set">Grabación programada</string>
-    <string name="livetv_sports_not_on_channels_narrow">No está en tus\\ncanales</string>
+    <string name="livetv_sports_not_on_channels_narrow">No está en tus\ncanales</string>
     <string name="livetv_repository_updating_playlist">Actualizando lista «%1$s»…</string>
     <string name="livetv_repository_reading_channels">Leyendo canales…</string>
     <string name="livetv_repository_adding_from_one">Añadiendo canales de «%1$s»…</string>
@@ -204,7 +204,7 @@
     <string name="livetv_status_network_error">error de red</string>
     <string name="livetv_status_backup_empty">No se hizo copia: añade primero una lista o una guía. Tu copia guardada en Google Drive quedó como estaba.</string>
     <string name="livetv_status_drive_backed_up">Copia hecha en Google Drive.</string>
-    <string name="livetv_status_restoring">\"Restaurando…\"</string>
+    <string name="livetv_status_restoring">"Restaurando…"</string>
     <string name="livetv_status_restore_failed">La restauración falló: %1$s</string>
     <string name="livetv_status_drive_no_backup">Aún no hay copia de seguridad en Google Drive.</string>
     <string name="livetv_status_drive_restored">Restaurado desde Google Drive.</string>
@@ -307,7 +307,7 @@
     <string name="livetv_rec_optimization_not_enough_space">No hay suficiente espacio temporal; la grabación original se conservó</string>
     <string name="livetv_rec_optimization_saved">Convertido a HEVC · %1$d MB ahorrados</string>
     <string name="livetv_parental_group_is_locked">«%1$s» está bloqueado. Introduce tu PIN</string>
-    <string name="livetv_reminder_starting_now">\"Empieza ahora\"</string>
+    <string name="livetv_reminder_starting_now">"Empieza ahora"</string>
     <string name="livetv_reminder_starting_in_minute">Empieza en un minuto</string>
     <string name="livetv_reminder_starting_in_minutes">Empieza en %1$d minutos</string>
     <string name="livetv_sports_reminder_on_channel">En %1$s</string>

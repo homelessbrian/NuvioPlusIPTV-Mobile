@@ -66,7 +66,7 @@
     </plurals>
     <string name="livetv_thumbs_title">Μικρογραφίες αναζήτησης</string>
     <string name="livetv_thumbs_desc">Εμφανίζει μια εικόνα προεπισκόπησης πάνω από τη γραμμή αναζήτησης καθώς τη σύρετε. Οι εικόνες δημιουργούνται σε αυτό το τηλέφωνο από το ίδιο το βίντεο</string>
-    <string name="livetv_thumbs_works">Λειτουργεί σε: ταινίες και σειρές (συμπεριλαμβανομένων των συνδέσμων HLS), εγγραφές, αθλητικές επαναλήψεις και στιγμιότυπα, και catch-up σε ροή (HLS).\\nΔεν λειτουργεί σε: ζωντανά κανάλια, torrent, συνδέσμους DASH, προστατευμένες ροές ή catch-up που παίζει απευθείας από τον πάροχο ως ένα αρχείο (θα χρειαζόταν δεύτερη σύνδεση στον λογαριασμό παρόχου σας).</string>
+    <string name="livetv_thumbs_works">Λειτουργεί σε: ταινίες και σειρές (συμπεριλαμβανομένων των συνδέσμων HLS), εγγραφές, αθλητικές επαναλήψεις και στιγμιότυπα, και catch-up σε ροή (HLS).\nΔεν λειτουργεί σε: ζωντανά κανάλια, torrent, συνδέσμους DASH, προστατευμένες ροές ή catch-up που παίζει απευθείας από τον πάροχο ως ένα αρχείο (θα χρειαζόταν δεύτερη σύνδεση στον λογαριασμό παρόχου σας).</string>
     <string name="livetv_thumbs_low_memory">Αυτή η συσκευή έχει περιορισμένη μνήμη. Οι μικρογραφίες μπορεί να προκαλέσουν κολλήματα. Αν συμβεί αυτό, σταματούν μόνες τους και η προεπισκόπηση το αναφέρει.</string>
     <string name="livetv_thumbs_include_4k_title">Συμπερίληψη 4K και HDR</string>
     <string name="livetv_thumbs_include_4k_desc">Δημιουργεί επίσης μικρογραφίες για βίντεο 4K και HDR. Ξεκινά ενεργό για συσκευές με άφθονη μνήμη και απενεργοποιημένο για χαμηλότερες, αλλά μπορείτε να το ενεργοποιήσετε οπουδήποτε και να το δοκιμάσετε. Οι μικρογραφίες 4K μπορεί να κολλούν ή να μη λειτουργούν σε χαμηλότερες συσκευές και χρησιμοποιούν περισσότερα δεδομένα. Οι εικόνες βίντεο HDR μπορεί να φαίνονται ξεθωριασμένες. Οι σύνδεσμοι ροής χρησιμοποιούν τη μικρότερη έκδοσή τους, οπότε αυτό σπάνια έχει σημασία για αυτούς</string>
@@ -97,7 +97,7 @@
     <string name="livetv_sports_batting">Το %1$s είναι στο χτύπημα</string>
     <string name="livetv_sports_coming_up">Έρχεται</string>
     <string name="livetv_sports_recording_set">Εγγραφή προγραμματισμένη</string>
-    <string name="livetv_sports_not_on_channels_narrow">Όχι στα\\nκανάλια σας</string>
+    <string name="livetv_sports_not_on_channels_narrow">Όχι στα\nκανάλια σας</string>
     <string name="livetv_repository_updating_playlist">Ενημέρωση λίστας «%1$s»…</string>
     <string name="livetv_repository_reading_channels">Ανάγνωση καναλιών…</string>
     <string name="livetv_repository_adding_from_one">Προσθήκη καναλιών από «%1$s»…</string>
@@ -619,7 +619,7 @@
     <string name="livetv_network_disk_full">Ο φάκελος δικτύου είναι γεμάτος</string>
     <string name="livetv_network_smb_unsupported">Το %1$s δεν το επιτρέπει αυτό. Βεβαιωθείτε ότι η κοινή χρήση αρχείων SMB 2 ή 3 είναι ενεργοποιημένη</string>
     <string name="livetv_network_said_no">Το %1$s αρνήθηκε (%2$s)</string>
-    <string name="livetv_network_host_not_found">Δεν ήταν δυνατή η εύρεση του «%1$s». Δοκιμάστε αντ\' αυτού τη διεύθυνση IP του υπολογιστή (όπως 192.168.1.20)</string>
+    <string name="livetv_network_host_not_found">Δεν ήταν δυνατή η εύρεση του «%1$s». Δοκιμάστε αντ' αυτού τη διεύθυνση IP του υπολογιστή (όπως 192.168.1.20)</string>
     <string name="livetv_network_unreachable">Δεν ήταν δυνατή η πρόσβαση στο %1$s. Ελέγξτε ότι είναι ενεργοποιημένο, στο ίδιο δίκτυο και ότι η κοινή χρήση αρχείων είναι ενεργή</string>
     <string name="livetv_network_timeout">Το %1$s δεν απάντησε εγκαίρως. Ελέγξτε ότι είναι ενεργό και στο ίδιο δίκτυο</string>
     <string name="livetv_network_smb1_only">Το %1$s προσφέρει μόνο παλιά κοινή χρήση αρχείων (SMB 1). Ενεργοποιήστε το SMB 2 ή 3 σε αυτό</string>

@@ -93,7 +93,7 @@
     <string name="livetv_logo_finding">Se caută sigle…</string>
     <string name="livetv_logo_looking">Se caută în bibliotecile de sigle și TMDB…</string>
     <string name="livetv_logo_none">Nu s-au găsit sigle pentru acest canal. Încercați să căutați cu alt nume.</string>
-    <string name="livetv_logo_none_query">Nicio siglă nu se potrivește cu \"%1$s\".</string>
+    <string name="livetv_logo_none_query">Nicio siglă nu se potrivește cu "%1$s".</string>
     <string name="livetv_group_new">Grup nou</string>
     <string name="livetv_group_new_hint">Încă nu ați creat niciun grup. Scrieți un nume mai jos pentru a crea unul.</string>
     <string name="livetv_epg_automatic">Automat</string>
@@ -125,7 +125,7 @@
     <string name="livetv_export_file">Exportă fișier de rezervă…</string>
     <string name="livetv_export_file_description">Salvează configurația acestui dispozitiv într-un fișier</string>
     <string name="livetv_import_confirm_title">Importați această copie de rezervă?</string>
-    <string name="livetv_import_confirm_message">Salvat pe %1$s, %2$s.\\nPlaylisturi: %3$d · Ghiduri TV: %4$d\\n\\nAceasta înlocuiește configurația Live TV a acestui dispozitiv (playlisturi, ghiduri, favorite și setări) cu copia de rezervă.</string>
+    <string name="livetv_import_confirm_message">Salvat pe %1$s, %2$s.\nPlaylisturi: %3$d · Ghiduri TV: %4$d\n\nAceasta înlocuiește configurația Live TV a acestui dispozitiv (playlisturi, ghiduri, favorite și setări) cu copia de rezervă.</string>
     <string name="livetv_import_confirm_action">Importă</string>
     <string name="livetv_import_unknown_device">un dispozitiv necunoscut</string>
     <string name="livetv_import_unknown_date">dată necunoscută</string>
@@ -395,7 +395,7 @@
     <string name="livetv_network_find_new_folder_name">Nume dosar nou</string>
     <string name="livetv_network_find_new_folder_in">Se creează în %1$s.</string>
     <string name="livetv_network_find_create">Creează</string>
-    <string name="livetv_network_find_bad_folder_name">Scrie un nume de dosar fără bare sau : * ? \" &lt; &gt; |</string>
+    <string name="livetv_network_find_bad_folder_name">Scrie un nume de dosar fără bare sau : * ? " &lt; &gt; |</string>
     <string name="livetv_network_find_loading_folders">Se încarcă dosarele…</string>
     <string name="livetv_rec_space_rule">Când spațiul de stocare se termină</string>
     <string name="livetv_rec_space_rule_description">Sub 500 MB liberi, oprește înregistrarea sau fă loc</string>
