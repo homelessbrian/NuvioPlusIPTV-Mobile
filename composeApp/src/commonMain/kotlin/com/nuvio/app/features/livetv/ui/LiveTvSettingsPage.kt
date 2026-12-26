@@ -489,6 +489,8 @@ import nuvio.composeapp.generated.resources.livetv_vod_update_now
 import nuvio.composeapp.generated.resources.livetv_vod_update_now_description
 import nuvio.composeapp.generated.resources.livetv_section_guides
 import nuvio.composeapp.generated.resources.livetv_section_playlists
+import nuvio.composeapp.generated.resources.livetv_source_move_down
+import nuvio.composeapp.generated.resources.livetv_source_move_up
 import nuvio.composeapp.generated.resources.livetv_section_watching
 import nuvio.composeapp.generated.resources.livetv_backup_order_title
 import nuvio.composeapp.generated.resources.livetv_backup_order_row_subtitle
@@ -2164,7 +2166,12 @@ internal fun LiveTvSettingsBody(
                             }
                     }
                 },
-            ) else emptyList()) + listOfNotNull(
+            ) else emptyList()) + playlistMoveSteps(playlists.map { it.id }, d.source.id).map { step ->
+                stringResource(
+                    if (step < 0) Res.string.livetv_source_move_up else Res.string.livetv_source_move_down,
+                    d.source.name,
+                ) to { LiveTvRepository.movePlaylist(d.source.id, step); close() }
+            } + listOfNotNull(
                 // Which Nuvio profiles see this playlist (only with two or more profiles). With one
                 // profile, a playlist still hidden on it (set when there were more, or from sync)
                 // gets a way to show it again.
