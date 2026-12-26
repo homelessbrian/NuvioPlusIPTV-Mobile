@@ -1,5 +1,8 @@
 package com.nuvio.app.features.livetv.sync
 
+import nuvio.composeapp.generated.resources.livetv_status_drive_no_local_backup
+import kotlinx.coroutines.withContext
+import com.nuvio.app.features.livetv.data.LiveTvAutoBackups
 import com.nuvio.app.features.livetv.data.LiveTvBackup
 import com.nuvio.app.features.livetv.data.LiveTvBackupApply
 import com.nuvio.app.features.livetv.data.DeviceLocalSettingsBackup
@@ -425,6 +428,20 @@ internal object LiveTvDriveSync {
             val data = if (force) remoteData
             else merge(base, local = projectXtreamBackupHosts(prefs.exportForSync()), remote = remoteData, localWinsWithoutBase = false, removedHere = prefs.removedSourceIds())
             if (current !== connection) return@runCatching false
+            // The first restore after signing in replaces this phone's setup: keep a copy of it first.
+            // "First" also covers a sign-in whose restore failed and is tried again on a later start.
+            if (onlyIfExists || store.getLong(KEY_LAST_SYNC) == 0L) {
+                val saved = withContext(Dispatchers.Default) { LiveTvAutoBackups.save("restoring from Google Drive") }
+                if (current !== connection) return@runCatching false
+                if (!saved) {
+                    // Stay signed out, so that no later sync changes the setup without that copy.
+                    val message = getString(Res.string.livetv_status_drive_no_local_backup)
+                    resetConnection()
+                    store.putString(KEY_MODE, null)
+                    _state.value = _state.value.copy(connected = false, email = null, busy = false, lastSyncMs = 0L, message = message)
+                    return@runCatching false
+                }
+            }
             applyLocally(data, explicitBackup)
             if (current !== connection) return@runCatching false
             store.putLong(KEY_APPLIED_AT, savedAt)
