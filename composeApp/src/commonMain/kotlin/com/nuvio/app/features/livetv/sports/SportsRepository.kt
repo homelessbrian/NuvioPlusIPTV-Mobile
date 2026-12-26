@@ -429,8 +429,8 @@ internal object SportsRepository {
 
     /**
      * A game page opened: look for it in your sports addons (live streams, or for a finished game its
-     * replays and highlights). Nothing is asked until a game is opened; while it's open and nothing
-     * is found yet, it looks again every minute and a half (streams appear close to the start).
+     * replays and highlights). Nothing is asked until a game is opened; while it's open it looks
+     * again until shortly after the start (see [SportsAddonRetry]): streams appear close to then.
      */
     fun openGame(ev: SportsEvent) {
         openedListingIds.update { it + ev.id }
@@ -442,11 +442,11 @@ internal object SportsRepository {
             LiveTvClock.nowMs() - (vodAt.value[ev.id] ?: 0L) < VOD_FRESH_MS
         ) return
         addonJobs[ev.id] = scope.launch {
-            var round = 0
+            var rounds = 0
+            var found = false
             while (kotlinx.coroutines.currentCoroutineContext().isActive) {
-                val got = lookInAddons(ev)
-                if (ev.state == GameState.POST || got || ++round >= 20) break
-                delay(90_000L)
+                if (lookInAddons(ev, keepEarlier = rounds > 0)) found = true
+                delay(SportsAddonRetry.nextDelayMs(ev, ++rounds, found, LiveTvClock.nowMs()) ?: break)
             }
         }
     }
@@ -494,9 +494,11 @@ internal object SportsRepository {
     private const val VIDEO_EMPTY_FRESH_MS = 5 * 60_000L
 
     /** One look through your sports addons for [ev], shown add-on by add-on as each answers; true when something was found. */
-    private suspend fun lookInAddons(ev: SportsEvent): Boolean {
+    private suspend fun lookInAddons(ev: SportsEvent, keepEarlier: Boolean = false): Boolean {
+        val earlier = if (keepEarlier) _addonLive.value[ev.id].orEmpty() else emptyList()
         fun show(found: SportsAddonSource.Found, done: Boolean) {
-            if (done || found.live.isNotEmpty()) _addonLive.update { it + (ev.id to found.live) }
+            val live = SportsAddonRetry.merge(earlier, found.live, found.asked)
+            if (done || found.live.isNotEmpty()) _addonLive.update { it + (ev.id to live) }
             if (done || found.vod.isNotEmpty()) _addonVod.update { it + (ev.id to found.vod) }
             _vodAddons.update { it + (ev.id to found.vodAddons) }
             _suggestNuvioSports.value = found.suggestNuvioSports
