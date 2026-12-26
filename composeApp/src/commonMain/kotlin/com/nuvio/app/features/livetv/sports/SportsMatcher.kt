@@ -95,7 +95,8 @@ internal class SportsMatcher(private val db: GuideSearch = GuideSearch.Store) {
         // Channel names by word, so a game's channels are found without going through every channel.
         val tokenIndex = HashMap<String, MutableList<Int>>()
         names.forEachIndexed { i, (_, nn) ->
-            nn.split(' ').filter { it.isNotEmpty() }.distinct().forEach { tok -> tokenIndex.getOrPut(tok) { ArrayList() }.add(i) }
+            val words = nn.split(' ').filter { it.isNotEmpty() }
+            (words + words.flatMap(SportsScripts::stems)).distinct().forEach { tok -> tokenIndex.getOrPut(tok) { ArrayList() }.add(i) }
         }
         val discNames = names.filter { (_, nn) -> hasWord(nn, "disc golf") }.mapTo(HashSet()) { it.first.key }
         return NameData(fp, names, tokenIndex, discNames).also { nameData = it }

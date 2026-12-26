@@ -625,9 +625,28 @@ object SportsCatalog {
             .replace(Regex("\\s+"), " ").trim()
 
     fun norm(s: String): String {
-        val plain = SportsPlatform.foldAccents(plainSmall(joinInitials(s)))
-        return " " + plain.lowercase().replace("&", " and ").replace(NOT_WORD, " ").trim().replace(SPACES, " ") + " "
+        val small = plainSmall(joinInitials(s))
+        val words = if (small.none(SportsScripts::isForeign)) latinWords(small) else {
+            // Other alphabets keep their letters; the Latin stretches between them are cleaned up as ever.
+            val out = StringBuilder(small.length + 8)
+            var from = 0
+            for (i in small.indices) {
+                val c = small[i]
+                if (!SportsScripts.isForeign(c)) continue
+                if (i > from) out.append(latinWords(small.substring(from, i)))
+                val to = SportsScripts.fold(c)
+                if (to != 0.toChar()) {
+                    if (to != ' ' && SportsScripts.isAlone(c)) out.append(' ').append(to).append(' ') else out.append(to)
+                }
+                from = i + 1
+            }
+            out.append(latinWords(small.substring(from))).toString()
+        }
+        return " " + words.trim().replace(SPACES, " ") + " "
     }
+
+    private fun latinWords(s: String): String =
+        SportsPlatform.foldAccents(s).lowercase().replace("&", " and ").replace(NOT_WORD, " ")
 
     /**
      * [s] with letters written with dots between them joined up ("N.E.C." -> "NEC", "U.S.A." ->
@@ -689,7 +708,19 @@ object SportsCatalog {
     )
 
     /** [term] (already normalized, no padding) as whole words in [normText] (from [norm]). */
-    fun hasWord(normText: String, term: String): Boolean = term.isNotBlank() && normText.contains(" $term ")
+    fun hasWord(normText: String, term: String): Boolean {
+        if (term.isBlank()) return false
+        if (!SportsScripts.takesPrefix(term[0])) return normText.contains(" $term ")
+        // Hebrew and Arabic may write a short word onto the front of the name.
+        var at = normText.indexOf(term)
+        while (at >= 0) {
+            val end = at + term.length
+            if (at > 0 && end < normText.length && normText[end] == ' ' &&
+                (normText[at - 1] == ' ' || SportsScripts.afterPrefix(normText, at))) return true
+            at = normText.indexOf(term, at + 1)
+        }
+        return SportsScripts.hasContracted(normText, term)
+    }
 
     private val NOT_WORD = Regex("[^a-z0-9]+")
     private val SPACES = Regex(" +")
