@@ -20,6 +20,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - About 10,000 missing translations.
 
 ## Fixed
+- Episodes with embedded streams now also show the streams from your add-ons.
 - The app could run out of memory while the guide updated.
 - Recordings: a show right after another on the same channel is no longer lost, a channel that doesn't answer at first is tried again, and kept recordings stay.
 - Reminders ring whichever profile set them.

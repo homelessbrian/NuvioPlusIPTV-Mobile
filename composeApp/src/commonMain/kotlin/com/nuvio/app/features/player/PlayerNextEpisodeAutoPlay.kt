@@ -16,6 +16,7 @@ import com.nuvio.app.features.streams.StreamAutoPlayMode
 import com.nuvio.app.features.streams.StreamAutoPlaySelector
 import com.nuvio.app.features.streams.StreamAutoPlaySource
 import com.nuvio.app.features.streams.StreamItem
+import com.nuvio.app.features.streams.autoPlayStreams
 import com.nuvio.app.features.usenet.UsenetPlayback
 import com.nuvio.app.features.watching.domain.isShortPlaceholderDuration
 import kotlinx.coroutines.CompletableDeferred
@@ -255,7 +256,7 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
                     // Already resolved.
                 } else if (timeoutElapsed) {
                     if (allStreams.isNotEmpty()) {
-                        val candidate = trySelectStream(allStreams)
+                        val candidate = trySelectStream(state.autoPlayStreams())
                         if (candidate != null) {
                             selectStream(candidate)
                         }
@@ -310,7 +311,7 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
         } else {
             timeoutElapsed = true
             if (!autoSelectTriggered) {
-                val allStreams = PlayerStreamsRepository.episodeStreamsState.value.groups.flatMap { it.streams }
+                val allStreams = PlayerStreamsRepository.episodeStreamsState.value.autoPlayStreams()
                 if (allStreams.isNotEmpty()) {
                     trySelectStream(allStreams)?.let(::selectStream)
                 }
@@ -347,7 +348,7 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
                 },
                 nextCandidate = { failed, triedKeys ->
                     nextSourceFallbackCandidate(
-                        streams = PlayerStreamsRepository.episodeStreamsState.value.groups.flatMap { it.streams },
+                        streams = PlayerStreamsRepository.episodeStreamsState.value.autoPlayStreams(),
                         settings = settings,
                         triedKeys = triedKeys,
                         failedAddonId = failed.addonId,

@@ -28,6 +28,7 @@ uses the box instead and leaves this file alone.
 - Games are found in guides in other alphabets. To test: check that your normal English games still find the same channels.
 
 ## Other
+- Episodes with embedded streams now also search your add-ons, on the streams page and in the player. Auto-play picks an add-on stream first. To test: a title with embedded streams, with auto-play off and on, and the next episode.
 - Downloaded NuTube videos play in the main player instead of the small one. To test: play one from Downloads, change the picture size, leave halfway and open it again (it should carry on), then play one with an external player turned on. Try a video saved in the app and one saved to a folder. They should not show up in Continue Watching.
 - Fixed: a stray \ showed in front of apostrophes and quote marks in some texts, in every language.
 - Playback › Up Next: "Are You Still Watching?" now always shows. It is greyed out, with a note, while Auto-play Next Episode is off.
