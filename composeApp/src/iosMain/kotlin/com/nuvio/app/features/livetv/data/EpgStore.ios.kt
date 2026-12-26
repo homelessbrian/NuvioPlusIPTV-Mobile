@@ -93,6 +93,14 @@ internal actual object EpgStore {
         }
     }
 
+    actual fun forEachChannelTitle(channels: Collection<String>, onTitle: (String) -> Unit) {
+        channels.forEach { ch ->
+            val list = programs[ch].orEmpty()
+            list.firstOrNull()?.let { onTitle(it.title) }
+            list.lastOrNull()?.let { onTitle(it.title) }
+        }
+    }
+
     actual fun nowNext(channels: Collection<String>, nowMs: Long): Map<String, NowNext> {
         val out = HashMap<String, NowNext>()
         channels.forEach { ch ->

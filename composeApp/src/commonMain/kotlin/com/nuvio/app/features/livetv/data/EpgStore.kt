@@ -90,6 +90,9 @@ internal expect object EpgStore {
      */
     fun scanListings(fromMs: Long, toMs: Long, minStopMs: Long, requireComplete: Boolean = false, onRow: (ch: String, start: Long, stop: Long, title: String, descr: String?, cat: String?) -> Unit)
 
+    /** Sports: the titles of the first and last listing of each of [channels] (which alphabets the guide uses). */
+    fun forEachChannelTitle(channels: Collection<String>, onTitle: (String) -> Unit)
+
     /** What's on now and next for each of [channels] at [nowMs]. */
     fun nowNext(channels: Collection<String>, nowMs: Long): Map<String, NowNext>
 

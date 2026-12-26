@@ -83,6 +83,9 @@ internal object SportsScripts {
     fun isForeign(c: Char): Boolean =
         c.code >= 0x370 && (c == TATWEEL || isLongMark(c) || scriptOf(c) != null)
 
+    /** Whether a word is long enough to look for in the guide: two letters will do in another alphabet ("다트"). */
+    fun worthLooking(word: String): Boolean = word.length >= 3 || word.length == 2 && isForeign(word[0])
+
     fun isAlone(c: Char): Boolean = isLongMark(c) || (c.code >= 0x0E00 && scriptOf(c) in NO_SPACES)
 
     /** What each character was folded to, plus one (0: not worked out yet). */

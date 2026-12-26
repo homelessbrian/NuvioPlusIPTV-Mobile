@@ -441,6 +441,19 @@ internal actual object EpgStore {
         }
     }
 
+    actual fun forEachChannelTitle(channels: Collection<String>, onTitle: (String) -> Unit) {
+        val db = readable ?: return
+        // A few hundred at a time, within SQLite's limit on bound values.
+        for (part in channels.distinct().chunked(400)) reread(Unit) {
+            val these = "WHERE ch IN (${part.joinToString(",") { "?" }}) GROUP BY ch"
+            db.rawQuery(
+                "SELECT title FROM programs WHERE rowid IN (SELECT min(rowid) FROM programs $these " +
+                    "UNION SELECT max(rowid) FROM programs $these)",
+                (part + part).toTypedArray()
+            ).use { c -> while (c.moveToNext()) onTitle(c.getString(0)) }
+        }
+    }
+
     actual fun nowNext(channels: Collection<String>, nowMs: Long): Map<String, NowNext> {
         if (channels.isEmpty()) return emptyMap()
         return reread(emptyMap()) { nowNextOnce(channels, nowMs) }
