@@ -20,6 +20,16 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Live TV pauses when headphones are unplugged or Bluetooth drops
 - Deleting a recording asks first
 
+## From Nuvio Mobile 1.1.0-beta.11
+- The next episode is looked for first in the add-on you're watching from
+- A stream that dies partway no longer marks the movie or episode as watched
+- Some links that wouldn't play, because a video sat behind a playlist address, now do
+- More openings and endings can be skipped, and the next episode card shows even when the credits are short
+- Trailer cards show the add-on's description
+- Trakt lists refresh faster, and marking several episodes watched only sends the missing ones
+- Plugins, debrid settings and the cloud library follow the profile you switch to
+- Slovenian is available for Nuvio's own screens
+
 ## Good to know
 - Parental controls now also cover recordings, downloads, channel links and Manage, and unlocked groups lock again after 5 minutes away from the app
 
