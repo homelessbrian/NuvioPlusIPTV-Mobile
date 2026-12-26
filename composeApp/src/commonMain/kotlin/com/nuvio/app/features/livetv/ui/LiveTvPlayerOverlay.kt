@@ -1,5 +1,9 @@
 package com.nuvio.app.features.livetv.ui
 
+import androidx.compose.material.icons.filled.Bedtime
+import nuvio.composeapp.generated.resources.livetv_player_sleep_timer
+import nuvio.composeapp.generated.resources.livetv_player_sleep_minutes
+import com.nuvio.app.features.livetv.player.LiveSleepTimer
 import androidx.compose.foundation.layout.widthIn
 import com.nuvio.app.features.livetv.sports.GameState
 import com.nuvio.app.features.livetv.sports.MatchReason
@@ -165,6 +169,14 @@ internal fun LiveTvPlayerOverlay(
     val owner by LiveTvPreferences.activeProfileGenerationFlow.collectAsStateWithLifecycle()
     var groupId by rememberSaveable(owner) { mutableStateOf<String?>(null) }
     var editGroups by remember(owner) { mutableStateOf(false) }
+    var pickingSleep by remember { mutableStateOf(false) }
+    if (pickingSleep) {
+        SleepTimerDialog(
+            on = LiveSleepTimer.minutesLeft(LiveTvClock.nowMs()) != null,
+            onPick = { LiveSleepTimer.set(it, LiveTvClock.nowMs()); pickingSleep = false },
+            onDismiss = { pickingSleep = false },
+        )
+    }
     var showGuide by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var banner by remember { mutableStateOf<LiveChannel?>(null) }
     // The group you're in: the one picked in the panel, else the first that has the channel.
@@ -384,6 +396,13 @@ internal fun LiveTvPlayerOverlay(
                         onPanelOpened()
                     }
                 }
+                val sleepAt by LiveSleepTimer.sleepAtMs.collectAsStateWithLifecycle()
+                val sleepLeft = remember(sleepAt, now) { LiveSleepTimer.minutesLeft(LiveTvClock.nowMs()) }
+                OverlayAction(
+                    Icons.Filled.Bedtime,
+                    sleepLeft?.let { stringResource(Res.string.livetv_player_sleep_minutes, it) }
+                        ?: stringResource(Res.string.livetv_player_sleep_timer),
+                ) { pickingSleep = true }
                 if (onOpenMultiview != null) {
                     OverlayAction(Icons.Filled.GridView, stringResource(Res.string.livetv_ui_multiview)) {
                         onPanelOpened()

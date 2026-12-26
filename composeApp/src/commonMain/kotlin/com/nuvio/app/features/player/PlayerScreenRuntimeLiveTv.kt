@@ -10,6 +10,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.model.LiveChannel
+import com.nuvio.app.features.livetv.model.LiveTvClock
+import com.nuvio.app.features.livetv.player.LiveSleepTimer
 import com.nuvio.app.features.livetv.sports.probe.SportsChannelChecks
 import com.nuvio.app.features.livetv.player.LiveTvCaptions
 import com.nuvio.app.features.livetv.multiview.LocalOpenMultiview
@@ -227,6 +229,21 @@ internal fun PlayerScreenRuntime.RenderLiveTvChannels() {
         cancelLiveEndReconnect()
         shouldPlay = false
         playerController?.pause()
+    }
+    // Sleep timer: stop and leave the player when its time comes.
+    val sleepAt by LiveSleepTimer.sleepAtMs.collectAsStateWithLifecycle()
+    // One that ran out while no channel was playing is forgotten, not acted on now.
+    androidx.compose.runtime.remember { LiveSleepTimer.takeIfDue(LiveTvClock.nowMs()) }
+    LaunchedEffect(sleepAt) {
+        val at = sleepAt ?: return@LaunchedEffect
+        // In short steps: one long wait doesn't count time the phone spends asleep.
+        while (LiveTvClock.nowMs() < at) delay((at - LiveTvClock.nowMs()).coerceIn(1L, 15_000L))
+        if (!LiveSleepTimer.takeIfDue(LiveTvClock.nowMs())) return@LaunchedEffect
+        cancelLiveEndReconnect()
+        shouldPlay = false
+        playerController?.pause()
+        flushWatchProgress()
+        args.onBack()
     }
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
     LaunchedEffect(settings.autoReconnect, shouldPlay) {
