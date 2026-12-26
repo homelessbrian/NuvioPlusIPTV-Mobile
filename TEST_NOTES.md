@@ -10,25 +10,29 @@ too. Typing in the box uses the box instead and leaves this file alone.
 -->
 
 ## New
-- World Juniors: teams show their hockey crests, and games are also found in guides that say "United States" or "Czech Republic".
-- Downloaded NuTube videos now play in the main player: full screen in landscape, picture size, your external player if you use one, and they carry on where you left off.
-- Sleep timer in the Live TV player.
-- Move playlists up and down, delete your own channel groups, and bring back shows you hid from the Calendar.
-- Games are found in guides written in other languages, such as Hebrew, Arabic, Russian, Greek, Chinese and Japanese.
-- Big add-on playlists are added much faster.
-- Backup channels are matched better, and copies from other countries are listed under their country.
-- About 10,000 missing translations.
+- World Juniors hockey is in Sports, with team crests and group tables
+- Sleep timer in the Live TV player
+- Downloaded NuTube videos play in the main player, with picture size, your external player if you use one, and resume
+- Move playlists up and down, delete your own channel groups, and bring back shows you hid from the Calendar
+- Big add-on playlists that took half an hour to add now take minutes
+- Backup channels are matched better, and copies from other countries are listed under their country
+- Games are found in guides written in other languages, such as Hebrew, Arabic, Russian, Greek, Chinese and Japanese
+- Live TV pauses when headphones are unplugged or Bluetooth drops
+- Deleting a recording asks first
+
+## Good to know
+- Parental controls now also cover recordings, downloads, channel links and Manage, and unlocked groups lock again after 5 minutes away from the app
 
 ## Fixed
-- Episodes with embedded streams now also show the streams from your add-ons.
-- The app could run out of memory while the guide updated.
-- Recordings: a show right after another on the same channel is no longer lost, a channel that doesn't answer at first is tried again, and kept recordings stay.
-- Reminders ring whichever profile set them.
-- Parental controls now also cover recordings, downloads, links and Manage, and unlocked groups lock again after 5 minutes away from the app.
-- Live TV pauses when headphones are unplugged or Bluetooth drops.
-- Each channel keeps its own audio and captions choice, and a replay that drops carries on where it was.
-- On Demand: View All could open empty, and series with a repeated episode could close the app.
-- Deleting a recording asks first.
+- Episodes with embedded streams didn't show the streams from your add-ons
+- The app could run out of memory while the guide updated
+- Back-to-back recordings could lose the second show, and a channel that didn't answer at first wasn't tried again
+- Reminders only rang for the profile that set them
+- A channel's audio and captions choice was lost when changing channels, and a replay that dropped lost its place
+- On Demand: View All could open empty, a repeated episode could close the app, and the wrong season's episode could play
+- Guide times were off for some time zones, such as India's
+- A locked group lost its lock when you renamed it
+- Many missing translations, and stray quote marks in some languages
 
 ## Thanks
 - bArKEr
