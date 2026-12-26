@@ -610,4 +610,6 @@
     <string name="livetv_network_location_home">Начало</string>
     <string name="livetv_network_location_away">Отдалеч</string>
     <string name="livetv_fix_match_guide_scope">Използва се навсякъде, където се излъчва това заглавие, на всички канали, и за записите му</string>
+    <string name="livetv_action_rename_group">Преименувай група</string>
+    <string name="livetv_rename_group_hint">Име на групата</string>
 </resources>

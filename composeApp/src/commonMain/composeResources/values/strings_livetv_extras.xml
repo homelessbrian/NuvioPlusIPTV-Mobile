@@ -671,4 +671,6 @@
 <string name="livetv_player_sleep_timer">Sleep timer</string>
 <string name="livetv_player_sleep_off">Off</string>
 <string name="livetv_player_sleep_minutes">%1$d minutes</string>
+    <string name="livetv_action_rename_group">Rename group</string>
+    <string name="livetv_rename_group_hint">Group name</string>
 </resources>

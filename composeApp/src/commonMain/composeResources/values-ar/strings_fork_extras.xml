@@ -626,4 +626,6 @@
     <string name="livetv_network_location_home">الرئيسية</string>
     <string name="livetv_network_location_away">الخارج</string>
     <string name="livetv_fix_match_guide_scope">يُستخدم في كل مكان يُعرض فيه هذا العنوان، على كل القنوات، ولتسجيلاته</string>
+    <string name="livetv_action_rename_group">إعادة تسمية المجموعة</string>
+    <string name="livetv_rename_group_hint">اسم المجموعة</string>
 </resources>

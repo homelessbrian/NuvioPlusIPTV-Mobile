@@ -68,7 +68,7 @@ import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_cancel
 import nuvio.composeapp.generated.resources.action_save
 import nuvio.composeapp.generated.resources.collections_editor_selected_count
-import nuvio.composeapp.generated.resources.livetv_action_rename
+import nuvio.composeapp.generated.resources.livetv_action_rename_group
 import nuvio.composeapp.generated.resources.livetv_manage
 import nuvio.composeapp.generated.resources.livetv_manage_channels
 import nuvio.composeapp.generated.resources.livetv_manage_drag_several
@@ -81,7 +81,7 @@ import nuvio.composeapp.generated.resources.livetv_manage_reset_order
 import nuvio.composeapp.generated.resources.livetv_manage_show_all
 import nuvio.composeapp.generated.resources.livetv_manage_show_all_in_group
 import nuvio.composeapp.generated.resources.livetv_manage_your_group
-import nuvio.composeapp.generated.resources.livetv_rename_hint
+import nuvio.composeapp.generated.resources.livetv_rename_group_hint
 import nuvio.composeapp.generated.resources.livetv_ui_channels_n
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -281,8 +281,8 @@ private fun ManageGroups(groups: List<ChannelGroup>, hidden: Set<String>, ticked
     }
     renaming?.let { g ->
         var name by remember(g.id) { mutableStateOf(g.title) }
-        DialogSurface(onDismissRequest = { renaming = null }, title = stringResource(Res.string.livetv_action_rename)) {
-            NuvioInputField(value = name, onValueChange = { name = it }, placeholder = stringResource(Res.string.livetv_rename_hint))
+        DialogSurface(onDismissRequest = { renaming = null }, title = stringResource(Res.string.livetv_action_rename_group)) {
+            NuvioInputField(value = name, onValueChange = { name = it }, placeholder = stringResource(Res.string.livetv_rename_group_hint))
             DialogButtons {
                 DialogButton(text = stringResource(Res.string.action_cancel), onClick = { renaming = null })
                 DialogButton(text = stringResource(Res.string.action_save), style = DialogButtonStyle.Primary, onClick = {

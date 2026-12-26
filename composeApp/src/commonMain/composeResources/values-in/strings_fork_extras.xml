@@ -606,4 +606,6 @@
     <string name="livetv_network_location_home">Beranda</string>
     <string name="livetv_network_location_away">Luar</string>
     <string name="livetv_fix_match_guide_scope">Digunakan di mana pun judul ini tayang, di setiap saluran, dan untuk rekamannya</string>
+    <string name="livetv_action_rename_group">Ganti nama grup</string>
+    <string name="livetv_rename_group_hint">Nama grup</string>
 </resources>

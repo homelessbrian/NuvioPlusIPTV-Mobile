@@ -618,4 +618,6 @@
     <string name="livetv_network_location_home">Strona główna</string>
     <string name="livetv_network_location_away">Poza domem</string>
     <string name="livetv_fix_match_guide_scope">Używane wszędzie, gdzie emitowany jest ten tytuł, na każdym kanale, i dla jego nagrań</string>
+    <string name="livetv_action_rename_group">Zmień nazwę grupy</string>
+    <string name="livetv_rename_group_hint">Nazwa grupy</string>
 </resources>

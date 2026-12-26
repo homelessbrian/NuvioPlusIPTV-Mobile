@@ -606,4 +606,6 @@
     <string name="livetv_network_location_home">Trang chủ</string>
     <string name="livetv_network_location_away">Ngoài nhà</string>
     <string name="livetv_fix_match_guide_scope">Dùng ở mọi nơi tựa này phát sóng, trên mọi kênh, và cho các bản ghi của nó</string>
+    <string name="livetv_action_rename_group">Đổi tên nhóm</string>
+    <string name="livetv_rename_group_hint">Tên nhóm</string>
 </resources>

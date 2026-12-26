@@ -610,4 +610,6 @@
     <string name="livetv_network_location_home">Hjem</string>
     <string name="livetv_network_location_away">Borte</string>
     <string name="livetv_fix_match_guide_scope">Brukes overalt der denne tittelen sendes, på alle kanaler, og for opptakene av den</string>
+    <string name="livetv_action_rename_group">Endre navn på gruppe</string>
+    <string name="livetv_rename_group_hint">Gruppenavn</string>
 </resources>

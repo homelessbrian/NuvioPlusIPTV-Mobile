@@ -618,4 +618,6 @@
     <string name="livetv_network_location_home">Головна</string>
     <string name="livetv_network_location_away">Віддалена</string>
     <string name="livetv_fix_match_guide_scope">Використовується скрізь, де йде ця назва, на всіх каналах, і для її записів</string>
+    <string name="livetv_action_rename_group">Перейменувати групу</string>
+    <string name="livetv_rename_group_hint">Назва групи</string>
 </resources>

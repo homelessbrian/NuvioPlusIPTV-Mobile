@@ -612,4 +612,6 @@
     <string name="livetv_network_location_home">Home</string>
     <string name="livetv_network_location_away">Fuori casa</string>
     <string name="livetv_fix_match_guide_scope">Usata ovunque vada in onda questo titolo, su ogni canale, e per le sue registrazioni</string>
+    <string name="livetv_action_rename_group">Rinomina gruppo</string>
+    <string name="livetv_rename_group_hint">Nome gruppo</string>
 </resources>

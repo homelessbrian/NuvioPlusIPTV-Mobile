@@ -610,4 +610,6 @@
     <string name="livetv_network_location_home">Αρχική</string>
     <string name="livetv_network_location_away">Εκτός σπιτιού</string>
     <string name="livetv_fix_match_guide_scope">Χρησιμοποιείται παντού όπου προβάλλεται αυτός ο τίτλος, σε κάθε κανάλι, και για τις εγγραφές του</string>
+    <string name="livetv_action_rename_group">Μετονομασία ομάδας</string>
+    <string name="livetv_rename_group_hint">Όνομα ομάδας</string>
 </resources>
