@@ -11,6 +11,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 
 ## New
 - World Juniors: teams show their hockey crests, and games are also found in guides that say "United States" or "Czech Republic".
+- Downloaded NuTube videos now play in the main player: full screen in landscape, picture size, your external player if you use one, and they carry on where you left off.
 - Sleep timer in the Live TV player.
 - Move playlists up and down, delete your own channel groups, and bring back shows you hid from the Calendar.
 - Games are found in guides written in other languages, such as Hebrew, Arabic, Russian, Greek, Chinese and Japanese.

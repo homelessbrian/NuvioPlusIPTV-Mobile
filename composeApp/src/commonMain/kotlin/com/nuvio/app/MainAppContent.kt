@@ -1192,6 +1192,7 @@ internal fun MainAppContent(
 
         // Live TV hook: what Home's Live TV, Sports and On Demand rows open.
         androidx.compose.runtime.SideEffect {
+            com.nuvio.app.features.downloads.MediaDownloads.playVideo = ::openOnDemandLaunch
             com.nuvio.app.features.livetv.home.HomeLiveRowActions.apply {
                 playChannel = { channel, nowTitle -> openLiveChannel(channel, nowTitle) }
                 openGuide = { navController.navigate(LiveTvGuideRoute(liveTvGuideTitle)) }
