@@ -1595,8 +1595,9 @@ internal object LiveTvRepository {
     fun guideShiftMs(channel: LiveChannel): Long {
         // A spot's own guide pick wins; otherwise the original's pick, then the automatic match.
         val overrides = prefs.currentUserState().epgOverrides
-        val a = overrides[channel.key]?.takeUnless { it.isNone }
-            ?: overrides[ChannelPlacement.baseKeyOf(channel.key)]?.takeUnless { it.isNone }
+        fun picked(key: String) = overrides[key]?.takeIf { !it.isNone && guidePickCounts(it, targetShifts.keys) }
+        val a = picked(channel.key)
+            ?: picked(ChannelPlacement.baseKeyOf(channel.key))
             ?: _autoMatches.value[ChannelPlacement.baseKeyOf(channel.key)]
         val named = a?.let { m -> prefs.currentEpgSources().firstOrNull { it.id == m.sourceId } }
         val source = named?.let { it.shiftMinutes * MINUTE }
@@ -1841,7 +1842,8 @@ internal object LiveTvRepository {
             else {
                 val present = HashSet<String>()
                 channels.forEach { if (it.key in picked) present += it.key }
-                picked.filterKeys { it in present }
+                val guides = targets.mapTo(HashSet()) { it.fileId }
+                picked.filter { (key, pick) -> key in present && guidePickCounts(pick, guides) }
             }
         }
 
@@ -2391,7 +2393,7 @@ internal object LiveTvRepository {
                 val source = prefs.currentPlaylists().firstOrNull { it.id == channel.sourceId && it.liveEnabled && it.useEmbeddedEpg } ?: continue
                 val config = source.stalker ?: continue
                 if (channel.stalker?.sourceIdentity != StalkerGateway.sourceIdentity(source)) continue
-                val override = prefs.currentUserState().epgOverrides[channel.key]
+                val override = prefs.currentUserState().epgOverrides[channel.key]?.takeIf { guidePickCounts(it, targetShifts.keys) }
                 if (override != null && (override.isNone || override.sourceId != stalkerGuideId(source))) continue
                 val assigned = _autoMatches.value[channel.key]
                 if (override == null && assigned != null && assigned.sourceId != stalkerGuideId(source)) continue
