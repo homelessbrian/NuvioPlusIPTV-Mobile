@@ -1,5 +1,7 @@
 package com.nuvio.app.features.livetv.ui
 
+import com.nuvio.app.features.livetv.record.RECORDINGS_UNLOCK_ID
+import nuvio.composeapp.generated.resources.livetv_rec_locked_show
 import com.nuvio.app.features.livetv.record.NetworkLibrary
 import com.nuvio.app.features.livetv.record.NetworkUploads
 import com.nuvio.app.features.livetv.record.OfflineRecordingKey
@@ -274,9 +276,14 @@ internal fun RecordingsScreen(
 
     // This device's recordings, the network folder's, and network recordings saved on this phone
     // for offline watching (one card with the original while that folder is listed).
-    val offline = remember(recordings, network.recordings, network.folderLabel, downloads.ready) {
+    val everything = remember(recordings, network.recordings, network.folderLabel, downloads.ready) {
         recordingEntries(recordings, network, downloads.ready)
     }
+    // Locked groups' recordings stay out until the PIN is entered.
+    val open = rememberOpenRecordings(everything.map { it.recording })
+    val offline = remember(everything, open) { open.toHashSet().let { shown -> everything.filter { it.recording in shown } } }
+    var askPin by remember { mutableStateOf(false) }
+    if (askPin) UnlockGroupDialog(RECORDINGS_UNLOCK_ID, stringResource(Res.string.livetv_recordings), onDismiss = { askPin = false })
     val entryOf = remember(offline) { offline.associateBy { it.recording } }
     fun entryFor(r: LiveTvRecording) = entryOf[r] ?: RecordingEntry(r)
     val recordingNow = remember(offline) { offline.filter { it.recording.isRecording }.map { it.recording } }
@@ -380,6 +387,13 @@ internal fun RecordingsScreen(
                     (network.problem?.let { " ${it.trimEnd('.')}." } ?: ""),
                 style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted,
                 modifier = Modifier.padding(horizontal = NuvioTokens.Space.s16).padding(bottom = NuvioTokens.Space.s8),
+            )
+        }
+        if (offline.size < everything.size) {
+            Text(
+                stringResource(Res.string.livetv_rec_locked_show),
+                style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textPrimary,
+                modifier = Modifier.fillMaxWidth().clickable { askPin = true }.padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s12),
             )
         }
         if (offline.isEmpty() && schedules.isEmpty() && !hasSeries) {

@@ -3067,6 +3067,7 @@
     <string name="livetv_rec_tomorrow">Tomorrow</string>
     <string name="livetv_rec_tab_series">Series</string>
     <string name="livetv_rec_failed_short">Couldn't be recorded</string>
+    <string name="livetv_rec_locked_show">Some recordings are locked. Tap to enter the PIN.</string>
     <string name="livetv_rec_none_recorded">Nothing recorded yet. What you record shows here.</string>
     <string name="livetv_rec_none_scheduled">Nothing scheduled. Open a show in the guide to record it.</string>
     <string name="livetv_rec_none_series">No series set to record. Open a show in the guide and choose Record series.</string>

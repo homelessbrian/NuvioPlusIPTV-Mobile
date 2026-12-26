@@ -325,6 +325,9 @@ internal object LiveTvRecorder {
             dir = dir,
             seriesId = seriesId,
             fromCatchup = finite,
+            // Blank for a channel started from a saved schedule before Live TV has loaded.
+            groupId = channel.groupId.ifBlank { null },
+            group = channel.group.ifBlank { null },
         )
         if (!RecordingPlatform.available || root.isBlank()) {
             val failed = rec.copy(status = RecordingStatus.FAILED, endedAtMs = now, problem = text("Recording isn't available on this device") { getString(Res.string.livetv_rec_problem_not_available) })
