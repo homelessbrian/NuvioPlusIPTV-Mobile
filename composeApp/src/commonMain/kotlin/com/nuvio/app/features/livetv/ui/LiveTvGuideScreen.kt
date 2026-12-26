@@ -106,6 +106,7 @@ import com.nuvio.app.features.livetv.calendar.CalendarRepository
 import com.nuvio.app.features.livetv.calendar.CalendarSources
 import com.nuvio.app.features.livetv.model.Reminder
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
+import com.nuvio.app.core.ui.NuvioLoadingIndicator
 import com.nuvio.app.core.ui.NuvioToastController
 import kotlinx.coroutines.CancellationException
 import com.nuvio.app.features.livetv.sports.SportsRepository
@@ -492,6 +493,20 @@ fun LiveTvGuideScreen(
                 onOpen = { channel, program -> detail = channel to program },
             )
         } else {
+        // A first load stores a big guide for minutes with nothing to show: say what's happening,
+        // as the Live TV page does.
+        if (status.loading && status.message != null &&
+            ((settings.showImportProgress && !status.silent) || cachedPrograms.values.all { it.isEmpty() })
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s6),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8),
+            ) {
+                NuvioLoadingIndicator(size = NuvioTokens.Space.s16)
+                Text(status.message.orEmpty(), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
         // Time ruler, with the playlist menu in the corner above the channel column.
         Row(modifier = Modifier.fillMaxWidth().height(34.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(modifier = Modifier.width(ChannelColumnWidth).padding(start = NuvioTokens.Space.s8, end = NuvioTokens.Space.s4)) {
