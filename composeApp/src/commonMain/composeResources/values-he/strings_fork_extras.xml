@@ -129,7 +129,17 @@
     <string name="livetv_import_confirm_action">ייבוא</string>
     <string name="livetv_import_unknown_device">מכשיר לא ידוע</string>
     <string name="livetv_import_unknown_date">תאריך לא ידוע</string>
-    <string name="livetv_import_done">יובאו %1$d רשימות השמעה ו-%2$d מדריכי טלוויזיה. ערוצים ורישומי מדריך מורדים כעת.</string>
+    <string name="livetv_import_done">יובאו %1$s ו-%2$s. ערוצים ורישומי מדריך מורדים כעת.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="one">רשימת השמעה אחת</item>
+        <item quantity="two">שתי רשימות השמעה</item>
+        <item quantity="other">%1$d רשימות השמעה</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="one">מדריך טלוויזיה אחד</item>
+        <item quantity="two">שני מדריכי טלוויזיה</item>
+        <item quantity="other">%1$d מדריכי טלוויזיה</item>
+    </plurals>
     <string name="livetv_export_done">קובץ הגיבוי נשמר.</string>
     <string name="livetv_file_error_not_backup">קובץ זה אינו גיבוי Nuvio Live TV.</string>
     <string name="livetv_file_error_newer">גיבוי זה נוצר על ידי גרסה חדשה יותר של האפליקציה. יש לעדכן את האפליקציה ולנסות שוב.</string>

@@ -129,7 +129,15 @@
     <string name="livetv_import_confirm_action">Importer</string>
     <string name="livetv_import_unknown_device">en ukjent enhet</string>
     <string name="livetv_import_unknown_date">ukjent dato</string>
-    <string name="livetv_import_done">Importerte %1$d spillelister og %2$d TV-guider. Kanaler og programoversikter lastes ned.</string>
+    <string name="livetv_import_done">Importerte %1$s og %2$s. Kanaler og programoversikter lastes ned.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="one">%1$d spilleliste</item>
+        <item quantity="other">%1$d spillelister</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="one">%1$d TV-guide</item>
+        <item quantity="other">%1$d TV-guider</item>
+    </plurals>
     <string name="livetv_export_done">Sikkerhetskopifilen er lagret.</string>
     <string name="livetv_file_error_not_backup">Den filen er ikke en Nuvio Live TV-sikkerhetskopi.</string>
     <string name="livetv_file_error_newer">Den sikkerhetskopien ble laget av en nyere versjon av appen. Oppdater appen og prøv på nytt.</string>

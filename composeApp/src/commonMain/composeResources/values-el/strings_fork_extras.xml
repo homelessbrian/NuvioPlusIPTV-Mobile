@@ -129,7 +129,15 @@
     <string name="livetv_import_confirm_action">Εισαγωγή</string>
     <string name="livetv_import_unknown_device">άγνωστη συσκευή</string>
     <string name="livetv_import_unknown_date">άγνωστη ημερομηνία</string>
-    <string name="livetv_import_done">Εισήχθησαν %1$d λίστες και %2$d οδηγοί TV. Τα κανάλια και οι καταχωρίσεις κατεβαίνουν.</string>
+    <string name="livetv_import_done">Έγινε εισαγωγή: %1$s και %2$s. Τα κανάλια και οι καταχωρίσεις κατεβαίνουν.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="one">%1$d λίστα</item>
+        <item quantity="other">%1$d λίστες</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="one">%1$d οδηγός TV</item>
+        <item quantity="other">%1$d οδηγοί TV</item>
+    </plurals>
     <string name="livetv_export_done">Το αρχείο εφεδρικού αποθηκεύτηκε.</string>
     <string name="livetv_file_error_not_backup">Αυτό το αρχείο δεν είναι εφεδρικό Nuvio Live TV.</string>
     <string name="livetv_file_error_newer">Αυτό το εφεδρικό δημιουργήθηκε από νεότερη έκδοση της εφαρμογής. Ενημερώστε την εφαρμογή και δοκιμάστε ξανά.</string>

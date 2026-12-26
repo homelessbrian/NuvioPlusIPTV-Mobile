@@ -129,7 +129,13 @@
     <string name="livetv_import_confirm_action">Impor</string>
     <string name="livetv_import_unknown_device">perangkat yang tidak dikenal</string>
     <string name="livetv_import_unknown_date">tanggal tidak diketahui</string>
-    <string name="livetv_import_done">Mengimpor %1$d playlist dan %2$d panduan TV. Saluran dan daftar acara sedang diunduh.</string>
+    <string name="livetv_import_done">Mengimpor %1$s dan %2$s. Saluran dan daftar acara sedang diunduh.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="other">%1$d playlist</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="other">%1$d panduan TV</item>
+    </plurals>
     <string name="livetv_export_done">File cadangan disimpan.</string>
     <string name="livetv_file_error_not_backup">File itu bukan cadangan Live TV Nuvio.</string>
     <string name="livetv_file_error_newer">Cadangan itu dibuat oleh versi aplikasi yang lebih baru. Perbarui aplikasi dan coba lagi.</string>

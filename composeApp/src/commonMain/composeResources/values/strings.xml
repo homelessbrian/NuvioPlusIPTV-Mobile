@@ -2848,7 +2848,15 @@
     <string name="livetv_import_confirm_action">Import</string>
     <string name="livetv_import_unknown_device">an unknown device</string>
     <string name="livetv_import_unknown_date">date unknown</string>
-    <string name="livetv_import_done">Imported %1$d playlists and %2$d TV guides. Channels and listings are downloading.</string>
+    <string name="livetv_import_done">Imported %1$s and %2$s. Channels and listings are downloading.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlists</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="one">%1$d TV guide</item>
+        <item quantity="other">%1$d TV guides</item>
+    </plurals>
     <string name="livetv_export_done">Backup file saved.</string>
     <string name="livetv_file_error_not_backup">That file isn't a Nuvio Live TV backup.</string>
     <string name="livetv_file_error_newer">That backup was made by a newer version of the app. Update the app and try again.</string>

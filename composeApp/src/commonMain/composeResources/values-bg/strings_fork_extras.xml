@@ -129,7 +129,15 @@
     <string name="livetv_import_confirm_action">Импортиране</string>
     <string name="livetv_import_unknown_device">неизвестно устройство</string>
     <string name="livetv_import_unknown_date">неизвестна дата</string>
-    <string name="livetv_import_done">Импортирани са %1$d плейлиста и %2$d програмни водача. Каналите и програмите се изтеглят.</string>
+    <string name="livetv_import_done">Импортирани са %1$s и %2$s. Каналите и програмите се изтеглят.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="one">%1$d плейлист</item>
+        <item quantity="other">%1$d плейлиста</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="one">%1$d програмен водач</item>
+        <item quantity="other">%1$d програмни водача</item>
+    </plurals>
     <string name="livetv_export_done">Резервният файл е запазен.</string>
     <string name="livetv_file_error_not_backup">Този файл не е резервно копие на Nuvio Live TV.</string>
     <string name="livetv_file_error_newer">Това резервно копие е направено от по-нова версия на приложението. Актуализирайте приложението и опитайте отново.</string>

@@ -234,7 +234,13 @@
     <string name="livetv_import_confirm_message">在 %1$s、%2$s 上儲存。\n播放清單：%3$d · 節目單：%4$d\n\n這將用備份替換此裝置的 Live TV 設定（播放清單、節目單、收藏和設定）。</string>
     <string name="livetv_import_unknown_device">未知裝置</string>
     <string name="livetv_import_unknown_date">日期未知</string>
-    <string name="livetv_import_done">已匯入 %1$d 個播放清單和 %2$d 個節目單。頻道和節目資訊正在下載。</string>
+    <string name="livetv_import_done">已匯入 %1$s和 %2$s。頻道和節目資訊正在下載。</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="other">%1$d 個播放清單</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="other">%1$d 個節目單</item>
+    </plurals>
     <string name="livetv_export_done">備份檔案已儲存。</string>
     <string name="livetv_file_error_not_backup">該檔案不是 Nuvio Live TV 備份。</string>
     <string name="livetv_file_error_newer">該備份由更新版本的應用程式建立。請更新應用程式後重試。</string>

@@ -129,7 +129,15 @@
     <string name="livetv_import_confirm_action">Import</string>
     <string name="livetv_import_unknown_device">ein unbekanntes Gerät</string>
     <string name="livetv_import_unknown_date">Datum unbekannt</string>
-    <string name="livetv_import_done">%1$d Playlists und %2$d TV-Guides importiert. Sender und Programm werden heruntergeladen.</string>
+    <string name="livetv_import_done">%1$s und %2$s importiert. Sender und Programm werden heruntergeladen.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="one">%1$d Playlist</item>
+        <item quantity="other">%1$d Playlists</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="one">%1$d TV-Guide</item>
+        <item quantity="other">%1$d TV-Guides</item>
+    </plurals>
     <string name="livetv_export_done">Sicherungsdatei gespeichert.</string>
     <string name="livetv_file_error_not_backup">Diese Datei ist keine Nuvio-Live-TV-Sicherung.</string>
     <string name="livetv_file_error_newer">Diese Sicherung wurde von einer neueren App-Version erstellt. Aktualisiere die App und versuche es erneut.</string>

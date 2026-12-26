@@ -129,7 +129,13 @@
     <string name="livetv_import_confirm_action">导入</string>
     <string name="livetv_import_unknown_device">未知设备</string>
     <string name="livetv_import_unknown_date">日期未知</string>
-    <string name="livetv_import_done">已导入 %1$d 个播放列表和 %2$d 个节目单。频道和节目信息正在下载。</string>
+    <string name="livetv_import_done">已导入 %1$s和 %2$s。频道和节目信息正在下载。</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="other">%1$d 个播放列表</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="other">%1$d 个节目单</item>
+    </plurals>
     <string name="livetv_export_done">备份文件已保存。</string>
     <string name="livetv_file_error_not_backup">该文件不是 Nuvio Live TV 备份。</string>
     <string name="livetv_file_error_newer">该备份由更新版本的应用创建。请更新应用后重试。</string>

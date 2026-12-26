@@ -129,7 +129,15 @@
     <string name="livetv_import_confirm_action">İçe Aktar</string>
     <string name="livetv_import_unknown_device">bilinmeyen bir cihaz</string>
     <string name="livetv_import_unknown_date">tarih bilinmiyor</string>
-    <string name="livetv_import_done">%1$d oynatma listesi ve %2$d TV rehberi içe aktarıldı. Kanallar ve yayın akışı indiriliyor.</string>
+    <string name="livetv_import_done">%1$s ve %2$s içe aktarıldı. Kanallar ve yayın akışı indiriliyor.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="one">%1$d oynatma listesi</item>
+        <item quantity="other">%1$d oynatma listesi</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="one">%1$d TV rehberi</item>
+        <item quantity="other">%1$d TV rehberi</item>
+    </plurals>
     <string name="livetv_export_done">Yedek dosyası kaydedildi.</string>
     <string name="livetv_file_error_not_backup">Bu dosya bir Nuvio Live TV yedeği değil.</string>
     <string name="livetv_file_error_newer">Bu yedek, uygulamanın daha yeni bir sürümüyle oluşturulmuş. Uygulamayı güncelle ve tekrar dene.</string>

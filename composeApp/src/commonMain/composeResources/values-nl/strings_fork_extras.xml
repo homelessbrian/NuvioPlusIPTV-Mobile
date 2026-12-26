@@ -129,7 +129,15 @@
     <string name="livetv_import_confirm_action">Importeren</string>
     <string name="livetv_import_unknown_device">een onbekend apparaat</string>
     <string name="livetv_import_unknown_date">datum onbekend</string>
-    <string name="livetv_import_done">%1$d playlists en %2$d tv-gidsen geïmporteerd. Zenders en programma’s worden gedownload.</string>
+    <string name="livetv_import_done">%1$s en %2$s geïmporteerd. Zenders en programma’s worden gedownload.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlists</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="one">%1$d tv-gids</item>
+        <item quantity="other">%1$d tv-gidsen</item>
+    </plurals>
     <string name="livetv_export_done">Back-upbestand opgeslagen.</string>
     <string name="livetv_file_error_not_backup">Dat bestand is geen Nuvio Live TV-back-up.</string>
     <string name="livetv_file_error_newer">Die back-up is gemaakt met een nieuwere versie van de app. Werk de app bij en probeer het opnieuw.</string>

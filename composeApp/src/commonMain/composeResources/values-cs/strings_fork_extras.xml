@@ -129,7 +129,19 @@
     <string name="livetv_import_confirm_action">Importovat</string>
     <string name="livetv_import_unknown_device">neznámé zařízení</string>
     <string name="livetv_import_unknown_date">datum neznámé</string>
-    <string name="livetv_import_done">Naimportováno %1$d playlistů a %2$d TV průvodců. Kanály a přehledy se stahují.</string>
+    <string name="livetv_import_done">Naimportováno: %1$s a %2$s. Kanály a přehledy se stahují.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="few">%1$d playlisty</item>
+        <item quantity="many">%1$d playlistu</item>
+        <item quantity="other">%1$d playlistů</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="one">%1$d TV průvodce</item>
+        <item quantity="few">%1$d TV průvodci</item>
+        <item quantity="many">%1$d TV průvodce</item>
+        <item quantity="other">%1$d TV průvodců</item>
+    </plurals>
     <string name="livetv_export_done">Záložní soubor uložen.</string>
     <string name="livetv_file_error_not_backup">Tento soubor není záloha Nuvio Live TV.</string>
     <string name="livetv_file_error_newer">Tato záloha byla vytvořena novější verzí aplikace. Aktualizujte aplikaci a zkuste to znovu.</string>

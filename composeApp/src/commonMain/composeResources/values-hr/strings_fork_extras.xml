@@ -129,7 +129,17 @@
     <string name="livetv_import_confirm_action">Uvezi</string>
     <string name="livetv_import_unknown_device">nepoznati uređaj</string>
     <string name="livetv_import_unknown_date">datum nepoznat</string>
-    <string name="livetv_import_done">Uvezeno %1$d popisa i %2$d TV vodiča. Kanali i popisi se preuzimaju.</string>
+    <string name="livetv_import_done">Uvezeno: %1$s i %2$s. Kanali i popisi se preuzimaju.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="one">%1$d popis</item>
+        <item quantity="few">%1$d popisa</item>
+        <item quantity="other">%1$d popisa</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="one">%1$d TV vodič</item>
+        <item quantity="few">%1$d TV vodiča</item>
+        <item quantity="other">%1$d TV vodiča</item>
+    </plurals>
     <string name="livetv_export_done">Datoteka sigurnosne kopije spremljena.</string>
     <string name="livetv_file_error_not_backup">Ta datoteka nije Nuvio sigurnosna kopija za Live TV.</string>
     <string name="livetv_file_error_newer">Tu sigurnosnu kopiju izradila je novija verzija aplikacije. Ažurirajte aplikaciju i pokušajte ponovno.</string>

@@ -129,7 +129,17 @@
     <string name="livetv_import_confirm_action">Importă</string>
     <string name="livetv_import_unknown_device">un dispozitiv necunoscut</string>
     <string name="livetv_import_unknown_date">dată necunoscută</string>
-    <string name="livetv_import_done">S-au importat %1$d playlisturi și %2$d ghiduri TV. Canalele și programele se descarcă.</string>
+    <string name="livetv_import_done">S-au importat %1$s și %2$s. Canalele și programele se descarcă.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="few">%1$d playlisturi</item>
+        <item quantity="other">%1$d de playlisturi</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="one">%1$d ghid TV</item>
+        <item quantity="few">%1$d ghiduri TV</item>
+        <item quantity="other">%1$d de ghiduri TV</item>
+    </plurals>
     <string name="livetv_export_done">Fișierul de rezervă a fost salvat.</string>
     <string name="livetv_file_error_not_backup">Acest fișier nu este o copie de rezervă Nuvio Live TV.</string>
     <string name="livetv_file_error_newer">Această copie de rezervă a fost creată de o versiune mai nouă a aplicației. Actualizați aplicația și încercați din nou.</string>

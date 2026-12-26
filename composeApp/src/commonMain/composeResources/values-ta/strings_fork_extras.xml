@@ -129,7 +129,15 @@
     <string name="livetv_import_confirm_action">இறக்குமதி</string>
     <string name="livetv_import_unknown_device">அறியப்படாத சாதனம்</string>
     <string name="livetv_import_unknown_date">தேதி தெரியவில்லை</string>
-    <string name="livetv_import_done">%1$d பிளேலிஸ்ட்களும் %2$d டிவி வழிகாட்டிகளும் இறக்குமதி செய்யப்பட்டன. சேனல்களும் பட்டியல்களும் பதிவிறக்கப்படுகின்றன.</string>
+    <string name="livetv_import_done">%1$s, %2$s இறக்குமதி செய்யப்பட்டன. சேனல்களும் பட்டியல்களும் பதிவிறக்கப்படுகின்றன.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="one">%1$d பிளேலிஸ்ட்</item>
+        <item quantity="other">%1$d பிளேலிஸ்ட்கள்</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="one">%1$d டிவி வழிகாட்டி</item>
+        <item quantity="other">%1$d டிவி வழிகாட்டிகள்</item>
+    </plurals>
     <string name="livetv_export_done">காப்புப்பிரதி கோப்பு சேமிக்கப்பட்டது.</string>
     <string name="livetv_file_error_not_backup">அந்தக் கோப்பு Nuvio Live TV காப்புப்பிரதி அல்ல.</string>
     <string name="livetv_file_error_newer">அந்தக் காப்புப்பிரதி ஆப்பின் புதிய பதிப்பால் உருவாக்கப்பட்டது. ஆப்பைப் புதுப்பித்து மீண்டும் முயற்சிக்கவும்.</string>

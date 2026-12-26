@@ -372,6 +372,8 @@ import nuvio.composeapp.generated.resources.livetv_import_confirm_action
 import nuvio.composeapp.generated.resources.livetv_import_unknown_device
 import nuvio.composeapp.generated.resources.livetv_import_unknown_date
 import nuvio.composeapp.generated.resources.livetv_import_done
+import nuvio.composeapp.generated.resources.livetv_import_guides
+import nuvio.composeapp.generated.resources.livetv_import_playlists
 import nuvio.composeapp.generated.resources.livetv_export_done
 import nuvio.composeapp.generated.resources.livetv_file_error_not_backup
 import nuvio.composeapp.generated.resources.livetv_file_error_newer
@@ -585,6 +587,7 @@ import nuvio.composeapp.generated.resources.livetv_update_all
 import nuvio.composeapp.generated.resources.livetv_update_all_description
 import nuvio.composeapp.generated.resources.livetv_update_now
 import nuvio.composeapp.generated.resources.livetv_updated_at
+import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.material.icons.filled.FileDownload
@@ -866,7 +869,11 @@ internal fun LiveTvSettingsBody(
             fileMessage = result.fold(
                 onSuccess = { summary ->
                     LiveTvDriveSync.backUpAfterImport()
-                    getString(Res.string.livetv_import_done, summary.playlistCount, summary.epgCount)
+                    getString(
+                        Res.string.livetv_import_done,
+                        getPluralString(Res.plurals.livetv_import_playlists, summary.playlistCount, summary.playlistCount),
+                        getPluralString(Res.plurals.livetv_import_guides, summary.epgCount, summary.epgCount),
+                    )
                 },
                 onFailure = { e -> backupFileErrorText(e, reading = true) },
             )

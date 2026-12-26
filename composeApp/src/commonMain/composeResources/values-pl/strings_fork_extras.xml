@@ -129,7 +129,19 @@
     <string name="livetv_import_confirm_action">Importuj</string>
     <string name="livetv_import_unknown_device">nieznane urządzenie</string>
     <string name="livetv_import_unknown_date">nieznana data</string>
-    <string name="livetv_import_done">Zaimportowano %1$d playlist i %2$d przewodników TV. Kanały i programy są pobierane.</string>
+    <string name="livetv_import_done">Zaimportowano: %1$s i %2$s. Kanały i programy są pobierane.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="one">%1$d playlistę</item>
+        <item quantity="few">%1$d playlisty</item>
+        <item quantity="many">%1$d playlist</item>
+        <item quantity="other">%1$d playlisty</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="one">%1$d przewodnik TV</item>
+        <item quantity="few">%1$d przewodniki TV</item>
+        <item quantity="many">%1$d przewodników TV</item>
+        <item quantity="other">%1$d przewodnika TV</item>
+    </plurals>
     <string name="livetv_export_done">Plik kopii zapasowej zapisany.</string>
     <string name="livetv_file_error_not_backup">Ten plik nie jest kopią zapasową Nuvio Live TV.</string>
     <string name="livetv_file_error_newer">Ta kopia zapasowa została utworzona przez nowszą wersję aplikacji. Zaktualizuj aplikację i spróbuj ponownie.</string>

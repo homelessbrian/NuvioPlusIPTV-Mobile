@@ -129,7 +129,13 @@
     <string name="livetv_import_confirm_action">Nhập</string>
     <string name="livetv_import_unknown_device">một thiết bị không xác định</string>
     <string name="livetv_import_unknown_date">ngày không xác định</string>
-    <string name="livetv_import_done">Đã nhập %1$d danh sách phát và %2$d lịch phát sóng. Kênh và danh sách chương trình đang được tải xuống.</string>
+    <string name="livetv_import_done">Đã nhập %1$s và %2$s. Kênh và danh sách chương trình đang được tải xuống.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="other">%1$d danh sách phát</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="other">%1$d lịch phát sóng</item>
+    </plurals>
     <string name="livetv_export_done">Đã lưu tệp sao lưu.</string>
     <string name="livetv_file_error_not_backup">Tệp đó không phải là bản sao lưu Live TV của Nuvio.</string>
     <string name="livetv_file_error_newer">Bản sao lưu đó được tạo bởi phiên bản ứng dụng mới hơn. Hãy cập nhật ứng dụng và thử lại.</string>

@@ -129,7 +129,15 @@
     <string name="livetv_import_confirm_action">ইমপোর্ট</string>
     <string name="livetv_import_unknown_device">একটি অজানা ডিভাইস</string>
     <string name="livetv_import_unknown_date">তারিখ অজানা</string>
-    <string name="livetv_import_done">%1$dটি প্লেলিস্ট ও %2$dটি টিভি গাইড ইমপোর্ট হয়েছে। চ্যানেল ও অনুষ্ঠানসূচি ডাউনলোড হচ্ছে।</string>
+    <string name="livetv_import_done">%1$s ও %2$s ইমপোর্ট হয়েছে। চ্যানেল ও অনুষ্ঠানসূচি ডাউনলোড হচ্ছে।</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="one">%1$dটি প্লেলিস্ট</item>
+        <item quantity="other">%1$dটি প্লেলিস্ট</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="one">%1$dটি টিভি গাইড</item>
+        <item quantity="other">%1$dটি টিভি গাইড</item>
+    </plurals>
     <string name="livetv_export_done">ব্যাকআপ ফাইল সেভ হয়েছে।</string>
     <string name="livetv_file_error_not_backup">ওই ফাইলটি Nuvio Live TV ব্যাকআপ নয়।</string>
     <string name="livetv_file_error_newer">ওই ব্যাকআপ অ্যাপের নতুন সংস্করণ দিয়ে তৈরি। অ্যাপ আপডেট করে আবার চেষ্টা করুন।</string>

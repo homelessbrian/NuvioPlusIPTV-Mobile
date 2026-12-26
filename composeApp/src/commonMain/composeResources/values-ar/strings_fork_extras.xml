@@ -129,7 +129,23 @@
     <string name="livetv_import_confirm_action">استيراد</string>
     <string name="livetv_import_unknown_device">جهاز غير معروف</string>
     <string name="livetv_import_unknown_date">تاريخ غير معروف</string>
-    <string name="livetv_import_done">تم استيراد %1$d قائمة تشغيل و%2$d دليل تلفزيون. جارٍ تنزيل القنوات وقوائم البرامج.</string>
+    <string name="livetv_import_done">تم استيراد %1$s و%2$s. جارٍ تنزيل القنوات وقوائم البرامج.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="zero">%1$d قائمة تشغيل</item>
+        <item quantity="one">قائمة تشغيل واحدة</item>
+        <item quantity="two">قائمتي تشغيل</item>
+        <item quantity="few">%1$d قوائم تشغيل</item>
+        <item quantity="many">%1$d قائمة تشغيل</item>
+        <item quantity="other">%1$d قائمة تشغيل</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="zero">%1$d دليل تلفزيون</item>
+        <item quantity="one">دليل تلفزيون واحد</item>
+        <item quantity="two">دليلي تلفزيون</item>
+        <item quantity="few">%1$d أدلة تلفزيون</item>
+        <item quantity="many">%1$d دليل تلفزيون</item>
+        <item quantity="other">%1$d دليل تلفزيون</item>
+    </plurals>
     <string name="livetv_export_done">تم حفظ ملف النسخة الاحتياطية.</string>
     <string name="livetv_file_error_not_backup">هذا الملف ليس نسخة احتياطية من Nuvio Live TV.</string>
     <string name="livetv_file_error_newer">أُنشئت هذه النسخة الاحتياطية بواسطة إصدار أحدث من التطبيق. حدّث التطبيق وحاول مرة أخرى.</string>
