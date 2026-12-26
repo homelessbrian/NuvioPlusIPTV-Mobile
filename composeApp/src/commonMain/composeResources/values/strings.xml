@@ -3318,6 +3318,8 @@
     <string name="livetv_rec_watched">Watched</string>
     <string name="livetv_rec_mark_watched">Mark as watched</string>
     <string name="livetv_rec_mark_unwatched">Mark as unwatched</string>
+    <string name="livetv_rec_delete_one_title">Delete “%1$s”?</string>
+    <string name="livetv_rec_delete_one_warning">This cannot be undone.</string>
     <string name="livetv_rec_delete_show_title">Delete all of “%1$s”?</string>
     <string name="livetv_rec_delete_show_warning">This cannot be undone. Your series rule and future scheduled recordings will be kept.</string>
     <string name="livetv_rec_shared_delete_warning">Episodes in the network folder will also be removed from every TV and phone using that folder.</string>

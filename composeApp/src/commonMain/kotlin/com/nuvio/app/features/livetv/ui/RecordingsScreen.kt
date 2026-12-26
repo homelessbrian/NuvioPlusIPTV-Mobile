@@ -232,6 +232,8 @@ import nuvio.composeapp.generated.resources.livetv_rec_offline_retry
 import nuvio.composeapp.generated.resources.livetv_rec_offline_save
 import nuvio.composeapp.generated.resources.livetv_rec_delete_changed
 import nuvio.composeapp.generated.resources.livetv_rec_delete_incomplete
+import nuvio.composeapp.generated.resources.livetv_rec_delete_one_title
+import nuvio.composeapp.generated.resources.livetv_rec_delete_one_warning
 
 /**
  * Recordings: what's recording now above three tabs: Recorded (posters), Scheduled (by day) and
@@ -983,6 +985,17 @@ private fun RecordingSheet(
     val scope = rememberCoroutineScope()
     var savingKeep by remember(rec.id) { mutableStateOf(false) }
     val keepError = stringResource(Res.string.livetv_rec_keep_error)
+    // Delete asks first: a recording can't be brought back.
+    var askDelete by remember(rec.id) { mutableStateOf<(() -> Unit)?>(null) }
+    askDelete?.let { delete ->
+        DialogSurface(onDismissRequest = { askDelete = null }, title = stringResource(Res.string.livetv_rec_delete_one_title, rec.title)) {
+            Text(stringResource(Res.string.livetv_rec_delete_one_warning), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.nuvio.colors.textMuted)
+            DialogButtons {
+                DialogButton(text = stringResource(Res.string.action_cancel), onClick = { askDelete = null })
+                DialogButton(text = stringResource(Res.string.action_delete), style = DialogButtonStyle.Destructive, onClick = { askDelete = null; delete() })
+            }
+        }
+    }
     val renameChanged = stringResource(Res.string.livetv_rec_rename_changed)
     val renameCopying = stringResource(Res.string.livetv_rec_rename_copying)
     val renameFolderChanged = stringResource(Res.string.livetv_rec_rename_folder_changed)
@@ -1044,8 +1057,7 @@ private fun RecordingSheet(
             // while it records. An offline-only copy is removed from this phone above.
             if (entry.canDeleteFromNetwork(downloads, network)) {
                 NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_rec_offline_delete_network), icon = Icons.Filled.Delete, onClick = {
-                    NetworkLibrary.deleteAndTell(rec, key.folderLabel)
-                    close()
+                    askDelete = { NetworkLibrary.deleteAndTell(rec, key.folderLabel); close() }
                 })
             }
         } else {
@@ -1081,7 +1093,7 @@ private fun RecordingSheet(
                 NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_rec_stop), icon = Icons.Filled.Stop, onClick = { LiveTvRecorder.stop(rec.id); close() })
             }
             val move by RecordingMoves.state.collectAsStateWithLifecycle()
-            if (!move.active) NuvioBottomSheetActionRow(title = stringResource(Res.string.action_delete), icon = Icons.Filled.Delete, onClick = { LiveTvRecorder.delete(rec.id); close() })
+            if (!move.active) NuvioBottomSheetActionRow(title = stringResource(Res.string.action_delete), icon = Icons.Filled.Delete, onClick = { askDelete = { LiveTvRecorder.delete(rec.id); close() } })
         }
         Spacer(Modifier.height(NuvioTokens.Space.s12))
     }
