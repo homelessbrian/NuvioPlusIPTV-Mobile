@@ -545,6 +545,7 @@
     <string name="livetv_reminder_lead_description">Hvor lenge før et program starter varselet kommer; Åpne spiller av kanalen</string>
     <string name="livetv_reminder_lead_at_start">Ved start</string>
     <string name="livetv_reminder_lead_minutes">%1$d minutter før</string>
+    <string name="livetv_reminder_lead_one_minute">1 minutt før</string>
     <string name="livetv_manage">Administrer</string>
     <string name="livetv_manage_menu">Administrer grupper og kanaler</string>
     <string name="livetv_manage_groups">Grupper</string>

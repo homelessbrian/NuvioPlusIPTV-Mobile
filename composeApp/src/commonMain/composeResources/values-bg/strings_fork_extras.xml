@@ -545,6 +545,7 @@
     <string name="livetv_reminder_lead_description">Колко време преди началото на предаване пристига известието му; Отвори пуска канала</string>
     <string name="livetv_reminder_lead_at_start">В началото</string>
     <string name="livetv_reminder_lead_minutes">%1$d минути преди</string>
+    <string name="livetv_reminder_lead_one_minute">1 минута преди</string>
     <string name="livetv_manage">Управление</string>
     <string name="livetv_manage_menu">Управление на групи и канали</string>
     <string name="livetv_manage_groups">Групи</string>

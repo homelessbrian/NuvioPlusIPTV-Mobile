@@ -545,6 +545,7 @@
     <string name="livetv_reminder_lead_description">Bir program başlamadan ne kadar önce bildirimi gelir; Aç kanalı oynatır</string>
     <string name="livetv_reminder_lead_at_start">Başlangıçta</string>
     <string name="livetv_reminder_lead_minutes">%1$d dakika önce</string>
+    <string name="livetv_reminder_lead_one_minute">1 dakika önce</string>
     <string name="livetv_manage">Yönet</string>
     <string name="livetv_manage_menu">Grupları ve kanalları yönet</string>
     <string name="livetv_manage_groups">Gruplar</string>

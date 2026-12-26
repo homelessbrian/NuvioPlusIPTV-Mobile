@@ -545,6 +545,7 @@
     <string name="livetv_reminder_lead_description">Com quanta antecedência a notificação de um programa chega antes de ele começar; Abrir reproduz o canal</string>
     <string name="livetv_reminder_lead_at_start">No início</string>
     <string name="livetv_reminder_lead_minutes">%1$d minutos antes</string>
+    <string name="livetv_reminder_lead_one_minute">1 minuto antes</string>
     <string name="livetv_manage">Gerenciar</string>
     <string name="livetv_manage_menu">Gerenciar grupos e canais</string>
     <string name="livetv_manage_groups">Grupos</string>

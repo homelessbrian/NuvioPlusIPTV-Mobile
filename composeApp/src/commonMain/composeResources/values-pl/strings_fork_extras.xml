@@ -545,6 +545,7 @@
     <string name="livetv_reminder_lead_description">Jak długo przed rozpoczęciem programu przychodzi powiadomienie; Otwórz odtwarza kanał</string>
     <string name="livetv_reminder_lead_at_start">Na początku</string>
     <string name="livetv_reminder_lead_minutes">%1$d minut wcześniej</string>
+    <string name="livetv_reminder_lead_one_minute">1 minutę przed</string>
     <string name="livetv_manage">Zarządzaj</string>
     <string name="livetv_manage_menu">Zarządzaj grupami i kanałami</string>
     <string name="livetv_manage_groups">Grupy</string>

@@ -545,6 +545,7 @@
     <string name="livetv_reminder_lead_description">כמה זמן לפני תחילת תוכנית מגיעה ההתראה שלה; פתיחה מפעילה את הערוץ</string>
     <string name="livetv_reminder_lead_at_start">בהתחלה</string>
     <string name="livetv_reminder_lead_minutes">%1$d דקות לפני</string>
+    <string name="livetv_reminder_lead_one_minute">דקה לפני</string>
     <string name="livetv_manage">ניהול</string>
     <string name="livetv_manage_menu">ניהול קבוצות וערוצים</string>
     <string name="livetv_manage_groups">קבוצות</string>

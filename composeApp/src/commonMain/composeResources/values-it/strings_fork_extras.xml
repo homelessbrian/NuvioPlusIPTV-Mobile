@@ -545,6 +545,7 @@
     <string name="livetv_reminder_lead_description">Quanto prima dell'inizio di un programma arriva la sua notifica; Apri riproduce il canale</string>
     <string name="livetv_reminder_lead_at_start">All'inizio</string>
     <string name="livetv_reminder_lead_minutes">%1$d minuti prima</string>
+    <string name="livetv_reminder_lead_one_minute">1 minuto prima</string>
     <string name="livetv_manage">Gestisci</string>
     <string name="livetv_manage_menu">Gestisci gruppi e canali</string>
     <string name="livetv_manage_groups">Gruppi</string>

@@ -3277,6 +3277,7 @@
     <string name="livetv_reminder_lead_description">How long before a show starts its notification arrives; Open plays the channel</string>
     <string name="livetv_reminder_lead_at_start">At the start</string>
     <string name="livetv_reminder_lead_minutes">%1$d minutes before</string>
+    <string name="livetv_reminder_lead_one_minute">1 minute before</string>
     <string name="livetv_manage">Manage</string>
     <string name="livetv_manage_menu">Manage groups and channels</string>
     <string name="livetv_manage_groups">Groups</string>

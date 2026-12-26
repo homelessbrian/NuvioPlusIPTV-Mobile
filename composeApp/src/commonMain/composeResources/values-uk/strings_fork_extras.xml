@@ -545,6 +545,7 @@
     <string name="livetv_reminder_lead_description">За який час до початку передачі надходить її сповіщення; «Відкрити» відтворює канал</string>
     <string name="livetv_reminder_lead_at_start">На початку</string>
     <string name="livetv_reminder_lead_minutes">За %1$d хвилин</string>
+    <string name="livetv_reminder_lead_one_minute">За 1 хвилину</string>
     <string name="livetv_manage">Керувати</string>
     <string name="livetv_manage_menu">Керувати групами та каналами</string>
     <string name="livetv_manage_groups">Групи</string>

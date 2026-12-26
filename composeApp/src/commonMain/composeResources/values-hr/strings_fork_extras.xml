@@ -545,6 +545,7 @@
     <string name="livetv_reminder_lead_description">Koliko prije početka emisije stiže obavijest; Otvori reproducira kanal</string>
     <string name="livetv_reminder_lead_at_start">Na početku</string>
     <string name="livetv_reminder_lead_minutes">%1$d minuta prije</string>
+    <string name="livetv_reminder_lead_one_minute">1 minutu prije</string>
     <string name="livetv_manage">Upravljajte</string>
     <string name="livetv_manage_menu">Upravljajte grupama i kanalima</string>
     <string name="livetv_manage_groups">Grupe</string>

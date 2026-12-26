@@ -545,6 +545,7 @@
     <string name="livetv_reminder_lead_description">অনুষ্ঠান শুরুর কত আগে তার বিজ্ঞপ্তি আসে; খুলুন চ্যানেলটি চালায়</string>
     <string name="livetv_reminder_lead_at_start">শুরুতে</string>
     <string name="livetv_reminder_lead_minutes">%1$d মিনিট আগে</string>
+    <string name="livetv_reminder_lead_one_minute">১ মিনিট আগে</string>
     <string name="livetv_manage">পরিচালনা করুন</string>
     <string name="livetv_manage_menu">গ্রুপ ও চ্যানেল পরিচালনা করুন</string>
     <string name="livetv_manage_groups">গ্রুপ</string>

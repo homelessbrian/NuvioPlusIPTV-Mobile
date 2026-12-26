@@ -545,6 +545,7 @@
     <string name="livetv_reminder_lead_description">Πόσο πριν ξεκινήσει μια εκπομπή φτάνει η ειδοποίησή της· το Άνοιγμα αναπαράγει το κανάλι</string>
     <string name="livetv_reminder_lead_at_start">Στην έναρξη</string>
     <string name="livetv_reminder_lead_minutes">%1$d λεπτά πριν</string>
+    <string name="livetv_reminder_lead_one_minute">1 λεπτό πριν</string>
     <string name="livetv_manage">Διαχείριση</string>
     <string name="livetv_manage_menu">Διαχείριση ομάδων και καναλιών</string>
     <string name="livetv_manage_groups">Ομάδες</string>

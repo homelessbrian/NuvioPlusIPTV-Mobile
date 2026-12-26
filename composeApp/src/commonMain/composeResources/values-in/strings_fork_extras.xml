@@ -545,6 +545,7 @@
     <string name="livetv_reminder_lead_description">Berapa lama sebelum acara dimulai notifikasinya tiba; Buka memutar saluran</string>
     <string name="livetv_reminder_lead_at_start">Saat mulai</string>
     <string name="livetv_reminder_lead_minutes">%1$d menit sebelum</string>
+    <string name="livetv_reminder_lead_one_minute">1 menit sebelumnya</string>
     <string name="livetv_manage">Kelola</string>
     <string name="livetv_manage_menu">Kelola grup dan saluran</string>
     <string name="livetv_manage_groups">Grup</string>

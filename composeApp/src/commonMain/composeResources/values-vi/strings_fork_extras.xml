@@ -545,6 +545,7 @@
     <string name="livetv_reminder_lead_description">Thông báo đến trước khi chương trình bắt đầu bao lâu; Mở sẽ phát kênh</string>
     <string name="livetv_reminder_lead_at_start">Khi bắt đầu</string>
     <string name="livetv_reminder_lead_minutes">%1$d phút trước</string>
+    <string name="livetv_reminder_lead_one_minute">Trước 1 phút</string>
     <string name="livetv_manage">Quản lý</string>
     <string name="livetv_manage_menu">Quản lý nhóm và kênh</string>
     <string name="livetv_manage_groups">Nhóm</string>

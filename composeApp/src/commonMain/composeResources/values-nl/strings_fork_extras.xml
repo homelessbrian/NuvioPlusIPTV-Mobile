@@ -545,6 +545,7 @@
     <string name="livetv_reminder_lead_description">Hoe lang voordat een programma begint de melding ervan arriveert; Openen speelt de zender af</string>
     <string name="livetv_reminder_lead_at_start">Bij de start</string>
     <string name="livetv_reminder_lead_minutes">%1$d minuten vóór</string>
+    <string name="livetv_reminder_lead_one_minute">1 minuut van tevoren</string>
     <string name="livetv_manage">Beheren</string>
     <string name="livetv_manage_menu">Groepen en zenders beheren</string>
     <string name="livetv_manage_groups">Groepen</string>

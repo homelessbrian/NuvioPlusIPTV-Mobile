@@ -545,6 +545,7 @@
     <string name="livetv_reminder_lead_description">За сколько до начала шоу приходит уведомление; «Открыть» включает канал</string>
     <string name="livetv_reminder_lead_at_start">В начале</string>
     <string name="livetv_reminder_lead_minutes">За %1$d минут</string>
+    <string name="livetv_reminder_lead_one_minute">За 1 минуту</string>
     <string name="livetv_manage">Управление</string>
     <string name="livetv_manage_menu">Управление группами и каналами</string>
     <string name="livetv_manage_groups">Группы</string>

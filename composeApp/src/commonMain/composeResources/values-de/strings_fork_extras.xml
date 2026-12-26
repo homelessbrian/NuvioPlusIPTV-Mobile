@@ -545,6 +545,7 @@
     <string name="livetv_reminder_lead_description">Wie lange vor Beginn einer Sendung ihre Benachrichtigung eintrifft; Öffnen spielt den Sender</string>
     <string name="livetv_reminder_lead_at_start">Bei Beginn</string>
     <string name="livetv_reminder_lead_minutes">%1$d Minuten vorher</string>
+    <string name="livetv_reminder_lead_one_minute">1 Minute vorher</string>
     <string name="livetv_manage">Verwalten</string>
     <string name="livetv_manage_menu">Gruppen und Sender verwalten</string>
     <string name="livetv_manage_groups">Gruppen</string>

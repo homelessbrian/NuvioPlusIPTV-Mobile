@@ -545,6 +545,7 @@
     <string name="livetv_reminder_lead_description">Jak dlouho před začátkem pořadu přijde jeho oznámení; Otevřít přehraje kanál</string>
     <string name="livetv_reminder_lead_at_start">Na začátku</string>
     <string name="livetv_reminder_lead_minutes">%1$d minut předem</string>
+    <string name="livetv_reminder_lead_one_minute">1 minutu předem</string>
     <string name="livetv_manage">Spravovat</string>
     <string name="livetv_manage_menu">Spravovat skupiny a kanály</string>
     <string name="livetv_manage_groups">Skupiny</string>

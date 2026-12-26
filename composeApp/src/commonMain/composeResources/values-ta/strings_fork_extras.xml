@@ -545,6 +545,7 @@
     <string name="livetv_reminder_lead_description">நிகழ்ச்சி தொடங்குவதற்கு எவ்வளவு நேரம் முன் அதன் அறிவிப்பு வரும்; திற என்பது சேனலை இயக்கும்</string>
     <string name="livetv_reminder_lead_at_start">தொடக்கத்தில்</string>
     <string name="livetv_reminder_lead_minutes">%1$d நிமிடங்கள் முன்</string>
+    <string name="livetv_reminder_lead_one_minute">1 நிமிடம் முன்</string>
     <string name="livetv_manage">நிர்வகிக்கவும்</string>
     <string name="livetv_manage_menu">குழுக்களையும் சேனல்களையும் நிர்வகிக்கவும்</string>
     <string name="livetv_manage_groups">குழுக்கள்</string>

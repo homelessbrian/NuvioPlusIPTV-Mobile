@@ -502,6 +502,7 @@
     <string name="livetv_reminder_lead_description">Combien de temps avant le début d’un programme sa notification arrive ; Ouvrir lance la chaîne</string>
     <string name="livetv_reminder_lead_at_start">Au début</string>
     <string name="livetv_reminder_lead_minutes">%1$d minutes avant</string>
+    <string name="livetv_reminder_lead_one_minute">1 minute avant</string>
     <string name="livetv_manage">Gérer</string>
     <string name="livetv_manage_menu">Gérer les groupes et les chaînes</string>
     <string name="livetv_manage_groups">Groupes</string>

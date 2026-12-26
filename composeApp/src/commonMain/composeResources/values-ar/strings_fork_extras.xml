@@ -545,6 +545,7 @@
     <string name="livetv_reminder_lead_description">كم قبل بدء البرنامج يصل إشعاره؛ يؤدي «فتح» إلى تشغيل القناة</string>
     <string name="livetv_reminder_lead_at_start">عند البدء</string>
     <string name="livetv_reminder_lead_minutes">قبل %1$d دقيقة</string>
+    <string name="livetv_reminder_lead_one_minute">قبل دقيقة واحدة</string>
     <string name="livetv_manage">إدارة</string>
     <string name="livetv_manage_menu">إدارة المجموعات والقنوات</string>
     <string name="livetv_manage_groups">المجموعات</string>

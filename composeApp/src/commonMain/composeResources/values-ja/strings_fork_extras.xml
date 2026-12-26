@@ -545,6 +545,7 @@
     <string name="livetv_reminder_lead_description">番組開始のどれくらい前に通知するか。「開く」でチャンネルを再生</string>
     <string name="livetv_reminder_lead_at_start">開始時</string>
     <string name="livetv_reminder_lead_minutes">%1$d分前</string>
+    <string name="livetv_reminder_lead_one_minute">1分前</string>
     <string name="livetv_manage">管理</string>
     <string name="livetv_manage_menu">グループとチャンネルを管理</string>
     <string name="livetv_manage_groups">グループ</string>

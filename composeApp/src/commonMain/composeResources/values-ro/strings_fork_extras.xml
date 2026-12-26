@@ -545,6 +545,7 @@
     <string name="livetv_reminder_lead_description">Cu cât timp înainte de începerea unei emisiuni sosește notificarea ei; Deschide redă canalul</string>
     <string name="livetv_reminder_lead_at_start">La început</string>
     <string name="livetv_reminder_lead_minutes">%1$d minute înainte</string>
+    <string name="livetv_reminder_lead_one_minute">Cu 1 minut înainte</string>
     <string name="livetv_manage">Gestionează</string>
     <string name="livetv_manage_menu">Gestionează grupurile și canalele</string>
     <string name="livetv_manage_groups">Grupuri</string>

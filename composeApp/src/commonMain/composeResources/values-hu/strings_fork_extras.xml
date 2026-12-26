@@ -545,6 +545,7 @@
     <string name="livetv_reminder_lead_description">Mennyivel a műsor kezdése előtt érkezik az értesítése; a Megnyitás elindítja a csatornát</string>
     <string name="livetv_reminder_lead_at_start">Kezdéskor</string>
     <string name="livetv_reminder_lead_minutes">%1$d perccel korábban</string>
+    <string name="livetv_reminder_lead_one_minute">1 perccel előtte</string>
     <string name="livetv_manage">Kezelés</string>
     <string name="livetv_manage_menu">Csoportok és csatornák kezelése</string>
     <string name="livetv_manage_groups">Csoportok</string>

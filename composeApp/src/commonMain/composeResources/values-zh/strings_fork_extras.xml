@@ -545,6 +545,7 @@
     <string name="livetv_reminder_lead_description">节目开始前多久收到通知；点“打开”会播放该频道</string>
     <string name="livetv_reminder_lead_at_start">开始时</string>
     <string name="livetv_reminder_lead_minutes">提前 %1$d 分钟</string>
+    <string name="livetv_reminder_lead_one_minute">提前 1 分钟</string>
     <string name="livetv_manage">管理</string>
     <string name="livetv_manage_menu">管理分组和频道</string>
     <string name="livetv_manage_groups">分组</string>

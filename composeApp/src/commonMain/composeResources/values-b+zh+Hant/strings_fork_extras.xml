@@ -562,6 +562,7 @@
     <string name="livetv_reminder_lead_description">節目開始前多久收到通知；點“開啟”會播放該頻道</string>
     <string name="livetv_reminder_lead_at_start">開始時</string>
     <string name="livetv_reminder_lead_minutes">提前 %1$d 分鐘</string>
+    <string name="livetv_reminder_lead_one_minute">1 分鐘前</string>
     <string name="livetv_manage">管理</string>
     <string name="livetv_manage_menu">管理分組和頻道</string>
     <string name="livetv_manage_hint">拖動手柄可重新排序。眼睛圖示用於顯示或隱藏。點按分組可重新命名。</string>

@@ -545,6 +545,7 @@
     <string name="livetv_reminder_lead_description">پروگرام شروع ہونے سے کتنا پہلے اس کی نوٹیفکیشن آتی ہے؛ کھولیں چینل چلاتا ہے</string>
     <string name="livetv_reminder_lead_at_start">شروع پر</string>
     <string name="livetv_reminder_lead_minutes">%1$d منٹ پہلے</string>
+    <string name="livetv_reminder_lead_one_minute">1 منٹ پہلے</string>
     <string name="livetv_manage">نظم کریں</string>
     <string name="livetv_manage_menu">گروپس اور چینلز کا نظم کریں</string>
     <string name="livetv_manage_groups">گروپس</string>
