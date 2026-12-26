@@ -23,6 +23,7 @@ uses the box instead and leaves this file alone.
 - Guide updates use far less memory. To test: update a big guide, then check that it fills in and still opens straight away after a restart.
 
 ## Sports
+- World Juniors: teams show their hockey crests, and games are also found in guides that say "United States" or "Czech Republic". To test: open the World Juniors under Hockey, check the crests, and check that a USA game and a Czechia game find their channels.
 - Fixed: Sports no longer says it couldn't reach the scores service when only one league has a problem (ESPN dropped rugby's Nations Championship). A league that fails is also asked less often. Please leave Sports open for a while and check that the red message stays away, and that it does appear after a few minutes offline.
 - Games are found in guides in other alphabets. To test: check that your normal English games still find the same channels.
 
