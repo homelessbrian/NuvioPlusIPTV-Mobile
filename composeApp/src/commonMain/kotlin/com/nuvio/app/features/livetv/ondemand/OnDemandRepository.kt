@@ -744,7 +744,7 @@ internal object OnDemandRepository {
                     val episodes = runCatching { info(item) }
                         .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()?.episodes.orEmpty()
                     val ep = episodes.firstOrNull { it.season == season && it.episode == episode }
-                        ?: episodes.takeIf { list -> list.map { it.season }.distinct().size == 1 }?.firstOrNull { it.episode == episode }
+                        ?: episodes.takeIf { flatListCovers(it, season) }?.firstOrNull { it.episode == episode }
                         ?: continue
                     out += OnDemandSource(
                         "${pl.name} · S${season}E${episode}" + if (ep.ext.isNotBlank()) " · ${ep.ext.uppercase()}" else "", ep.url, headers, item.displayTitle, item.year, pl.name, ep.ext,
@@ -977,4 +977,18 @@ internal object OnDemandRepository {
     private const val SEARCH_CHECK = 40
     /** Re-import each provider once a day. */
     private const val REFRESH_MS = 24L * 60 * 60 * 1000
+}
+
+/** A season that runs past this many episodes is a whole show listed flat, as daily shows are. */
+private const val LONGEST_USUAL_SEASON = 30
+
+/**
+ * Whether a provider's single-season list can stand for [season] (the TV app's rule). A list
+ * labelled by year can; one labelled 0 or 1 only for season 1, or when it runs far past a normal
+ * season. A list that's plainly another season can't.
+ */
+internal fun flatListCovers(episodes: List<VodEpisode>, season: Int): Boolean {
+    val only = episodes.map { it.season }.distinct().singleOrNull() ?: return false
+    if (only >= 100) return true
+    return only <= 1 && (season == 1 || episodes.maxOf { it.episode } > LONGEST_USUAL_SEASON)
 }
