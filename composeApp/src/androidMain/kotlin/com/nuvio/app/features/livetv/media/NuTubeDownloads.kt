@@ -148,6 +148,9 @@ object NuTubeDownloads {
                     mine.forEach { it.renameTo(File(shared, it.name)) }
                 }
             }
+            // Where each profile got to stays that profile's, like films and shows.
+            dir.listFiles().orEmpty().filter { it.extension == "position" }
+                .forEach { it.renameTo(positionFile(shared, dir.name.toInt(), it.nameWithoutExtension)) }
             dir.listFiles().orEmpty().filter { it.extension != "mp4" && it.extension != "info" && it.extension != "json" }
                 .forEach { it.delete() }
             dir.delete()
@@ -210,24 +213,26 @@ object NuTubeDownloads {
         if (gone) {
             info(dir, id).delete()
             File(dir, "$id.json").delete()
-            positionFile(dir, id).delete()
+            positions(dir).filter { it.name.startsWith("$id.") }.forEach { it.delete() }
             revision.update { it + 1 }
         }
         return gone
     }
 
-    private fun positionFile(dir: File, id: String) = File(dir, "$id.position")
+    private fun positionFile(dir: File, profile: Int, id: String) = File(dir, "$id.$profile.position")
 
-    /** Where a downloaded video was left, or 0 to start from the beginning. */
+    private fun positions(dir: File) = dir.listFiles().orEmpty().filter { it.extension == "position" }
+
+    /** Where this profile left a downloaded video, or 0 to start from the beginning. */
     internal fun position(context: Context, profile: Int, id: String): Long =
-        runCatching { positionFile(directory(context, profile), id).readText().trim().toLong() }.getOrDefault(0L)
+        runCatching { positionFile(directory(context, profile), profile, id).readText().trim().toLong() }.getOrDefault(0L)
 
     /** Keeps where a downloaded video was left; the start and the end both clear it. */
     internal fun notePosition(context: Context, profile: Int, id: String, positionMs: Long, durationMs: Long, ended: Boolean) {
         if (VideoLibrary.id(id) != id) return
         val done = ended || (durationMs > 0 && positionMs >= durationMs - minOf(15_000L, durationMs / 20))
         if (!done && positionMs < 1_000L) return
-        val file = positionFile(directory(context, profile), id)
+        val file = positionFile(directory(context, profile), profile, id)
         runCatching {
             if (done || positionMs < 5_000L) file.delete()
             else if (file.parentFile?.isDirectory == true) file.writeText(positionMs.toString())
@@ -289,10 +294,14 @@ object NuTubeDownloads {
         stopCurrent(context)
     }
 
-    /** Drops a profile's waiting videos (the profile was removed). */
+    /**
+     * The profile was removed: its waiting videos and its place in saved ones go. Its downloads stay,
+     * moved in from an older per-profile folder if need be.
+     */
     internal fun forget(context: Context, profile: Int) {
         val running = status.value?.profile == profile
         _queue.update { list -> list.filterNot { it.profile == profile } }
+        positions(directory(context, profile)).filter { it.name.endsWith(".$profile.position") }.forEach { it.delete() }
         if (running) stopCurrent(context)
     }
 
