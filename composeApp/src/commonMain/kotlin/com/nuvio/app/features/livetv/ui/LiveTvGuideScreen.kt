@@ -746,7 +746,7 @@ private fun GuideRow(
                             .border(1.dp, if (live) tokens.colors.accent.copy(alpha = 0.4f) else tokens.colors.textPrimary.copy(alpha = 0.06f), shape)
                             .clickable { onProgram(p) },
                     ) {
-                        Column(modifier = Modifier.padding(horizontal = NuvioTokens.Space.s10, vertical = NuvioTokens.Space.s6)) {
+                        Column(modifier = Modifier.stayInView(hScroll, x).padding(horizontal = NuvioTokens.Space.s10, vertical = NuvioTokens.Space.s6)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
                                 if (replayable) {
                                     Icon(Icons.Filled.Replay, contentDescription = null, tint = tokens.colors.textMuted, modifier = Modifier.width(12.dp).height(12.dp))
@@ -771,7 +771,7 @@ private fun GuideRow(
                                 Text(
                                     text = when {
                                         fromSchedule -> stringResource(Res.string.livetv_guide_event_schedule)
-                                        w > 120.dp -> formatClock(p.startMs) + " – " + formatClock(p.stopMs)
+                                        w > 120.dp -> programTimeSpan(p.startMs, p.stopMs)
                                         else -> formatClock(p.startMs)
                                     },
                                     style = MaterialTheme.typography.labelSmall,
@@ -1067,7 +1067,7 @@ internal fun ProgramDetailsDialog(
         (program.stopMs > now || LiveTvCatchup.isReplayable(channel, program, now))
     DialogSurface(onDismissRequest = onDismiss, title = com.nuvio.app.features.livetv.model.guideTitleWithSub(localizedGuideTitle(full.title), full.subTitle)) {
         Text(
-            text = channel.name + "  ·  " + formatClock(full.startMs) + " – " + formatClock(full.stopMs) + (full.episode?.let { "  ·  $it" } ?: ""),
+            text = channel.name + "  ·  " + programTimeSpan(full.startMs, full.stopMs) + (full.episode?.let { "  ·  $it" } ?: ""),
             style = MaterialTheme.typography.bodyMedium,
             color = tokens.colors.textSecondary,
         )
