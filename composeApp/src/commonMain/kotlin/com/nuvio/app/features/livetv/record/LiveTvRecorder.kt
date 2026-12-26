@@ -912,6 +912,7 @@ internal object LiveTvRecorder {
     private val MEDIA_SEQUENCE = Regex("""#EXT-X-MEDIA-SEQUENCE:(\d+)""")
     private val TARGET_DURATION = Regex("""#EXT-X-TARGETDURATION:(\d+)""")
     private val MAP_URI = Regex("""#EXT-X-MAP:URI="([^"]+)"""")
+    private val MAP_RANGE = Regex("""#EXT-X-MAP:[^\r\n]*BYTERANGE="([^"]+)"""")
 
     /**
      * HLS channel: saves each piece as it appears, appended to one file: a live channel from its
@@ -974,10 +975,11 @@ internal object LiveTvRecorder {
                     path = rec.dir + "/recording.mp4"
                     val withMp4 = (_recordings.value.firstOrNull { it.id == rec.id } ?: rec).copy(fileName = "recording.mp4")
                     save(withMp4); update(withMp4)
+                    val range = MAP_RANGE.find(text)?.groupValues?.get(1)?.let { HlsByteRange.parse(it, 0L) }
                     for (t in 1..3) {
                         mapDone = runCatching {
-                            RecordingPlatform.download(resolve(mediaUrl, m), hdrs, path, append = false, shouldStop = { false }, mediaPolicy = mediaPolicy) {}
-                        }.isSuccess && RecordingPlatform.fileSize(path) > 0
+                            RecordingPlatform.download(resolve(mediaUrl, m), hdrs.ranged(range), path, append = false, shouldStop = { false }, mediaPolicy = mediaPolicy) {}
+                        }.isSuccess && RecordingPlatform.fileSize(path) > 0 && (range == null || RecordingPlatform.fileSize(path) <= range.length)
                         if (mapDone || stopping(rec.id)) break
                         if (t < 3) delay(1_000L * t)
                     }
@@ -986,10 +988,20 @@ internal object LiveTvRecorder {
                 }
             }
             var dur = 0.0
+            // Byte ranges: the range for the next piece, and where the last one of each file ended.
+            var rangeValue: String? = null
+            var rangeUri: String? = null
+            var rangeEnd = 0L
             if (mapDone) for (l in lines) {
                 when {
+                    l.startsWith("#EXT-X-BYTERANGE:") -> rangeValue = l.removePrefix("#EXT-X-BYTERANGE:")
                     l.startsWith("#EXTINF:") -> dur = l.removePrefix("#EXTINF:").substringBefore(',').toDoubleOrNull() ?: target.toDouble()
                     l.isNotBlank() && !l.startsWith("#") -> {
+                        // Worked out for every piece, also ones already saved: the next may follow on.
+                        val range = rangeValue?.let { HlsByteRange.parse(it, if (l == rangeUri) rangeEnd else 0L) }
+                        rangeValue = null
+                        rangeUri = l.takeIf { range != null }
+                        rangeEnd = range?.end ?: 0L
                         if (seq > lastSeq) {
                             var failure: String? = null
                             var tries = 0
@@ -999,7 +1011,7 @@ internal object LiveTvRecorder {
                                     // A stop (or an HLS replay that's sent nothing) cuts a piece part way
                                     // instead of waiting for it: some providers send a whole show as one
                                     // long piece, at viewing speed. What came in of it is kept.
-                                    RecordingPlatform.download(resolve(mediaUrl, l), hdrs, path, append = sizeBefore > 0, shouldStop = { stopping(rec.id) || nothingYet() }, mediaPolicy = mediaPolicy) {}
+                                    RecordingPlatform.download(resolve(mediaUrl, l), hdrs.ranged(range), path, append = sizeBefore > 0, shouldStop = { stopping(rec.id) || nothingYet() }, mediaPolicy = mediaPolicy) {}
                                     null
                                 } catch (e: CancellationException) {
                                     throw e
@@ -1008,6 +1020,9 @@ internal object LiveTvRecorder {
                                 } catch (e: Exception) {
                                     if (refresh != null) getString(Res.string.livetv_rec_problem_provider_disconnected) else e.message ?: getString(Res.string.livetv_rec_problem_unknown_error)
                                 }
+                                // A server that ignores the range sends the whole file for every piece.
+                                if (range != null && RecordingPlatform.fileSize(path) - sizeBefore > range.length)
+                                    return getString(Res.string.livetv_rec_problem_stream_unreadable) to null
                                 // A catch-up show's list has every piece at once and isn't read again:
                                 // a piece that failed before any of it was saved gets a few more tries.
                                 if (failure == null || !finite || ++tries >= 3 || stopping(rec.id) ||
@@ -1073,6 +1088,9 @@ internal object LiveTvRecorder {
         }
         return problem to problemCode
     }
+
+    private fun Map<String, String>.ranged(range: HlsByteRange?): Map<String, String> =
+        if (range == null) this else this + ("Range" to range.header)
 
     /**
      * The variant of a master playlist to save: the best quality (as before), but one with its
