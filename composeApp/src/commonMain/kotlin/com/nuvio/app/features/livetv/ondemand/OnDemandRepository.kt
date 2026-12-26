@@ -7,6 +7,7 @@ import com.nuvio.stalker.StalkerSeriesVariant
 import com.nuvio.stalker.StalkerException
 import com.nuvio.stalker.StalkerError
 import com.nuvio.app.features.addons.httpGetText
+import com.nuvio.app.features.livetv.data.XtreamVodItem
 import com.nuvio.app.features.livetv.data.LiveTvDirs
 import com.nuvio.app.features.livetv.data.LiveTvFiles
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
@@ -298,7 +299,16 @@ internal object OnDemandRepository {
         }
         _status.value = OnDemandStatus(true, getString(if (series) Res.string.livetv_od_importing_series else Res.string.livetv_od_importing_movies, pl.name), silent = quietImport)
         val latest = VodTitles.latestYear()
-        val raw = xtream.vodItems(pl, series)
+        // False when part of the catalog didn't answer: titles not heard of this time are kept.
+        var complete = true
+        val raw = try {
+            xtream.vodItems(pl, series)
+        } catch (e: XtreamClient.XtreamListCutOff) {
+            // Some panels cut huge lists off part-way. Many small lists, one per category, get through.
+            val byCategory = vodItemsByCategory(pl, series, categories, e)
+            complete = byCategory.second
+            byCategory.first
+        }
         // No titles at all from a provider that had some: a bad reply, so the saved ones stay.
         if (raw.isEmpty() && withContext(Dispatchers.Default) { OnDemandStore.hasTitles(pl.id, kind) }) {
             error(getString(Res.string.livetv_xtream_empty_response))
@@ -321,10 +331,52 @@ internal object OnDemandRepository {
                 genre = x.genre,
             )
         }
-        val saved = withContext(Dispatchers.Default) { OnDemandStore.replace(pl.id, kind, categories, items) }
+        val saved = withContext(Dispatchers.Default) { OnDemandStore.replace(pl.id, kind, categories, items, keepUnlisted = !complete) }
         com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("On Demand \"${pl.name}\": $saved $what, ${categories.size} categories from the provider")
         return saved
     }
+
+    /**
+     * The catalog asked for one category at a time, after the whole list was cut off ([cutOff]).
+     * The second value is false when some categories didn't answer. Stops early when the
+     * provider says it has had too many requests, or has stopped answering.
+     */
+    private suspend fun vodItemsByCategory(
+        pl: PlaylistSource,
+        series: Boolean,
+        categories: List<Pair<String, String>>,
+        cutOff: XtreamClient.XtreamListCutOff,
+    ): Pair<List<XtreamVodItem>, Boolean> {
+        if (categories.isEmpty()) throw cutOff
+        val what = if (series) "series" else "movies"
+        com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("On Demand \"${pl.name}\": the $what list was cut off; asking one category at a time")
+        val out = ArrayList<XtreamVodItem>()
+        var complete = true
+        var failedInARow = 0
+        for ((category, _) in categories) {
+            val problem = try {
+                out.addAll(xtream.vodItems(pl, series, category))
+                null
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: XtreamClient.XtreamListCutOff) {
+                out.addAll(e.received)
+                e
+            } catch (e: Exception) {
+                e
+            }
+            if (problem == null) {
+                failedInARow = 0
+                continue
+            }
+            complete = false
+            if (problem.message?.contains("429") == true || ++failedInARow >= MAX_FAILED_CATEGORIES) break
+        }
+        if (out.isEmpty()) throw cutOff
+        return out to complete
+    }
+
+    private const val MAX_FAILED_CATEGORIES = 5
 
     /**
      * An M3U playlist's movies or series. With a login the provider accepts, they come from the
