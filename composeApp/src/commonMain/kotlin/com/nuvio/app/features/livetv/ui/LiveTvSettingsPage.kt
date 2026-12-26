@@ -606,7 +606,7 @@ import nuvio.composeapp.generated.resources.livetv_ui_cal_saved_show
 import nuvio.composeapp.generated.resources.livetv_ui_cal_upcoming_row
 import nuvio.composeapp.generated.resources.livetv_ui_cal_upcoming_row_desc
 import nuvio.composeapp.generated.resources.livetv_ui_calendar
-import nuvio.composeapp.generated.resources.livetv_ui_channel_count
+import nuvio.composeapp.generated.resources.livetv_ui_channels_n
 import nuvio.composeapp.generated.resources.livetv_ui_connected
 import nuvio.composeapp.generated.resources.livetv_ui_connections
 import nuvio.composeapp.generated.resources.livetv_ui_days
@@ -2656,7 +2656,7 @@ private fun playlistStatus(pl: PlaylistSource, account: PlaylistAccount?, hidden
         if (pl.lastError != null) parts += pl.lastError
         else if (pl.lastUpdatedMs > 0) parts += stringResource(Res.string.livetv_updated_at, formatLocalDateTime(pl.lastUpdatedMs))
         else parts += stringResource(Res.string.livetv_never_updated)
-        if (pl.channelCount > 0) parts += stringResource(Res.string.livetv_ui_channel_count, pl.channelCount)
+        if (pl.channelCount > 0) parts += pluralStringResource(Res.plurals.livetv_ui_channels_n, pl.channelCount, pl.channelCount)
     }
     account?.let { a ->
         a.daysLeftLabel()?.let {
