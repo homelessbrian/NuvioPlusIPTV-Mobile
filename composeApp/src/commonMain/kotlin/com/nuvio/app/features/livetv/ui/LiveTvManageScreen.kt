@@ -286,7 +286,7 @@ private fun ManageGroups(groups: List<ChannelGroup>, hidden: Set<String>, ticked
             DialogButtons {
                 DialogButton(text = stringResource(Res.string.action_cancel), onClick = { renaming = null })
                 DialogButton(text = stringResource(Res.string.action_save), style = DialogButtonStyle.Primary, onClick = {
-                    LiveTvPreferences.setGroupName(g.id, name.trim().takeIf { it.isNotBlank() && it != g.title })
+                    LiveTvPreferences.setGroupName(g.id, name.trim().takeIf { it.isNotBlank() && it != g.title }, currentName = g.title)
                     renaming = null
                 })
             }

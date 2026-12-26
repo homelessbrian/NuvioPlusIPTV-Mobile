@@ -4,6 +4,7 @@ import kotlinx.serialization.json.*
 import com.nuvio.app.features.sharing.*
 
 
+import com.nuvio.app.features.livetv.parental.ParentalControls
 import com.nuvio.app.features.livetv.model.LiveTvClock
 import com.nuvio.stalker.StalkerConfig
 import com.nuvio.stalker.StalkerException
@@ -1963,8 +1964,16 @@ internal open class LiveTvPreferencesStore {
         if (number == null) m.remove(key) else m[key] = number.toString()
     }
 
-    fun setGroupName(groupId: String, name: String?) {
-        if (groupId.startsWith(ChannelGroup.CUSTOM_PREFIX)) {
+    /** [currentName] is the name a playlist group shows now; your own groups are looked up. */
+    fun setGroupName(groupId: String, name: String?, currentName: String? = null) {
+        val custom = groupId.startsWith(ChannelGroup.CUSTOM_PREFIX)
+        val user = currentUserState()
+        val old = if (custom) user.customGroups.firstOrNull { it.id == groupId }?.name else currentName
+        // A locked group stays locked under its new name.
+        if (old != null && ParentalControls.renameNeedsOwnLock(old, name, currentSettings(), groupId in user.lockedGroups)) {
+            setGroupLocked(groupId, true)
+        }
+        if (custom) {
             updateCustomGroups { list -> list.map { if (it.id == groupId && !name.isNullOrBlank()) it.copy(name = name.trim()) else it } }
             return
         }

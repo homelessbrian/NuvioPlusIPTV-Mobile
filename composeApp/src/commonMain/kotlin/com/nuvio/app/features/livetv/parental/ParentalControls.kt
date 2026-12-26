@@ -51,6 +51,14 @@ internal object ParentalControls {
         return id in lockedIds || (s.lockAdultContent && isAdult(name) && !(id.startsWith("vod:") && ADULT_ON_DEMAND in _unlocked.value))
     }
 
+    /**
+     * Whether renaming a group from [oldName] to [newName] would drop a lock it has only for its
+     * name, so it needs one of its own. A group opened with the PIN still needs it.
+     */
+    fun renameNeedsOwnLock(oldName: String, newName: String?, s: LiveTvSettings, lockedByChoice: Boolean): Boolean =
+        enabled(s) && s.lockAdultContent && !lockedByChoice &&
+            !newName.isNullOrBlank() && isAdult(oldName) && !isAdult(newName)
+
     /** Whether the channel's group needs the PIN right now (the current settings). */
     fun isLocked(ch: LiveChannel): Boolean =
         isLocked(ch.groupId, ch.group, LiveTvPreferences.currentSettings(), LiveTvPreferences.currentUserState().lockedGroups)
