@@ -68,6 +68,19 @@ internal object ParentalControls {
     /** Locks every unlocked group again (leaving the app, or the PIN changed). */
     fun relock() { _unlocked.value = emptySet(); _loginsUnlocked.value = false }
 
+    /** Away from the app this long, unlocked groups lock again. */
+    private const val RELOCK_AFTER_MS = 5 * 60_000L
+    private var leftAtMs = 0L
+
+    /** The app went to the background ([visible] false) or came back. */
+    fun appVisible(visible: Boolean, nowMs: Long) {
+        if (!visible) leftAtMs = nowMs
+        else {
+            if (leftAtMs > 0 && nowMs - leftAtMs >= RELOCK_AFTER_MS) relock()
+            leftAtMs = 0L
+        }
+    }
+
     // Playlist logins (server, username, password, playlist and guide links, backup files) behind
     // the PIN. Off unless the user turns it on ("lock_logins", the TV app's key); once the PIN is
     // entered they stay open until the app is closed, like locked groups.

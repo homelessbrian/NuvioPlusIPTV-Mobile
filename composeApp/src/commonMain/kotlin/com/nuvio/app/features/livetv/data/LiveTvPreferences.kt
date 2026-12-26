@@ -946,6 +946,8 @@ internal open class LiveTvPreferencesStore {
         runCatching { seedProfile(id) }
         _profileGeneration.value += 1
         _profile.value = id
+        // What one person unlocked stays with their profile.
+        com.nuvio.app.features.livetv.parental.ParentalControls.relock()
     }
 
     /** What "Copy Settings" carries from one profile to another (history and reminders stay). */

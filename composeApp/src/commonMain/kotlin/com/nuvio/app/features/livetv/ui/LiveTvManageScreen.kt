@@ -1,5 +1,8 @@
 package com.nuvio.app.features.livetv.ui
 
+import androidx.compose.foundation.layout.Box
+import nuvio.composeapp.generated.resources.livetv_parental_current_pin
+import com.nuvio.app.features.livetv.parental.ParentalControls
 import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -111,6 +114,22 @@ fun LiveTvManageScreen(
     val user by LiveTvPreferences.userState.collectAsStateWithLifecycle()
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
     val playlists by LiveTvPreferences.playlists.collectAsStateWithLifecycle()
+    // Managing shows locked groups and can rename them, so it needs the PIN while anything is locked.
+    val unlocked by ParentalControls.unlocked.collectAsStateWithLifecycle()
+    var passed by remember { mutableStateOf(false) }
+    val needsPin = remember(channels, user, settings, unlocked) {
+        ParentalControls.enabled(settings) &&
+            channels.any { ParentalControls.isLocked(it.groupId, it.group, settings, user.lockedGroups) }
+    }
+    if (needsPin && !passed) {
+        ParentalPinDialog(
+            title = stringResource(Res.string.livetv_parental_current_pin),
+            onDismiss = { if (!passed) onBack() },
+            onPin = { pin -> ParentalControls.checkPin(pin, settings).also { if (it) passed = true } },
+        )
+        Box(modifier.fillMaxSize().background(tokens.colors.background))
+        return
+    }
     // Everything, hidden and locked included: that's what's being managed.
     val favoritesTitle = stringResource(Res.string.home_rows_pick_favorites)
     val recentTitle = stringResource(Res.string.home_rows_pick_recent)

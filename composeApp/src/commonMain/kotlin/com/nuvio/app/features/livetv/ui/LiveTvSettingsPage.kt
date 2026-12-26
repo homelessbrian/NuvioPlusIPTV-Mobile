@@ -756,6 +756,7 @@ private sealed interface LiveDialog {
     data object ParentalRemovePin : LiveDialog
     /** The PIN before playlist logins are shown or handed out; [then] runs once it's right. */
     data class LoginPin(val then: () -> Unit) : LiveDialog
+    data class PinThen(val then: () -> Unit) : LiveDialog
     data object NetworkFolder : LiveDialog
     data object NetworkFolderLocation : LiveDialog
     data object RecordStorage : LiveDialog
@@ -1593,7 +1594,11 @@ internal fun LiveTvSettingsBody(
                     checked = settings.lockAdultContent,
                     enabled = pinSet,
                     isTablet = isTablet,
-                    onCheckedChange = { on -> update { it.copy(lockAdultContent = on) }; ParentalControls.relock() },
+                    // Turning it off needs the PIN.
+                    onCheckedChange = { on ->
+                        val set = { update { it.copy(lockAdultContent = on) }; ParentalControls.relock() }
+                        if (on) set() else dialog = LiveDialog.PinThen(set)
+                    },
                 )
                 SettingsGroupDivider(isTablet = isTablet)
                 // Turning it on is free; turning it off needs the PIN (unless already entered).
@@ -2456,6 +2461,12 @@ internal fun LiveTvSettingsBody(
             onDismiss = { if (dialog is LiveDialog.ParentalAskPin) dialog = null },
             confirmLabel = stringResource(Res.string.action_save),
             onPin = { pin -> ParentalControls.checkPin(pin, settings).also { ok -> if (ok) dialog = d.then } },
+        )
+        is LiveDialog.PinThen -> ParentalPinDialog(
+            title = stringResource(Res.string.livetv_parental_current_pin),
+            // Also called after a right PIN.
+            onDismiss = { if (dialog is LiveDialog.PinThen) dialog = null },
+            onPin = { pin -> ParentalControls.checkPin(pin, settings).also { ok -> if (ok) { dialog = null; d.then() } } },
         )
         is LiveDialog.LoginPin -> ParentalPinDialog(
             title = stringResource(Res.string.livetv_parental_logins_pin),
