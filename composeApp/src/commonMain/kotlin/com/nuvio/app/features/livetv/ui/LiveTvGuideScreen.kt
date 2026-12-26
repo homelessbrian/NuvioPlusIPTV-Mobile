@@ -33,6 +33,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -44,6 +45,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -213,8 +215,10 @@ fun LiveTvGuideScreen(
     }
     // Search: channels by name, or every airing of a show in the guide.
     var searchShows by rememberSaveable { mutableStateOf(false) }
+    val found = rememberChannelSearch(playlistChannels, if (searching) query else "")
     val eligibleChannels = when {
-        searching && query.isNotBlank() -> remember(playlistChannels, query) { LiveTvViewState.search(playlistChannels, query) }
+        // Until the first answer arrives the group stays on screen.
+        searching && query.isNotBlank() && found != null -> found
         selectedGroupId == ChannelGroup.ALL -> remember(state, playlistChannels) { state.guideRows(playlistChannels) }
         else -> selected?.channels.orEmpty()
     }
@@ -457,30 +461,44 @@ fun LiveTvGuideScreen(
                 modifier = Modifier.padding(horizontal = NuvioTokens.Space.s12, vertical = NuvioTokens.Space.s4),
             )
         }
-        Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = NuvioTokens.Space.s12, vertical = NuvioTokens.Space.s6),
+        // Only the pills on screen are built: playlists can have hundreds of groups.
+        val pills = rememberLazyListState()
+        val tagged = !searching && (languageActive || coverageActive)
+        val selectedPill = sections.indexOfFirst { it.group.id == selectedGroupId }
+        // The open group is brought into view (coming back to the guide, or changing playlist).
+        LaunchedEffect(searching, sections.size, selectedGroupId) {
+            val index = selectedPill + if (tagged) 1 else 0
+            if (!searching && selectedPill >= 0 && pills.layoutInfo.visibleItemsInfo.none { it.index == index }) pills.scrollToItem(index)
+        }
+        LazyRow(
+            state = pills,
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = NuvioTokens.Space.s12, vertical = NuvioTokens.Space.s6),
             horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8),
         ) {
             val searchingNow = searching && query.isNotBlank()
             if (searching) {
-                SearchPill(stringResource(Res.string.livetv_guide_search_channels), selected = !searchShows) { searchShows = false }
-                SearchPill(stringResource(Res.string.livetv_guide_search_shows), selected = searchShows) { searchShows = true }
+                item { SearchPill(stringResource(Res.string.livetv_guide_search_channels), selected = !searchShows) { searchShows = false } }
+                item { SearchPill(stringResource(Res.string.livetv_guide_search_shows), selected = searchShows) { searchShows = true } }
             }
             // Channel filters on: a small tag first (tap to change them), so filtered-out channels don't look missing.
-            if (!searching && (languageActive || coverageActive)) {
+            if (tagged) item {
                 val tagText = if (!coverageActive && language != null) languageLabelResForCode(language)?.let { stringResource(it) } ?: language
                     else stringResource(Res.string.livetv_guide_filtered)
                 GuideFilteredTag(tagText) { showFilters = true }
             }
-            if (!searching) sections.forEach { s ->
+            if (!searching) items(sections.size) { i ->
+                val s = sections[i]
                 GroupPill(s.group, showCount = settings.showGroupCounts, selected = !searchingNow && selected?.group?.id == s.group.id && selectedGroupId != ChannelGroup.ALL) {
                     selectGroup(s.group.id); searching = false; query = ""
                 }
             }
-            if (!searching && allowAll) GroupPill(
-                ChannelGroup(ChannelGroup.ALL, stringResource(Res.string.livetv_guide_all), 0, special = true),
-                selected = !searchingNow && selectedGroupId == ChannelGroup.ALL,
-            ) { selectGroup(ChannelGroup.ALL); searching = false; query = "" }
+            if (!searching && allowAll) item {
+                GroupPill(
+                    ChannelGroup(ChannelGroup.ALL, stringResource(Res.string.livetv_guide_all), 0, special = true),
+                    selected = !searchingNow && selectedGroupId == ChannelGroup.ALL,
+                ) { selectGroup(ChannelGroup.ALL); searching = false; query = "" }
+            }
         }
         if (searching && searchShows) {
             GuideShowResults(
