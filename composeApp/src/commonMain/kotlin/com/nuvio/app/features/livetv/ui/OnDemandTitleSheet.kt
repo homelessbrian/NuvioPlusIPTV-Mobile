@@ -212,7 +212,8 @@ internal fun OnDemandTitleSheet(item: VodItem, actions: OnDemandActions, onDismi
                                 seasons.forEach { s -> Chip(label = stringResource(Res.string.livetv_vod_season, s), selected = s == shownSeason, onClick = { season = s }) }
                             }
                         }
-                        val shown = episodes.filter { it.season == shownSeason }
+                        // A provider can list an episode twice: the list's keys have to be unique.
+                        val shown = episodes.filter { it.season == shownSeason }.distinctBy { it.id to it.episode }
                         LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 380.dp)) {
                             items(shown.size, key = { shown[it].id + ":" + shown[it].season + ":" + shown[it].episode }) { i ->
                                 val e = shown[i]
