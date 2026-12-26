@@ -235,13 +235,13 @@ fun LiveTvGuideScreen(
 
     // The grid goes back as far as the "Guide hours back" setting (so catch-up shows can be
     // picked from it) and 24 hours ahead of now.
-    val pastHours = settings.epgPastHours.coerceAtLeast(1)
+    val density = LocalDensity.current
+    val pastHours = minOf(settings.epgPastHours.coerceAtLeast(1), maxGuideHoursBack(with(density) { HourWidth.toPx() }))
     val gridStart = remember(now / HOUR_MS, pastHours) { (now / SLOT_MS) * SLOT_MS - pastHours * HOUR_MS }
     val gridEnd = (now / SLOT_MS) * SLOT_MS + 24 * HOUR_MS
     val listState = rememberLazyListState()
     val hScroll = rememberScrollState()
     val scope = rememberCoroutineScope()
-    val density = LocalDensity.current
 
     // Coverage only needs a classification per channel. Read a bounded batch at a time
     // instead of retaining a day of programmes for every channel in a large playlist.
