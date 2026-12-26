@@ -3528,7 +3528,8 @@ private fun LockedGroupsDialog(onDismiss: () -> Unit) {
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
     val movies by produceState(emptyList<VodCategory>()) { value = runCatching { OnDemandRepository.categories(VodKind.MOVIE) }.getOrDefault(emptyList()) }
     val series by produceState(emptyList<VodCategory>()) { value = runCatching { OnDemandRepository.categories(VodKind.SERIES) }.getOrDefault(emptyList()) }
-    val groups = remember(state) { state.sections.map { it.group }.filter { !it.special && it.id != ChannelGroup.ALL } }
+    val channels by LiveTvRepository.displayChannels.collectAsStateWithLifecycle()
+    val groups = remember(state, channels, user) { lockableGroups(state.sections.map { it.group }, channels, user) }
     DialogSurface(onDismissRequest = onDismiss, title = stringResource(Res.string.livetv_parental_locked_groups), message = stringResource(Res.string.livetv_parental_locked_groups_description)) {
         LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
             item { Text(stringResource(Res.string.livetv_parental_channel_groups), style = MaterialTheme.typography.labelMedium, color = tokens.colors.textMuted) }
