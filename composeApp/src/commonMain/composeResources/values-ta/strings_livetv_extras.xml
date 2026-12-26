@@ -293,6 +293,7 @@
     <string name="livetv_rec_dir_not_owned">பதிவுக் கோப்பகம் இந்தச் சாதனத்துக்குச் சொந்தமானதல்ல</string>
     <string name="livetv_rec_prepare_before_playback">இயக்குவதற்கு முன் இந்தப் பதிவைத் தயார் செய்யவும்</string>
     <string name="livetv_manage_your_group">உங்கள் குழு</string>
+    <string name="livetv_delete_group_message">குழு மட்டுமே நீக்கப்படும். அதன் சேனல்கள், பிடித்தவை, பதிவுகள் அப்படியே இருக்கும்.</string>
     <string name="livetv_sports_playoff_line">பிளேஆஃப் கோடு</string>
     <string name="livetv_sports_playoffs">பிளேஆஃப்கள்</string>
     <string name="livetv_sports_play_in">பிளே-இன்</string>

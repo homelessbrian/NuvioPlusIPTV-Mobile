@@ -300,6 +300,7 @@
     <string name="livetv_rec_dir_not_owned">El directorio de grabación no pertenece a este dispositivo</string>
     <string name="livetv_rec_prepare_before_playback">Prepara esta grabación antes de reproducirla</string>
     <string name="livetv_manage_your_group">Tu grupo</string>
+    <string name="livetv_delete_group_message">Solo se elimina el grupo. Sus canales, los favoritos y las grabaciones se conservan.</string>
     <string name="livetv_sports_playoff_line">Línea de playoffs</string>
     <string name="livetv_sports_playoffs">Playoffs</string>
     <string name="livetv_sports_play_in">Play-In</string>

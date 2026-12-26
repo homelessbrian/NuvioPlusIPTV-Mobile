@@ -285,7 +285,8 @@
     <string name="livetv_rec_problem_connection_open_failed">Koneksi rekaman tidak bisa dibuka</string>
     <string name="livetv_rec_dir_not_owned">Direktori rekaman bukan milik perangkat ini</string>
     <string name="livetv_rec_prepare_before_playback">Siapkan rekaman ini sebelum memutar</string>
-    <string name="livetv_manage_your_group">"Grup Anda"</string>
+    <string name="livetv_manage_your_group">Grup Anda</string>
+    <string name="livetv_delete_group_message">Hanya grup yang dihapus. Saluran, favorit, dan rekaman tetap ada.</string>
     <string name="livetv_sports_playoff_line">Garis playoff</string>
     <string name="livetv_sports_playoffs">Playoff</string>
     <string name="livetv_sports_play_in">Play-In</string>

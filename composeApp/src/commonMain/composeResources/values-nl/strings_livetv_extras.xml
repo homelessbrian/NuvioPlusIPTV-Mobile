@@ -33,8 +33,9 @@
     <string name="livetv_status_restoring">"Terugzetten…"</string>
     <string name="livetv_od_quality_standard">Standaard</string>
     <string name="livetv_od_other_category">Overig</string>
-    <string name="livetv_manage_your_group">"Jouw groep"</string>
-    <string name="livetv_reminder_starting_now">"Begint nu"</string>
+    <string name="livetv_manage_your_group">Jouw groep</string>
+    <string name="livetv_delete_group_message">Alleen de groep wordt verwijderd. De zenders, favorieten en opnamen blijven.</string>
+    <string name="livetv_reminder_starting_now">Begint nu</string>
     <string name="livetv_sports_live_scores_stop">Stoppen</string>
     <string name="livetv_files_provider_timeout">"De provider deed er te lang over om te antwoorden (time-out). Mogelijk is het druk; probeer het later opnieuw."</string>
     <string name="livetv_calendar_tag_new">Nieuw</string>

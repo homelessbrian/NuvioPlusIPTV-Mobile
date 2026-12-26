@@ -34,8 +34,9 @@
     <string name="livetv_status_restoring">"Przywracanie…"</string>
     <string name="livetv_od_quality_standard">Standardowy</string>
     <string name="livetv_od_other_category">Inne</string>
-    <string name="livetv_manage_your_group">"Twoja grupa"</string>
-    <string name="livetv_reminder_starting_now">"Zaczyna się teraz"</string>
+    <string name="livetv_manage_your_group">Twoja grupa</string>
+    <string name="livetv_delete_group_message">Usuwana jest tylko grupa. Kanały, ulubione i nagrania zostają.</string>
+    <string name="livetv_reminder_starting_now">Zaczyna się teraz</string>
     <string name="livetv_sports_live_scores_stop">Stop</string>
     <string name="livetv_files_provider_timeout">"Dostawca zbyt długo nie odpowiadał (przekroczono limit czasu). Może być przeciążony; spróbuj później."</string>
     <string name="livetv_calendar_tag_new">Nowy</string>

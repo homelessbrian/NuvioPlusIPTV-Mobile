@@ -292,7 +292,8 @@
     <string name="livetv_rec_problem_connection_open_failed">Die Aufnahmeverbindung konnte nicht geöffnet werden</string>
     <string name="livetv_rec_dir_not_owned">Das Aufnahmeverzeichnis gehört nicht zu diesem Gerät</string>
     <string name="livetv_rec_prepare_before_playback">Bereite diese Aufnahme vor der Wiedergabe vor</string>
-    <string name="livetv_manage_your_group">"Deine Gruppe"</string>
+    <string name="livetv_manage_your_group">Deine Gruppe</string>
+    <string name="livetv_delete_group_message">Nur die Gruppe wird entfernt. Sender, Favoriten und Aufnahmen bleiben erhalten.</string>
     <string name="livetv_sports_playoff_line">Playoff-Linie</string>
     <string name="livetv_sports_playoffs">Playoffs</string>
     <string name="livetv_sports_play_in">Play-in</string>

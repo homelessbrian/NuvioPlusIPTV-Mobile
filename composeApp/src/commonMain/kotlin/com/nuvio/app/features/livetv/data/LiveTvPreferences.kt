@@ -1997,7 +1997,19 @@ internal open class LiveTvPreferencesStore {
         return id
     }
 
-    fun deleteCustomGroup(groupId: String) = updateCustomGroups { list -> list.filterNot { it.id == groupId } }
+    fun deleteCustomGroup(groupId: String) = edit { p ->
+        val mine = my(LiveTvKeys.customGroups)
+        p[mine] = LiveTvCodec.encodeCustomGroups(LiveTvCodec.decodeCustomGroups(p.str(mine)).filterNot { it.id == groupId })
+        // Its parental lock goes too, or Parental controls keeps counting a group that's gone.
+        // Locks are shared, so it stays while another profile still has this group.
+        val groups = groupsOf(p)
+        val profiles = p.keys.mapNotNullTo(mutableSetOf(1)) { LiveTvKeys.PROFILE_SUFFIX.find(it)?.value?.drop(2)?.toIntOrNull() }
+        val stillThere = profiles.any { id ->
+            LiveTvCodec.decodeCustomGroups(p.str(my(LiveTvKeys.customGroups, id, groups))).any { it.id == groupId }
+        }
+        val locked = p.strSet(LiveTvKeys.lockedGroups).orEmpty()
+        if (!stillThere && groupId in locked) p[LiveTvKeys.lockedGroups] = locked - groupId
+    }
 
     fun addToCustomGroup(groupId: String, key: String) = updateCustomGroups { list ->
         // A channel in one of your own groups is a spot of its own, with its own tag.

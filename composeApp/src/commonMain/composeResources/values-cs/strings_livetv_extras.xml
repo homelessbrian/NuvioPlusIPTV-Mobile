@@ -306,7 +306,8 @@
     <string name="livetv_rec_problem_connection_open_failed">Připojení pro nahrávání se nepodařilo otevřít</string>
     <string name="livetv_rec_dir_not_owned">Adresář nahrávek nepatří tomuto zařízení</string>
     <string name="livetv_rec_prepare_before_playback">Připravte tuto nahrávku před přehráváním</string>
-    <string name="livetv_manage_your_group">"Vaše skupina"</string>
+    <string name="livetv_manage_your_group">Vaše skupina</string>
+    <string name="livetv_delete_group_message">Odstraní se jen skupina. Kanály, oblíbené a nahrávky zůstanou.</string>
     <string name="livetv_sports_playoff_line">Hranice play-off</string>
     <string name="livetv_sports_playoffs">Play-off</string>
     <string name="livetv_sports_play_in">Play-in</string>

@@ -299,7 +299,8 @@
     <string name="livetv_rec_problem_connection_open_failed">לא ניתן היה לפתוח את חיבור ההקלטה</string>
     <string name="livetv_rec_dir_not_owned">תיקיית ההקלטה אינה שייכת למכשיר הזה</string>
     <string name="livetv_rec_prepare_before_playback">הכינו את ההקלטה הזו לפני ההפעלה</string>
-    <string name="livetv_manage_your_group">"הקבוצה שלך"</string>
+    <string name="livetv_manage_your_group">הקבוצה שלך</string>
+    <string name="livetv_delete_group_message">רק הקבוצה מוסרת. הערוצים, המועדפים וההקלטות נשארים.</string>
     <string name="livetv_sports_playoff_line">קו הפלייאוף</string>
     <string name="livetv_sports_playoffs">פלייאוף</string>
     <string name="livetv_sports_play_in">פליי־אין</string>

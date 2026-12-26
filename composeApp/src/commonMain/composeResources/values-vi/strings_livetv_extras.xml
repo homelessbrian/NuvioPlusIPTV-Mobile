@@ -285,7 +285,8 @@
     <string name="livetv_rec_problem_connection_open_failed">Không thể mở kết nối ghi</string>
     <string name="livetv_rec_dir_not_owned">Thư mục ghi không thuộc về thiết bị này</string>
     <string name="livetv_rec_prepare_before_playback">Chuẩn bị bản ghi này trước khi phát</string>
-    <string name="livetv_manage_your_group">"Nhóm của bạn"</string>
+    <string name="livetv_manage_your_group">Nhóm của bạn</string>
+    <string name="livetv_delete_group_message">Chỉ xóa nhóm. Các kênh, mục yêu thích và bản ghi vẫn còn.</string>
     <string name="livetv_sports_playoff_line">Vạch playoff</string>
     <string name="livetv_sports_playoffs">Playoffs</string>
     <string name="livetv_sports_play_in">Play-In</string>

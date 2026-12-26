@@ -285,7 +285,8 @@
     <string name="livetv_rec_problem_connection_open_failed">無法開啟錄製連線</string>
     <string name="livetv_rec_dir_not_owned">錄製目錄不屬於此裝置</string>
     <string name="livetv_rec_prepare_before_playback">播放前請準備此錄製節目</string>
-    <string name="livetv_manage_your_group">"你的分組"</string>
+    <string name="livetv_manage_your_group">你的分組</string>
+    <string name="livetv_delete_group_message">只會移除群組。其中的頻道、我的最愛和錄影都會保留。</string>
     <string name="livetv_sports_playoff_line">季後賽線</string>
     <string name="livetv_sports_playoffs">季後賽</string>
     <string name="livetv_sports_play_in">附加賽</string>

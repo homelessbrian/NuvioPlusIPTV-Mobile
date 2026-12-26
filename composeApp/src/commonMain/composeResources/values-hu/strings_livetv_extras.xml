@@ -293,6 +293,7 @@
     <string name="livetv_rec_dir_not_owned">A felvételi könyvtár nem ehhez az eszközhöz tartozik</string>
     <string name="livetv_rec_prepare_before_playback">Készítsd elő ezt a felvételt a lejátszás előtt</string>
     <string name="livetv_manage_your_group">Saját csoportod</string>
+    <string name="livetv_delete_group_message">Csak a csoport törlődik. A csatornák, a kedvencek és a felvételek megmaradnak.</string>
     <string name="livetv_sports_playoff_line">Rájátszás határa</string>
     <string name="livetv_sports_playoffs">Rájátszás</string>
     <string name="livetv_sports_play_in">Play-In</string>

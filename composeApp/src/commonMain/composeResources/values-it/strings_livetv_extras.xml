@@ -34,8 +34,9 @@
     <string name="livetv_status_restoring">"Ripristino…"</string>
     <string name="livetv_od_quality_standard">Standard</string>
     <string name="livetv_od_other_category">Altro</string>
-    <string name="livetv_manage_your_group">"Il tuo gruppo"</string>
-    <string name="livetv_reminder_starting_now">"Inizia ora"</string>
+    <string name="livetv_manage_your_group">Il tuo gruppo</string>
+    <string name="livetv_delete_group_message">Viene rimosso solo il gruppo. Canali, preferiti e registrazioni restano.</string>
+    <string name="livetv_reminder_starting_now">Inizia ora</string>
     <string name="livetv_sports_live_scores_stop">Interrompi</string>
     <string name="livetv_files_provider_timeout">"Il provider ha impiegato troppo a rispondere (timeout). Potrebbe essere sovraccarico; riprova più tardi."</string>
     <string name="livetv_calendar_tag_new">Nuovo</string>

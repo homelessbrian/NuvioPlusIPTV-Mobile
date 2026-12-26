@@ -320,7 +320,8 @@
     <string name="livetv_rec_problem_connection_open_failed">تعذّر فتح اتصال التسجيل</string>
     <string name="livetv_rec_dir_not_owned">دليل التسجيل ليس مملوكًا لهذا الجهاز</string>
     <string name="livetv_rec_prepare_before_playback">جهّز هذا التسجيل قبل التشغيل</string>
-    <string name="livetv_manage_your_group">"مجموعتك"</string>
+    <string name="livetv_manage_your_group">مجموعتك</string>
+    <string name="livetv_delete_group_message">تتم إزالة المجموعة فقط. تبقى قنواتها والمفضلة والتسجيلات.</string>
     <string name="livetv_sports_playoff_line">خط الأدوار الإقصائية</string>
     <string name="livetv_sports_playoffs">الأدوار الإقصائية</string>
     <string name="livetv_sports_play_in">التصفيات التأهيلية</string>

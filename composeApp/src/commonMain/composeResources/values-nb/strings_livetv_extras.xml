@@ -34,6 +34,7 @@
     <string name="livetv_od_quality_standard">Standard</string>
     <string name="livetv_od_other_category">Annet</string>
     <string name="livetv_manage_your_group">Din gruppe</string>
+    <string name="livetv_delete_group_message">Bare gruppen fjernes. Kanalene, favorittene og opptakene beholdes.</string>
     <string name="livetv_reminder_starting_now">Starter nå</string>
     <string name="livetv_sports_live_scores_stop">Stopp</string>
     <string name="livetv_files_provider_timeout">Leverandøren brukte for lang tid på å svare (timeout). Den kan være opptatt; prøv igjen senere.</string>

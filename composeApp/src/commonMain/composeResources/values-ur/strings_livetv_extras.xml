@@ -293,6 +293,7 @@
     <string name="livetv_rec_dir_not_owned">ریکارڈنگ ڈائریکٹری اس ڈیوائس کی نہیں ہے</string>
     <string name="livetv_rec_prepare_before_playback">پلے بیک سے پہلے اس ریکارڈنگ کو تیار کریں</string>
     <string name="livetv_manage_your_group">آپ کا گروپ</string>
+    <string name="livetv_delete_group_message">صرف گروپ ہٹایا جاتا ہے۔ اس کے چینلز، پسندیدہ اور ریکارڈنگز برقرار رہتی ہیں۔</string>
     <string name="livetv_sports_playoff_line">پلے آف لائن</string>
     <string name="livetv_sports_playoffs">پلے آفز</string>
     <string name="livetv_sports_play_in">پلے ان</string>
