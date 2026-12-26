@@ -9,17 +9,25 @@ uses the box instead and leaves this file alone.
 -->
 
 ## Live TV
+- Big add-on lists are added much faster. To test: add or refresh a PenguPlay and an AIOStreams list, and open channels from it while it is still loading.
+- Backup channels follow the TV's new rule. To test: open Backups on channels you know have copies.
+- New sleep timer, move playlists up and down, delete your own groups, and Settings shows what is hidden from the Calendar.
+- Live TV pauses when headphones are unplugged. A channel's own audio and captions choice comes back when you switch to it.
+- Parental controls cover recordings, downloads, links and Manage, and lock again after 5 minutes away. To test: with a PIN set, open Manage and Recordings, then leave the app for 5 minutes and come back.
+- Reminders ring for every profile. To test: set one, switch profile and wait for it.
 
 ## Recordings
-
+- Several fixes to starting and keeping recordings. To test: record two shows in a row on one channel, tap Record during the first one's extra time, and delete a recording (it asks first).
 
 ## Faster and lighter
-
+- Guide updates use far less memory. To test: update a big guide, then check that it fills in and still opens straight away after a restart.
 
 ## Sports
 - Fixed: Sports no longer says it couldn't reach the scores service when only one league has a problem (ESPN dropped rugby's Nations Championship). A league that fails is also asked less often. Please leave Sports open for a while and check that the red message stays away, and that it does appear after a few minutes offline.
+- Games are found in guides in other alphabets. To test: check that your normal English games still find the same channels.
 
 ## Other
 - Fixed: a stray \ showed in front of apostrophes and quote marks in some texts, in every language.
 - Playback › Up Next: "Are You Still Watching?" now always shows. It is greyed out, with a note, while Auto-play Next Episode is off.
 - Sports: leagues like FIBA, EuroLeague and Liga ACB no longer go missing from the league lists, or show without a name in Following, when the page opens quickly.
+- About 10,000 missing translations added. On Demand: View All no longer opens empty, and a series page says when its episodes didn't load.
