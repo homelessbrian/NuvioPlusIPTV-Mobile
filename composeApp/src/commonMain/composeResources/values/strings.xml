@@ -3131,6 +3131,7 @@
     <string name="livetv_rec_space_rule_delete">Delete the oldest recordings</string>
     <string name="livetv_rec_exact_alarms">Allow exact alarms</string>
     <string name="livetv_rec_exact_alarms_description">Scheduled recordings start on time only when the app may set exact alarms. Tap to allow it in the system settings.</string>
+    <string name="livetv_notices_off">Notifications are off, so this phone cannot tell you about it.</string>
     <string name="livetv_rec_notifications">Allow notifications</string>
     <string name="livetv_rec_notifications_description">Tells you when a recording starts, finishes or fails</string>
     <string name="livetv_sports">Sports</string>
