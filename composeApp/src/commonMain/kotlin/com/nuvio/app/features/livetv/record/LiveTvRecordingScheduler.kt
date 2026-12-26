@@ -704,7 +704,17 @@ internal object LiveTvRecordingScheduler {
             // Episodes set in this pass (each one is in the list before the next airing is looked at).
             val setNow = mutableSetOf<String>()
             val listings = runCatching { LiveTvRepository.channelSchedule(rule.channel.key, now, now + 7L * 24 * 3_600_000L) }.getOrDefault(emptyList())
-            listings.filter { RecordingRules.normalizeTitle(it.title) == rule.norm && it.stopMs > now }.forEach { p ->
+            val airings = listings.filter { RecordingRules.normalizeTitle(it.title) == rule.norm && it.stopMs > now }
+            // An episode that moved in the guide: drop the old time, and the loop sets the new one.
+            mutex.withLock {
+                val moved = movedAirings(_schedules.value, rule, listings, airings, now)
+                if (moved.isNotEmpty()) {
+                    moved.forEach { RecordingPlatform.cancelAlarm(it.id) }
+                    _schedules.value = _schedules.value - moved.toSet()
+                    save()
+                }
+            }
+            airings.forEach { p ->
                 // New episodes only: repeats (airings without the guide's NEW mark) are left out.
                 if (rule.newOnly && !RecordingRules.isNewTitle(p.title)) return@forEach
                 // The episode by its number from the guide: a repeat of one recorded before (even
@@ -725,6 +735,28 @@ internal object LiveTvRecordingScheduler {
                 prepare(channel, p, rule.id).first?.let { insert(it) }
             }
         }
+    }
+
+    /**
+     * Series episodes still waiting whose time now holds something else in the guide, while the
+     * same episode is listed at another time (the TV app's rule), or whose time now holds a
+     * different episode of the show, so that one can be set there. An old time with no listing at
+     * all is left alone: the guide may be incomplete.
+     */
+    internal fun movedAirings(
+        schedules: List<RecordingSchedule>, rule: SeriesRule, listings: List<EpgProgram>, airings: List<EpgProgram>, now: Long,
+    ): List<RecordingSchedule> = schedules.filter { s ->
+        val ep = RecordingRules.episodeKey(s.episode)
+        s.seriesId == rule.id && ep != null && s.channel.key == rule.channel.key && s.startMs > now &&
+            s.attempts == 0 && s.nextTryMs == 0L && run {
+                val here = airings.filter { it.startMs == s.startMs }
+                if (here.isNotEmpty()) here.all { airing -> RecordingRules.episodeKey(airing.episode).let { it != null && it != ep } }
+                else listings.any { it.startMs <= s.startMs && s.startMs < it.stopMs } &&
+                    airings.any {
+                        it.startMs > now && RecordingRules.episodeKey(it.episode) == ep &&
+                            (!rule.newOnly || RecordingRules.isNewTitle(it.title))
+                    }
+            }
     }
 
     private suspend fun expandKeyword(rule: SeriesRule, channel: LiveChannel, now: Long, guideOffset: Long) {
