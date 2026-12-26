@@ -2401,24 +2401,28 @@ internal fun LiveTvSettingsBody(
             selected = settings.recordingSpaceRule,
             onDismiss = close,
         ) { v -> update { it.copy(recordingSpaceRule = v) } }
-        LiveDialog.ConfirmRestore -> ConfirmDialog(
-            title = stringResource(Res.string.livetv_restore) + "?",
-            message = stringResource(Res.string.livetv_restore_message),
-            confirm = stringResource(Res.string.livetv_restore),
-            onDismiss = close,
-        ) { LiveTvDriveSync.restoreNow() }
-        is LiveDialog.ConfirmImportFile -> ConfirmDialog(
-            title = stringResource(Res.string.livetv_import_confirm_title),
-            message = stringResource(
-                Res.string.livetv_import_confirm_message,
-                d.info.device.ifBlank { stringResource(Res.string.livetv_import_unknown_device) },
-                if (d.info.savedAtMs > 0) formatLocalDateTime(d.info.savedAtMs) else stringResource(Res.string.livetv_import_unknown_date),
-                d.info.playlistCount,
-                d.info.epgCount,
-            ),
-            confirm = stringResource(Res.string.livetv_import_confirm_action),
-            onDismiss = close,
-        ) { importFile(d.text) }
+        LiveDialog.ConfirmRestore -> BehindPin(close) {
+            ConfirmDialog(
+                title = stringResource(Res.string.livetv_restore) + "?",
+                message = stringResource(Res.string.livetv_restore_message),
+                confirm = stringResource(Res.string.livetv_restore),
+                onDismiss = close,
+            ) { LiveTvDriveSync.restoreNow() }
+        }
+        is LiveDialog.ConfirmImportFile -> BehindPin(close) {
+            ConfirmDialog(
+                title = stringResource(Res.string.livetv_import_confirm_title),
+                message = stringResource(
+                    Res.string.livetv_import_confirm_message,
+                    d.info.device.ifBlank { stringResource(Res.string.livetv_import_unknown_device) },
+                    if (d.info.savedAtMs > 0) formatLocalDateTime(d.info.savedAtMs) else stringResource(Res.string.livetv_import_unknown_date),
+                    d.info.playlistCount,
+                    d.info.epgCount,
+                ),
+                confirm = stringResource(Res.string.livetv_import_confirm_action),
+                onDismiss = close,
+            ) { importFile(d.text) }
+        }
         LiveDialog.AutoBackups -> ActionsDialog(
             title = stringResource(Res.string.livetv_auto_backups),
             subtitle = stringResource(Res.string.livetv_auto_backups_subtitle),

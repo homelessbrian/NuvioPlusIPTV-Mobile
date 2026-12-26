@@ -19,6 +19,9 @@ import com.nuvio.app.features.livetv.data.importBackupFile
 import com.nuvio.app.features.livetv.data.liveTvJson
 import com.nuvio.app.features.livetv.data.optJSONObject
 import com.nuvio.app.features.livetv.data.optLong
+import com.nuvio.app.features.livetv.data.optBoolean
+import com.nuvio.app.features.livetv.data.optJSONArray
+import com.nuvio.app.features.livetv.data.strings
 import com.nuvio.app.features.livetv.data.optString
 import com.nuvio.app.features.livetv.data.parseObject
 import com.nuvio.app.features.livetv.data.syncHasSources
@@ -550,6 +553,7 @@ internal object LiveTvDriveSync {
                 if (l == null || r == null) { (l ?: r)?.let { out[k] = it }; return@forEach }
                 runCatching { mergeItems(k, null, l, r) }.getOrNull()?.let { out[k] = it }
             }
+            keepStricterLocks(out, local, remote)
             return JsonObject(out)
         }
         val out = remote.toMutableMap()
@@ -598,6 +602,33 @@ internal object LiveTvDriveSync {
             }
         }
         return JsonObject(out)
+    }
+
+    /**
+     * Combining two setups for the first time never loosens parental controls: a PIN either side
+     * has stays (this device's if both do), groups locked on either stay locked, and adult content
+     * stays locked unless every side with a PIN had that turned off.
+     */
+    private fun keepStricterLocks(out: MutableMap<String, kotlinx.serialization.json.JsonElement>, local: JsonObject, remote: JsonObject) {
+        val sides = listOf(local, remote)
+        val suffixes = sides.flatMap { it.keys }.mapNotNullTo(LinkedHashSet()) { key ->
+            key.replace(PROFILE_SUFFIX, "").takeIf { it == "parental_pin" || it == "locked_groups" }?.let { key.removePrefix(it) }
+        }
+        for (suffix in suffixes) {
+            val pinKey = "parental_pin$suffix"
+            val withPin = sides.filter { !it.optJSONObject(pinKey)?.optString("v").isNullOrBlank() }
+            withPin.firstOrNull()?.let { side -> out[pinKey] = side.getValue(pinKey) }
+            val adultKey = "lock_adult_content$suffix"
+            if (withPin.isNotEmpty() && withPin.any { it.optJSONObject(adultKey)?.optBoolean("v") != false }) {
+                out[adultKey] = buildJsonObject { put("t", "b"); put("v", true) }
+            }
+            val lockedKey = "locked_groups$suffix"
+            val lists = sides.mapNotNull { it.optJSONObject(lockedKey) }
+            if (lists.isNotEmpty()) {
+                val all = lists.flatMapTo(LinkedHashSet()) { it.optJSONArray("v")?.strings().orEmpty() }
+                out[lockedKey] = JsonObject(lists.first() + ("v" to JsonArray(all.map { JsonPrimitive(it) })))
+            }
+        }
     }
 
     private fun withValue(shell: JsonObject, v: String): JsonObject = JsonObject(shell.toMutableMap().apply { this["v"] = JsonPrimitive(v) })
