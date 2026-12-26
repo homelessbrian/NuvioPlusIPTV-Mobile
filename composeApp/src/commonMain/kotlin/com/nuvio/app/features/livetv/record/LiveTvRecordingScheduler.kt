@@ -828,9 +828,11 @@ internal object LiveTvRecordingScheduler {
                             } else LiveTvRecorder.text("\"${s.title}\" was recorded") { getString(Res.string.livetv_rec_schedule_recorded, s.title) })
                         }, seriesId = s.seriesId)
                 }
+                var failed = false
                 val started = mutex.withLock {
                     if (pending !in _schedules.value) return@launch
                     val recording = startRecording()
+                    failed = recording.status == RecordingStatus.FAILED
                     // One live recording per channel: an earlier show's extra time can still be
                     // using it. Keep this one and try again while it can still be recorded.
                     val retry = if (recording.isRecording && recording.programStartMs != s.startMs) {
@@ -845,7 +847,10 @@ internal object LiveTvRecordingScheduler {
                 }
                 if (!started) { LiveTvRecorder.stopServiceIfIdle(); return@launch }
                 if (!matchKeyword) markSeen(s)
-                RecordingNotices.show(LiveTvRecorder.text("Recording \"${s.title}\" on ${channel.name}") { getString(Res.string.livetv_rec_schedule_recording_on, s.title, channel.name) })
+                // A start that failed has already said so: don't replace that notice, and don't stay
+                // on screen as "recording" for it.
+                if (failed) LiveTvRecorder.stopServiceIfIdle()
+                else RecordingNotices.show(LiveTvRecorder.text("Recording \"${s.title}\" on ${channel.name}") { getString(Res.string.livetv_rec_schedule_recording_on, s.title, channel.name) })
                 if (_repeats.value.any { it.id == s.seriesId }) expandRepeats()
                 return@launch
             }
@@ -958,6 +963,8 @@ internal object LiveTvRecordingScheduler {
                     save()
                     arm(wait)
                 }
+                LiveTvRecorder.stopServiceIfIdle()
+            } else if (started.status == RecordingStatus.FAILED) {
                 LiveTvRecorder.stopServiceIfIdle()
             }
         }
