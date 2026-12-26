@@ -38,6 +38,7 @@
     <string name="livetv_ui_calendar">ক্যালেন্ডার</string>
     <string name="livetv_ui_cal_saved_show">%1$s (এই শো) - ভুলতে ট্যাপ করুন</string>
     <string name="livetv_ui_cal_saved_network">%1$s (এই নেটওয়ার্ক) - ভুলতে ট্যাপ করুন</string>
+    <string name="livetv_ui_cal_hidden_unhide">আবার দেখাতে ট্যাপ করুন</string>
     <string name="livetv_ui_off">বন্ধ</string>
     <string name="livetv_ui_channel_count">%1$dটি চ্যানেল</string>
     <string name="livetv_ui_expired">মেয়াদ শেষ</string>

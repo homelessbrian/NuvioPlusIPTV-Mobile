@@ -44,6 +44,7 @@
     <string name="livetv_ui_calendar">Календар</string>
     <string name="livetv_ui_cal_saved_show">%1$s (ця передача) - торкніться, щоб забути</string>
     <string name="livetv_ui_cal_saved_network">%1$s (ця мережа) - торкніться, щоб забути</string>
+    <string name="livetv_ui_cal_hidden_unhide">Торкніться, щоб показати знову</string>
     <string name="livetv_ui_off">Вимк</string>
     <string name="livetv_ui_channel_count">%1$d каналів</string>
     <string name="livetv_ui_expired">Термін дії закінчився</string>

@@ -38,6 +38,7 @@
     <string name="livetv_ui_calendar">Ημερολόγιο</string>
     <string name="livetv_ui_cal_saved_show">%1$s (αυτή η σειρά) - πατήστε για να το ξεχάσετε</string>
     <string name="livetv_ui_cal_saved_network">%1$s (αυτό το δίκτυο) - πατήστε για να το ξεχάσετε</string>
+    <string name="livetv_ui_cal_hidden_unhide">Πατήστε για επανεμφάνιση</string>
     <string name="livetv_ui_off">Ανενεργή</string>
     <string name="livetv_ui_channel_count">%1$d κανάλια</string>
     <string name="livetv_ui_expired">Έληξε</string>

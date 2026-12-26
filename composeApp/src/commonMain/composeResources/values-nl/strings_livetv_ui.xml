@@ -38,6 +38,7 @@
     <string name="livetv_ui_calendar">Kalender</string>
     <string name="livetv_ui_cal_saved_show">%1$s (deze serie) - tik om te vergeten</string>
     <string name="livetv_ui_cal_saved_network">%1$s (dit netwerk) - tik om te vergeten</string>
+    <string name="livetv_ui_cal_hidden_unhide">Tik om weer te tonen</string>
     <string name="livetv_ui_off">Uit</string>
     <string name="livetv_ui_channel_count">%1$d zenders</string>
     <string name="livetv_ui_expired">Verlopen</string>

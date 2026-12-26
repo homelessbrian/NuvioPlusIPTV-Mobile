@@ -38,6 +38,7 @@
     <string name="livetv_ui_calendar">Naptár</string>
     <string name="livetv_ui_cal_saved_show">%1$s (ez a műsor) - koppints az elfelejtéshez</string>
     <string name="livetv_ui_cal_saved_network">%1$s (ez a hálózat) - koppints az elfelejtéshez</string>
+    <string name="livetv_ui_cal_hidden_unhide">Koppintson az elrejtés megszüntetéséhez</string>
     <string name="livetv_ui_off">Ki</string>
     <string name="livetv_ui_channel_count">%1$d csatorna</string>
     <string name="livetv_ui_expired">Lejárt</string>

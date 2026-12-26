@@ -50,6 +50,7 @@
     <string name="livetv_ui_calendar">التقويم</string>
     <string name="livetv_ui_cal_saved_show">%1$s (هذا العرض) - انقر للنسيان</string>
     <string name="livetv_ui_cal_saved_network">%1$s (هذه الشبكة) - انقر للنسيان</string>
+    <string name="livetv_ui_cal_hidden_unhide">اضغط لإلغاء الإخفاء</string>
     <string name="livetv_ui_off">معطّل</string>
     <string name="livetv_ui_channel_count">%1$d قناة</string>
     <string name="livetv_ui_expired">منتهي الصلاحية</string>

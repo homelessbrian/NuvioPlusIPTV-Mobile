@@ -35,6 +35,7 @@
     <string name="livetv_ui_calendar">Lịch</string>
     <string name="livetv_ui_cal_saved_show">%1$s (chương trình này) - nhấn để quên</string>
     <string name="livetv_ui_cal_saved_network">%1$s (mạng này) - nhấn để quên</string>
+    <string name="livetv_ui_cal_hidden_unhide">Nhấn để hiện lại</string>
     <string name="livetv_ui_off">Tắt</string>
     <string name="livetv_ui_channel_count">%1$d kênh</string>
     <string name="livetv_ui_expired">Đã hết hạn</string>

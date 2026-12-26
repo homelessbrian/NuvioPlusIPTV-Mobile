@@ -35,6 +35,7 @@
     <string name="livetv_ui_calendar">Kalender</string>
     <string name="livetv_ui_cal_saved_show">%1$s (acara ini) - ketuk untuk melupakan</string>
     <string name="livetv_ui_cal_saved_network">%1$s (jaringan ini) - ketuk untuk melupakan</string>
+    <string name="livetv_ui_cal_hidden_unhide">Ketuk untuk menampilkan lagi</string>
     <string name="livetv_ui_off">Mati</string>
     <string name="livetv_ui_channel_count">%1$d saluran</string>
     <string name="livetv_ui_expired">Kedaluwarsa</string>

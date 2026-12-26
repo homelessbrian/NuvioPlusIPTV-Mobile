@@ -41,6 +41,7 @@
     <string name="livetv_ui_calendar">Calendar</string>
     <string name="livetv_ui_cal_saved_show">%1$s (acest serial) - atingeți pentru a uita</string>
     <string name="livetv_ui_cal_saved_network">%1$s (această rețea) - atingeți pentru a uita</string>
+    <string name="livetv_ui_cal_hidden_unhide">Atingeți pentru a afișa din nou</string>
     <string name="livetv_ui_off">Oprit</string>
     <string name="livetv_ui_channel_count">%1$d canale</string>
     <string name="livetv_ui_expired">Expirat</string>

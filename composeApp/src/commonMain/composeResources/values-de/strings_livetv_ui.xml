@@ -38,6 +38,7 @@
     <string name="livetv_ui_calendar">Kalender</string>
     <string name="livetv_ui_cal_saved_show">%1$s (diese Sendung) - tippen zum Vergessen</string>
     <string name="livetv_ui_cal_saved_network">%1$s (dieses Netzwerk) - tippen zum Vergessen</string>
+    <string name="livetv_ui_cal_hidden_unhide">Zum Einblenden antippen</string>
     <string name="livetv_ui_off">Aus</string>
     <string name="livetv_ui_channel_count">%1$d Sender</string>
     <string name="livetv_ui_expired">Abgelaufen</string>

@@ -41,6 +41,7 @@
     <string name="livetv_ui_calendar">Kalendar</string>
     <string name="livetv_ui_cal_saved_show">%1$s (ova emisija) - dodirnite za zaboravljanje</string>
     <string name="livetv_ui_cal_saved_network">%1$s (ova mreža) – dodirnite za zaborav</string>
+    <string name="livetv_ui_cal_hidden_unhide">Dodirnite za ponovni prikaz</string>
     <string name="livetv_ui_off">Isključeno</string>
     <string name="livetv_ui_channel_count">%1$d kanala</string>
     <string name="livetv_ui_expired">Isteklo</string>

@@ -38,6 +38,7 @@
     <string name="livetv_ui_calendar">کیلنڈر</string>
     <string name="livetv_ui_cal_saved_show">%1$s (یہ شو) - بھولنے کے لیے ٹیپ کریں</string>
     <string name="livetv_ui_cal_saved_network">%1$s (یہ نیٹ ورک) - بھولنے کے لیے ٹیپ کریں</string>
+    <string name="livetv_ui_cal_hidden_unhide">دوبارہ دکھانے کے لیے ٹیپ کریں</string>
     <string name="livetv_ui_off">بند</string>
     <string name="livetv_ui_channel_count">%1$d چینلز</string>
     <string name="livetv_ui_expired">میعاد ختم</string>

@@ -35,6 +35,7 @@
     <string name="livetv_ui_calendar">カレンダー</string>
     <string name="livetv_ui_cal_saved_show">%1$s（この番組）- タップして忘れる</string>
     <string name="livetv_ui_cal_saved_network">%1$s（このネットワーク）- タップして忘れる</string>
+    <string name="livetv_ui_cal_hidden_unhide">タップして再表示</string>
     <string name="livetv_ui_off">オフ</string>
     <string name="livetv_ui_channel_count">%1$d チャンネル</string>
     <string name="livetv_ui_expired">期限切れ</string>

@@ -1674,6 +1674,11 @@ internal fun LiveTvSettingsBody(
         }
 
         run {
+            val hidden by remember { CalendarRepository.ensureLoaded(); CalendarRepository.hidden }.collectAsStateWithLifecycle()
+            CalendarHiddenShows(hidden, isTablet, onUnhide = CalendarRepository::unhide)
+        }
+
+        run {
             val picks by CalendarRepository.channelPicks.collectAsStateWithLifecycle()
             val channelCount by LiveTvRepository.channels.collectAsStateWithLifecycle()
             val savedList = remember(picks, channelCount) { CalendarRepository.savedChannels() }

@@ -41,6 +41,7 @@
     <string name="livetv_ui_calendar">לוח שנה</string>
     <string name="livetv_ui_cal_saved_show">%1$s (תוכנית זו) - יש להקיש כדי לשכוח</string>
     <string name="livetv_ui_cal_saved_network">%1$s (רשת זו) - יש להקיש כדי לשכוח</string>
+    <string name="livetv_ui_cal_hidden_unhide">יש להקיש לביטול ההסתרה</string>
     <string name="livetv_ui_off">כבוי</string>
     <string name="livetv_ui_channel_count">%1$d ערוצים</string>
     <string name="livetv_ui_expired">פג תוקף</string>
