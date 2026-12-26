@@ -250,7 +250,7 @@
     <string name="livetv_clean_vod_group_names_description">استخدم كلمات تنظيف أسماء القنوات نفسها لمجموعات الأفلام والمسلسلات. تُعيّن الكلمات في تطبيق التلفزيون وتُزامَن. تحتفظ مجموعاتك المعاد تسميتها بأسمائها.</string>
     <string name="livetv_hide_stray_entries">إخفاء الإدخالات الشاذة</string>
     <string name="livetv_hide_stray_entries_description">يستبعد البقايا الغريبة التي يضيفها بعض المزوّدين إلى قوائم التشغيل الخاصة بهم، مثل حلقة برنامج موجودة في مجموعة خاصة بها من عنصر واحد. لا تُخفى القنوات الحقيقية أبدًا</string>
-    <string name="livetv_clean_group_names_description">إزالة كلمات تنظيف أسماء القنوات (المعيّنة في تطبيق التلفزيون) من أسماء المجموعات أيضًا، مثل "| NL | Sports"</string>
+    <string name="livetv_clean_group_names_description">إزالة كلمات تنظيف أسماء القنوات (المعيّنة في تطبيق التلفزيون) من أسماء المجموعات أيضًا، مثل ⁦"| NL | Sports"⁩</string>
     <string name="livetv_time_shifts_note">تُعيّن إزاحات وقت المشاهدة اللاحقة والدليل لكل قائمة تشغيل ودليل: اضغط على واحد ضمن قوائم التشغيل أو الأدلة لتغييره.</string>
     <string name="livetv_on_demand">عند الطلب</string>
     <string name="livetv_vod_movies">أفلام</string>

@@ -242,7 +242,7 @@
     <string name="livetv_clean_vod_group_names_description">فلم اور سیریز گروپس کے لیے وہی Channel Name Cleanup الفاظ استعمال کریں۔ الفاظ TV ایپ میں رکھے جاتے ہیں اور ہم وقت ہوتے ہیں۔ آپ کے بدلے ہوئے گروپس کے نام برقرار رہتے ہیں۔</string>
     <string name="livetv_hide_stray_entries">بکھری اندراجات چھپائیں</string>
     <string name="livetv_hide_stray_entries_description">کچھ فراہم کنندگان کی پلے لسٹس میں شامل عجیب بچے کھچے اندراجات چھوڑ دیتا ہے، جیسے کوئی قسط اپنے اکیلے ایک آئٹم والے گروپ میں۔ اصل چینلز کبھی نہیں چھپائے جاتے</string>
-    <string name="livetv_clean_group_names_description">Channel Name Cleanup الفاظ (TV ایپ میں رکھے گئے) گروپ کے ناموں سے بھی ہٹا دیں، جیسے "| NL | Sports"</string>
+    <string name="livetv_clean_group_names_description">Channel Name Cleanup الفاظ (TV ایپ میں رکھے گئے) گروپ کے ناموں سے بھی ہٹا دیں، جیسے ⁦"| NL | Sports"⁩</string>
     <string name="livetv_time_shifts_note">کیچ اپ اور گائیڈ وقت کی تبدیلیاں ہر پلے لسٹ اور گائیڈ کے لیے رکھی جاتی ہیں: بدلنے کے لیے پلے لسٹس یا گائیڈز کے تحت کسی پر ٹیپ کریں۔</string>
     <string name="livetv_on_demand">آن ڈیمانڈ</string>
     <string name="livetv_vod_movies">فلمیں</string>

@@ -1426,7 +1426,7 @@ internal fun LiveTvSettingsBody(
                     title = stringResource(Res.string.livetv_vod_default_sort),
                     description = stringResource(Res.string.livetv_vod_default_sort_description),
                     isTablet = isTablet,
-                    trailingContent = { ValueLabel((VodSort.parse(settings.vodDefaultSort) ?: VodSort.DEFAULT).label) },
+                    trailingContent = { ValueLabel(stringResource((VodSort.parse(settings.vodDefaultSort) ?: VodSort.DEFAULT).labelRes)) },
                     onClick = { dialog = LiveDialog.VodDefaultSort },
                 )
                 SettingsGroupDivider(isTablet = isTablet)
