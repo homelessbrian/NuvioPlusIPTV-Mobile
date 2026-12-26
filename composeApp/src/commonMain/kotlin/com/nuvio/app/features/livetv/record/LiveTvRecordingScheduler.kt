@@ -387,6 +387,16 @@ internal object LiveTvRecordingScheduler {
             guideStartMs = guideStartMs ?: 0L,
         )
         if (startImmediately && !useCatchup && now >= program.startMs) {
+            // An earlier show's extra time can still be using the channel: wait for it, as a
+            // scheduled recording does.
+            val active = LiveTvRecorder.activeFor(channel.key)
+            if (active != null && active.programStartMs != program.startMs) {
+                val retryAt = minOf(program.stopMs, maxOf(active.stopAtMs, now + QUEUE_WAIT_MS))
+                val whenText = com.nuvio.app.core.format.formatLocalDateTime(program.startMs)
+                return s.copy(nextTryMs = retryAt) to LiveTvRecorder.text("Set to record \"$title\" ($whenText)") {
+                    getString(Res.string.livetv_rec_schedule_set, title, whenText)
+                }
+            }
             scope.launch {
                 immediateStartLock.withLock {
                     if (LiveTvRecorder.activeFor(channel.key) != null) return@withLock
@@ -792,7 +802,8 @@ internal object LiveTvRecordingScheduler {
     /** An alarm went off (or a time already passed): start the recording or the download. */
     fun fire(id: String) {
         scope.launch {
-            if (!loadedOnce) load()
+            // Always: it waits for a read of the saved schedules that's still going on.
+            load()
             val pending = _schedules.value.firstOrNull { it.id == id } ?: run { LiveTvRecorder.stopServiceIfIdle(); return@launch }
             val s = resolveGuide(pending)
             if (_schedules.value.none { it == pending }) return@launch
