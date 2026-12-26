@@ -380,6 +380,13 @@ fun LiveTvGuideScreen(
     // Jump to now only on first open; coming back from a channel keeps the guide where it was.
     var jumpedToNow by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { if (!jumpedToNow) { jumpedToNow = true; jumpToNow() } }
+    // The grid's start moves each hour: scroll by the same amount, so the times on screen stay put.
+    var scrolledFor by rememberSaveable { mutableStateOf(gridStart) }
+    LaunchedEffect(gridStart) {
+        val moved = gridStart - scrolledFor
+        scrolledFor = gridStart
+        if (moved != 0L) hScroll.scrollTo((hScroll.value - (moved * pxPerMs()).toInt()).coerceAtLeast(0))
+    }
 
     LaunchedEffect(channels, gridStart, gridEnd, generation, now / HOUR_MS) {
         snapshotFlow {
