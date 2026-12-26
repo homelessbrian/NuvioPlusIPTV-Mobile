@@ -13,6 +13,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.ui.graphics.compositeOver
@@ -181,7 +182,7 @@ fun LiveTvGuideScreen(
     val playlists by LiveTvPreferences.playlists.collectAsStateWithLifecycle()
     val renameSources = remember(playlists) { playlists.associateBy { it.id } }
     val savedPlaylist by PlaylistFilter.selected.collectAsStateWithLifecycle()
-    val allSections = remember(state.sections) { state.sections.filter { it.channels.isNotEmpty() } }
+    val allSections = remember(state.sections) { state.sections.filter { it.channels.isNotEmpty() || it.group.locked } }
     val playlistGroupCounts = remember(allSections, playlists) {
         playlists.mapNotNull { p ->
             val n = allSections.count { it.group.sourceId == p.id }
@@ -195,17 +196,20 @@ fun LiveTvGuideScreen(
     val sections = if (playlistId == null) allSections else allSections.filter { it.group.sourceId == null || it.group.sourceId == playlistId }
     // Saved, so backing out of a channel returns to the same group and spot in the guide.
     val profile by LiveTvPreferences.activeProfile.collectAsStateWithLifecycle()
-    val allowAll = settings.showAllChannelsGroup || sections.isEmpty()
+    // A locked group has its button, but is never the one showing.
+    val openSections = sections.filterNot { it.group.locked }
+    var unlockGroup by remember { mutableStateOf<ChannelGroup?>(null) }
+    val allowAll = settings.showAllChannelsGroup || openSections.isEmpty()
     var groupChoice by rememberSaveable(profile) {
         mutableStateOf(LiveTvPreferences.currentUserState().lastGroupId.takeIf { settings.rememberLastGroup })
     }
-    val selectedGroupId = if (sections.isEmpty()) ChannelGroup.ALL else
+    val selectedGroupId = if (openSections.isEmpty()) ChannelGroup.ALL else
         groupChoice.takeUnless { it == ChannelGroup.ALL && !allowAll }
     fun selectGroup(id: String) {
         groupChoice = id
         if (settings.rememberLastGroup) LiveTvPreferences.setLastGroup(id)
     }
-    val selected = sections.firstOrNull { it.group.id == selectedGroupId } ?: sections.firstOrNull()
+    val selected = openSections.firstOrNull { it.group.id == selectedGroupId } ?: openSections.firstOrNull()
     var searching by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     // Back from search: closes it, back to the group you were in (not out of Live TV).
@@ -221,6 +225,10 @@ fun LiveTvGuideScreen(
         searching && query.isNotBlank() && found != null -> found
         selectedGroupId == ChannelGroup.ALL -> remember(state, playlistChannels) { state.guideRows(playlistChannels) }
         else -> selected?.channels.orEmpty()
+    }
+
+    unlockGroup?.let { g ->
+        UnlockGroupDialog(g.id, g.title, onDismiss = { unlockGroup = null }, onUnlocked = { selectGroup(g.id) })
     }
 
     var showFilters by rememberSaveable { mutableStateOf(false) }
@@ -490,7 +498,8 @@ fun LiveTvGuideScreen(
             if (!searching) items(sections.size) { i ->
                 val s = sections[i]
                 GroupPill(s.group, showCount = settings.showGroupCounts, selected = !searchingNow && selected?.group?.id == s.group.id && selectedGroupId != ChannelGroup.ALL) {
-                    selectGroup(s.group.id); searching = false; query = ""
+                    if (s.group.locked) unlockGroup = s.group
+                    else { selectGroup(s.group.id); searching = false; query = "" }
                 }
             }
             if (!searching && allowAll) item {
@@ -898,7 +907,8 @@ private fun GroupPill(group: ChannelGroup, selected: Boolean, showCount: Boolean
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6),
     ) {
         val color = if (selected) tokens.colors.onAccent else tokens.colors.textSecondary
-        Text(if (showCount) group.title + " · " + group.count else group.title, style = MaterialTheme.typography.labelLarge, color = color, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1)
+        if (group.locked) Icon(Icons.Filled.Lock, contentDescription = null, tint = color, modifier = Modifier.size(14.dp))
+        Text(if (showCount && !group.locked) group.title + " · " + group.count else group.title, style = MaterialTheme.typography.labelLarge, color = color, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1)
     }
 }
 
