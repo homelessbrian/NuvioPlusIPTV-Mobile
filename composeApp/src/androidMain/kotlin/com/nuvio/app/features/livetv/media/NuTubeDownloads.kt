@@ -119,14 +119,47 @@ object NuTubeDownloads {
     internal val status = MutableStateFlow<Transfer?>(null)
     internal val revision = MutableStateFlow(0L)
 
-    internal fun directory(context: Context, profile: Int) = File(context.noBackupFilesDir, "nutube/$profile")
+    /**
+     * Where finished videos are kept: one place for every profile, like films and shows. Earlier
+     * versions kept a folder per profile; those are moved in the first time they're seen.
+     */
+    internal fun directory(context: Context, @Suppress("UNUSED_PARAMETER") profile: Int): File = synchronized(folders) {
+        val root = File(context.noBackupFilesDir, "nutube")
+        File(root, "shared").also { merge(root, it) }
+    }
+
+    private val folders = Any()
+
+    private fun merge(root: File, shared: File) {
+        val old = root.listFiles().orEmpty().filter { it.isDirectory && it.name.toIntOrNull() != null }
+            .sortedBy { it.name.toInt() }
+        if (old.isEmpty() || !(shared.isDirectory || shared.mkdirs())) return
+        for (dir in old) {
+            val ids = dir.listFiles().orEmpty().filter { it.extension == "mp4" || it.extension == "info" }
+                .map { it.nameWithoutExtension }.distinct()
+            for (id in ids) {
+                val mine = listOf("$id.mp4", "$id.json", "$id.info").map { File(dir, it) }.filter { it.exists() }
+                // The same video saved twice is kept once; a copy inside the app beats a bare record of one.
+                val keep = File(shared, "$id.mp4").exists() ||
+                    (File(shared, "$id.info").exists() && mine.none { it.extension == "mp4" })
+                if (keep) mine.forEach { it.delete() }
+                else {
+                    File(shared, "$id.info").delete()
+                    mine.forEach { it.renameTo(File(shared, it.name)) }
+                }
+            }
+            dir.listFiles().orEmpty().filter { it.extension != "mp4" && it.extension != "info" && it.extension != "json" }
+                .forEach { it.delete() }
+            dir.delete()
+        }
+    }
     internal fun file(dir: File, clip: Clip): File {
         require(VideoLibrary.id(clip.id) == clip.id)
         return File(dir, clip.id + ".mp4")
     }
     private fun info(dir: File, id: String) = File(dir, "$id.info")
 
-    /** Finished videos of a profile, newest first: files in the app, then files saved to a folder. */
+    /** Finished videos, newest first: files in the app, then files saved to a folder. */
     internal fun saved(context: Context, profile: Int): List<SavedVideo> {
         val dir = directory(context, profile)
         val ids = dir.listFiles().orEmpty().mapNotNull { f ->
@@ -160,7 +193,7 @@ object NuTubeDownloads {
                 .getOrNull() ?: Clip(id, id)
         }.distinctBy { it.id }
 
-    /** The finished file of [clip] in this profile, or null. */
+    /** The finished file of [clip], or null. */
     internal fun localUri(context: Context, profile: Int, clip: Clip): Uri? =
         saved(context, profile).firstOrNull { it.clip.id == clip.id }?.uri
 

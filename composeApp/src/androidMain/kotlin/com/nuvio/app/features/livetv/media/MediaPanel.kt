@@ -55,7 +55,8 @@ internal fun installMediaPages(app: Context) {
             app.getSharedPreferences("music_library_$id", 0).edit().clear().apply()
             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
                 clearLinkedMedia(app, id)
-                NuTubeDownloads.directory(app, id).listFiles()?.forEach { it.delete() }
+                // Downloads belong to the phone: a removed profile's older folder is moved in, not deleted.
+                NuTubeDownloads.directory(app, id)
                 ProtectedProfilePreferences(app, "media_sources", "nuvio.media_sources").write(id, null)
             }
         }

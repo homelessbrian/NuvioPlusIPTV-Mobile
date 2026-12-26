@@ -86,4 +86,14 @@ class NuTubeDownloadServiceTest {
         shadowOf(Looper.getMainLooper()).idle()
         assertSame(retry, NuTubeDownloads.status.value)
     }
+
+    @Test fun videosSavedByAnyProfileShowInEveryProfile() {
+        val old = java.io.File(app.noBackupFilesDir, "nutube/2").apply { mkdirs() }
+        java.io.File(old, "${clip.id}.mp4").writeBytes(byteArrayOf(4, 5))
+
+        assertEquals(listOf(clip.id), NuTubeDownloads.saved(app, 1).map { it.clip.id })
+        assertFalse(old.exists())
+        assertTrue(NuTubeDownloads.remove(app, 1, clip.id))
+        assertTrue(NuTubeDownloads.saved(app, 2).isEmpty())
+    }
 }
