@@ -222,6 +222,12 @@ private fun PlayerScreenRuntime.switchToCaptionsWithText() {
 internal fun PlayerScreenRuntime.RenderLiveTvChannels() {
     com.nuvio.app.features.livetv.ui.sports.PlaybackScores()
     if (!isLiveTv) return
+    // Headphones pulled out or Bluetooth lost: pause, rather than carry on over the speaker.
+    OnAudioBecomingNoisy {
+        cancelLiveEndReconnect()
+        shouldPlay = false
+        playerController?.pause()
+    }
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
     LaunchedEffect(settings.autoReconnect, shouldPlay) {
         if (!settings.autoReconnect || !shouldPlay) cancelLiveEndReconnect()
