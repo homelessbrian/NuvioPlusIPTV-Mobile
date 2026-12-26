@@ -297,7 +297,8 @@ internal actual object LiveTvFiles {
     actual fun <T> readChunks(dir: String, name: String, block: (Sequence<String>) -> T): T? {
         val f = file(dir, name)
         if (!f.isFile) return null
-        return InputStreamReader(open(f), Charsets.UTF_8).use { reader ->
+        val input = BufferedInputStream(open(f))
+        return InputStreamReader(input, declaredCharset(input)).use { reader ->
             val buf = CharArray(256 * 1024)
             val seq = generateSequence {
                 val n = reader.read(buf)
