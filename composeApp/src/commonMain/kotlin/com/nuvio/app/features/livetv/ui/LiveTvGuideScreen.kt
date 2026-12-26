@@ -1031,7 +1031,7 @@ internal fun ProgramDetailsDialog(
     val schedules by remember { LiveTvRecordingScheduler.start(); LiveTvRecordingScheduler.schedules }.collectAsStateWithLifecycle()
     val scheduled = remember(schedules, program) { LiveTvRecordingScheduler.isScheduled(channel.key, program) }
     val user by LiveTvPreferences.userState.collectAsStateWithLifecycle()
-    val reminded = remember(user.reminders, program) { user.reminders.any { it.channelKey == channel.key && it.startMs == program.startMs } }
+    val reminded = remember(user.reminders, program) { LiveTvReminders.isSet(channel.key, program.startMs) }
     val upcoming = !fromSchedule && program.startMs > now
     val calendarBell = rememberCalendarLiveBell(full, channel, enabled = !fromSchedule)
     // Record: a show still to come or on now; a past show too when the channel keeps it in catch-up.
