@@ -38,6 +38,7 @@
     <string name="livetv_ui_calendar">Calendar</string>
     <string name="livetv_ui_cal_saved_show">%1$s (இந்த நிகழ்ச்சி) - மறக்க தட்டவும்</string>
     <string name="livetv_ui_cal_saved_network">%1$s (இந்த நெட்வொர்க்) - மறக்க தட்டவும்</string>
+    <string name="livetv_ui_cal_hidden_unhide">மீண்டும் காட்டத் தட்டவும்</string>
     <string name="livetv_ui_off">அணை</string>
     <string name="livetv_ui_channel_count">%1$d சேனல்கள்</string>
     <string name="livetv_ui_expired">காலாவதியானது</string>

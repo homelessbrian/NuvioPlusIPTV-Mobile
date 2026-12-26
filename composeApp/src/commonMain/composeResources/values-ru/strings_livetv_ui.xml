@@ -44,6 +44,7 @@
     <string name="livetv_ui_calendar">Календарь</string>
     <string name="livetv_ui_cal_saved_show">%1$s (этот сериал) — нажмите, чтобы забыть</string>
     <string name="livetv_ui_cal_saved_network">%1$s (эта сеть) — нажмите, чтобы забыть</string>
+    <string name="livetv_ui_cal_hidden_unhide">Нажмите, чтобы показать снова</string>
     <string name="livetv_ui_off">Выкл</string>
     <string name="livetv_ui_channel_count">%1$d каналов</string>
     <string name="livetv_ui_expired">Срок истек</string>

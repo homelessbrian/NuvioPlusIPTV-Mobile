@@ -104,7 +104,15 @@
     <string name="livetv_import_confirm_action">Importer</string>
     <string name="livetv_import_unknown_device">un appareil inconnu</string>
     <string name="livetv_import_unknown_date">date inconnue</string>
-    <string name="livetv_import_done">%1$d playlists et %2$d guides TV importés. Les chaînes et les programmes sont en cours de téléchargement.</string>
+    <string name="livetv_import_done">Importation terminée : %1$s et %2$s. Les chaînes et les programmes sont en cours de téléchargement.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlists</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="one">%1$d guide TV</item>
+        <item quantity="other">%1$d guides TV</item>
+    </plurals>
     <string name="livetv_export_done">Fichier de sauvegarde enregistré.</string>
     <string name="livetv_file_error_not_backup">Ce fichier n’est pas une sauvegarde TV en direct de Nuvio.</string>
     <string name="livetv_file_error_newer">Cette sauvegarde a été créée par une version plus récente de l’app. Mettez l’app à jour et réessayez.</string>
@@ -502,6 +510,7 @@
     <string name="livetv_reminder_lead_description">Combien de temps avant le début d’un programme sa notification arrive ; Ouvrir lance la chaîne</string>
     <string name="livetv_reminder_lead_at_start">Au début</string>
     <string name="livetv_reminder_lead_minutes">%1$d minutes avant</string>
+    <string name="livetv_reminder_lead_one_minute">1 minute avant</string>
     <string name="livetv_manage">Gérer</string>
     <string name="livetv_manage_menu">Gérer les groupes et les chaînes</string>
     <string name="livetv_manage_groups">Groupes</string>
@@ -531,4 +540,6 @@
     <string name="livetv_fix_match_rec_scope">Utilisé pour tous les enregistrements de ce programme, maintenant et plus tard</string>
     <string name="livetv_fix_match_vod_scope">Son affiche, ses détails et ce qu’il ouvre</string>
     <string name="livetv_fix_match_guide_scope">Utilisé partout où ce titre est diffusé, sur toutes les chaînes, et pour ses enregistrements</string>
+    <string name="livetv_action_rename_group">Renommer le groupe</string>
+    <string name="livetv_rename_group_hint">Nom du groupe</string>
 </resources>

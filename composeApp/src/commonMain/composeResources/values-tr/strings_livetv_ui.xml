@@ -38,6 +38,7 @@
     <string name="livetv_ui_calendar">Takvim</string>
     <string name="livetv_ui_cal_saved_show">%1$s (bu dizi) - unutmak için dokun</string>
     <string name="livetv_ui_cal_saved_network">%1$s (bu ağ) - unutmak için dokun</string>
+    <string name="livetv_ui_cal_hidden_unhide">Yeniden göstermek için dokunun</string>
     <string name="livetv_ui_off">Kapalı</string>
     <string name="livetv_ui_channel_count">%1$d kanal</string>
     <string name="livetv_ui_expired">Süresi doldu</string>

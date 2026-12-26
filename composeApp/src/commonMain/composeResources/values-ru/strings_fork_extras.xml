@@ -129,7 +129,19 @@
     <string name="livetv_import_confirm_action">Импорт</string>
     <string name="livetv_import_unknown_device">неизвестное устройство</string>
     <string name="livetv_import_unknown_date">дата неизвестна</string>
-    <string name="livetv_import_done">Импортировано: %1$d плейлистов и %2$d телегидов. Каналы и программы загружаются.</string>
+    <string name="livetv_import_done">Импортировано: %1$s и %2$s. Каналы и программы загружаются.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="one">%1$d плейлист</item>
+        <item quantity="few">%1$d плейлиста</item>
+        <item quantity="many">%1$d плейлистов</item>
+        <item quantity="other">%1$d плейлиста</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="one">%1$d телегид</item>
+        <item quantity="few">%1$d телегида</item>
+        <item quantity="many">%1$d телегидов</item>
+        <item quantity="other">%1$d телегида</item>
+    </plurals>
     <string name="livetv_export_done">Файл резервной копии сохранен.</string>
     <string name="livetv_file_error_not_backup">Этот файл не является резервной копией «Прямой эфир» Nuvio.</string>
     <string name="livetv_file_error_newer">Эта резервная копия создана более новой версией приложения. Обновите приложение и попробуйте ещё раз.</string>
@@ -545,6 +557,7 @@
     <string name="livetv_reminder_lead_description">За сколько до начала шоу приходит уведомление; «Открыть» включает канал</string>
     <string name="livetv_reminder_lead_at_start">В начале</string>
     <string name="livetv_reminder_lead_minutes">За %1$d минут</string>
+    <string name="livetv_reminder_lead_one_minute">За 1 минуту</string>
     <string name="livetv_manage">Управление</string>
     <string name="livetv_manage_menu">Управление группами и каналами</string>
     <string name="livetv_manage_groups">Группы</string>
@@ -605,4 +618,6 @@
     <string name="livetv_network_location_home">Главная</string>
     <string name="livetv_network_location_away">Вне дома</string>
     <string name="livetv_fix_match_guide_scope">Используется везде, где идёт это название, на всех каналах, и для его записей</string>
+    <string name="livetv_action_rename_group">Переименовать группу</string>
+    <string name="livetv_rename_group_hint">Название группы</string>
 </resources>

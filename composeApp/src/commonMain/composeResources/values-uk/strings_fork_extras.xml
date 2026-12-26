@@ -129,7 +129,19 @@
     <string name="livetv_import_confirm_action">Імпорт</string>
     <string name="livetv_import_unknown_device">невідомий пристрій</string>
     <string name="livetv_import_unknown_date">дата невідома</string>
-    <string name="livetv_import_done">Імпортовано %1$d плейлистів і %2$d телегідів. Канали й програми передач завантажуються.</string>
+    <string name="livetv_import_done">Імпортовано: %1$s і %2$s. Канали й програми передач завантажуються.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="one">%1$d плейлист</item>
+        <item quantity="few">%1$d плейлисти</item>
+        <item quantity="many">%1$d плейлистів</item>
+        <item quantity="other">%1$d плейлиста</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="one">%1$d телегід</item>
+        <item quantity="few">%1$d телегіди</item>
+        <item quantity="many">%1$d телегідів</item>
+        <item quantity="other">%1$d телегіда</item>
+    </plurals>
     <string name="livetv_export_done">Файл резервної копії збережено.</string>
     <string name="livetv_file_error_not_backup">Цей файл не є резервною копією Nuvio «Пряме ТБ».</string>
     <string name="livetv_file_error_newer">Цю резервну копію створено новішою версією застосунку. Оновіть застосунок і спробуйте ще раз.</string>
@@ -545,6 +557,7 @@
     <string name="livetv_reminder_lead_description">За який час до початку передачі надходить її сповіщення; «Відкрити» відтворює канал</string>
     <string name="livetv_reminder_lead_at_start">На початку</string>
     <string name="livetv_reminder_lead_minutes">За %1$d хвилин</string>
+    <string name="livetv_reminder_lead_one_minute">За 1 хвилину</string>
     <string name="livetv_manage">Керувати</string>
     <string name="livetv_manage_menu">Керувати групами та каналами</string>
     <string name="livetv_manage_groups">Групи</string>
@@ -605,4 +618,6 @@
     <string name="livetv_network_location_home">Головна</string>
     <string name="livetv_network_location_away">Віддалена</string>
     <string name="livetv_fix_match_guide_scope">Використовується скрізь, де йде ця назва, на всіх каналах, і для її записів</string>
+    <string name="livetv_action_rename_group">Перейменувати групу</string>
+    <string name="livetv_rename_group_hint">Назва групи</string>
 </resources>

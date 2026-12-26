@@ -44,6 +44,7 @@
     <string name="livetv_ui_calendar">Kalendář</string>
     <string name="livetv_ui_cal_saved_show">%1$s (tento pořad) - klepnutím zapomenete</string>
     <string name="livetv_ui_cal_saved_network">%1$s (tato síť) – klepnutím zapomenete</string>
+    <string name="livetv_ui_cal_hidden_unhide">Klepnutím zrušíte skrytí</string>
     <string name="livetv_ui_off">Vypnuto</string>
     <string name="livetv_ui_channel_count">%1$d kanálů</string>
     <string name="livetv_ui_expired">Vypršelo</string>

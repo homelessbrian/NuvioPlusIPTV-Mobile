@@ -129,7 +129,13 @@
     <string name="livetv_import_confirm_action">インポート</string>
     <string name="livetv_import_unknown_device">不明な端末</string>
     <string name="livetv_import_unknown_date">日付不明</string>
-    <string name="livetv_import_done">%1$d件のプレイリストと%2$d件の番組表をインポートしました。チャンネルと番組情報をダウンロードしています。</string>
+    <string name="livetv_import_done">%1$sと%2$sをインポートしました。チャンネルと番組情報をダウンロードしています。</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="other">%1$d件のプレイリスト</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="other">%1$d件の番組表</item>
+    </plurals>
     <string name="livetv_export_done">バックアップファイルを保存しました。</string>
     <string name="livetv_file_error_not_backup">そのファイルはNuvio ライブTVのバックアップではありません。</string>
     <string name="livetv_file_error_newer">そのバックアップはより新しいバージョンのアプリで作成されました。アプリを更新してからもう一度お試しください。</string>
@@ -545,6 +551,7 @@
     <string name="livetv_reminder_lead_description">番組開始のどれくらい前に通知するか。「開く」でチャンネルを再生</string>
     <string name="livetv_reminder_lead_at_start">開始時</string>
     <string name="livetv_reminder_lead_minutes">%1$d分前</string>
+    <string name="livetv_reminder_lead_one_minute">1分前</string>
     <string name="livetv_manage">管理</string>
     <string name="livetv_manage_menu">グループとチャンネルを管理</string>
     <string name="livetv_manage_groups">グループ</string>
@@ -599,4 +606,6 @@
     <string name="livetv_network_location_home">ホーム</string>
     <string name="livetv_network_location_away">外出先</string>
     <string name="livetv_fix_match_guide_scope">このタイトルが放送されるすべてのチャンネルと、その録画に使用</string>
+    <string name="livetv_action_rename_group">グループ名を変更</string>
+    <string name="livetv_rename_group_hint">グループ名</string>
 </resources>

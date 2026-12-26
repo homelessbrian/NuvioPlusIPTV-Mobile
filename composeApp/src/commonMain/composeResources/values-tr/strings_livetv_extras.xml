@@ -292,7 +292,8 @@
     <string name="livetv_rec_problem_connection_open_failed">Kayıt bağlantısı açılamadı</string>
     <string name="livetv_rec_dir_not_owned">Kayıt dizini bu cihaza ait değil</string>
     <string name="livetv_rec_prepare_before_playback">Oynatmadan önce bu kaydı hazırla</string>
-    <string name="livetv_manage_your_group">"Grubun"</string>
+    <string name="livetv_manage_your_group">Grubun</string>
+    <string name="livetv_delete_group_message">Yalnızca grup kaldırılır. Kanalları, favoriler ve kayıtlar kalır.</string>
     <string name="livetv_sports_playoff_line">Playoff çizgisi</string>
     <string name="livetv_sports_playoffs">Playofflar</string>
     <string name="livetv_sports_play_in">Play-in</string>

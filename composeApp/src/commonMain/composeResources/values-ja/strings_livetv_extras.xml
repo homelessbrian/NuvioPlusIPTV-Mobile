@@ -33,8 +33,9 @@
     <string name="livetv_status_restoring">復元中…</string>
     <string name="livetv_od_quality_standard">標準</string>
     <string name="livetv_od_other_category">その他</string>
-    <string name="livetv_manage_your_group">"マイグループ"</string>
-    <string name="livetv_reminder_starting_now">"まもなく開始"</string>
+    <string name="livetv_manage_your_group">マイグループ</string>
+    <string name="livetv_delete_group_message">削除されるのはグループだけです。チャンネル、お気に入り、録画は残ります。</string>
+    <string name="livetv_reminder_starting_now">まもなく開始</string>
     <string name="livetv_sports_live_scores_stop">停止</string>
     <string name="livetv_files_provider_timeout">プロバイダーの応答に時間がかかりすぎました（タイムアウト）。混雑している可能性があります。後でもう一度お試しください。</string>
     <string name="livetv_calendar_tag_new">新規</string>

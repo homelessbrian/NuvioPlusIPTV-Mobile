@@ -129,7 +129,15 @@
     <string name="livetv_import_confirm_action">இறக்குமதி</string>
     <string name="livetv_import_unknown_device">அறியப்படாத சாதனம்</string>
     <string name="livetv_import_unknown_date">தேதி தெரியவில்லை</string>
-    <string name="livetv_import_done">%1$d பிளேலிஸ்ட்களும் %2$d டிவி வழிகாட்டிகளும் இறக்குமதி செய்யப்பட்டன. சேனல்களும் பட்டியல்களும் பதிவிறக்கப்படுகின்றன.</string>
+    <string name="livetv_import_done">%1$s, %2$s இறக்குமதி செய்யப்பட்டன. சேனல்களும் பட்டியல்களும் பதிவிறக்கப்படுகின்றன.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="one">%1$d பிளேலிஸ்ட்</item>
+        <item quantity="other">%1$d பிளேலிஸ்ட்கள்</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="one">%1$d டிவி வழிகாட்டி</item>
+        <item quantity="other">%1$d டிவி வழிகாட்டிகள்</item>
+    </plurals>
     <string name="livetv_export_done">காப்புப்பிரதி கோப்பு சேமிக்கப்பட்டது.</string>
     <string name="livetv_file_error_not_backup">அந்தக் கோப்பு Nuvio நேரலை TV காப்புப்பிரதி அல்ல.</string>
     <string name="livetv_file_error_newer">அந்தக் காப்புப்பிரதி ஆப்பின் புதிய பதிப்பால் உருவாக்கப்பட்டது. ஆப்பைப் புதுப்பித்து மீண்டும் முயற்சிக்கவும்.</string>
@@ -545,6 +553,7 @@
     <string name="livetv_reminder_lead_description">நிகழ்ச்சி தொடங்குவதற்கு எவ்வளவு நேரம் முன் அதன் அறிவிப்பு வரும்; திற என்பது சேனலை இயக்கும்</string>
     <string name="livetv_reminder_lead_at_start">தொடக்கத்தில்</string>
     <string name="livetv_reminder_lead_minutes">%1$d நிமிடங்கள் முன்</string>
+    <string name="livetv_reminder_lead_one_minute">1 நிமிடம் முன்</string>
     <string name="livetv_manage">நிர்வகிக்கவும்</string>
     <string name="livetv_manage_menu">குழுக்களையும் சேனல்களையும் நிர்வகிக்கவும்</string>
     <string name="livetv_manage_groups">குழுக்கள்</string>
@@ -601,4 +610,6 @@
     <string name="livetv_network_location_home">முகப்பு</string>
     <string name="livetv_network_location_away">வெளியே</string>
     <string name="livetv_fix_match_guide_scope">இந்தத் தலைப்பு ஒளிபரப்பாகும் எல்லா இடங்களிலும், ஒவ்வொரு சேனலிலும், அதன் பதிவுகளுக்கும் பயன்படுத்தப்படும்</string>
+    <string name="livetv_action_rename_group">குழுவின் பெயரை மாற்று</string>
+    <string name="livetv_rename_group_hint">குழுவின் பெயர்</string>
 </resources>

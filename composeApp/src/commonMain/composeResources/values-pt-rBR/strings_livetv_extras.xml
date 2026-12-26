@@ -292,7 +292,8 @@
     <string name="livetv_rec_problem_connection_open_failed">Não foi possível abrir a conexão de gravação</string>
     <string name="livetv_rec_dir_not_owned">O diretório de gravação não pertence a este dispositivo</string>
     <string name="livetv_rec_prepare_before_playback">Prepare esta gravação antes da reprodução</string>
-    <string name="livetv_manage_your_group">"Seu grupo"</string>
+    <string name="livetv_manage_your_group">Seu grupo</string>
+    <string name="livetv_delete_group_message">Só o grupo é removido. Os canais, favoritos e gravações continuam.</string>
     <string name="livetv_sports_playoff_line">Linha dos playoffs</string>
     <string name="livetv_sports_playoffs">Playoffs</string>
     <string name="livetv_sports_play_in">Play-In</string>

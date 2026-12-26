@@ -61,6 +61,7 @@
     <string name="livetv_ui_calendar">日曆</string>
     <string name="livetv_ui_cal_saved_show">%1$s（此節目）- 點按以忘記</string>
     <string name="livetv_ui_cal_saved_network">%1$s（此電視網）- 點按以忘記</string>
+    <string name="livetv_ui_cal_hidden_unhide">輕觸即可取消隱藏</string>
     <string name="livetv_ui_channel_count">%1$d 個頻道</string>
     <string name="livetv_ui_expired">已過期</string>
     <string name="livetv_ui_expires_today">今天過期</string>

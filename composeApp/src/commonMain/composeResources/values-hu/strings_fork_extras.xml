@@ -129,7 +129,15 @@
     <string name="livetv_import_confirm_action">Importálás</string>
     <string name="livetv_import_unknown_device">ismeretlen eszköz</string>
     <string name="livetv_import_unknown_date">ismeretlen dátum</string>
-    <string name="livetv_import_done">Importálva: %1$d lejátszási lista és %2$d TV-műsor. A csatornák és a műsoradatok letöltődnek.</string>
+    <string name="livetv_import_done">Importálva: %1$s és %2$s. A csatornák és a műsoradatok letöltődnek.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="one">%1$d lejátszási lista</item>
+        <item quantity="other">%1$d lejátszási lista</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="one">%1$d TV-műsor</item>
+        <item quantity="other">%1$d TV-műsor</item>
+    </plurals>
     <string name="livetv_export_done">Biztonsági mentési fájl elmentve.</string>
     <string name="livetv_file_error_not_backup">Ez a fájl nem Nuvio Élő TV biztonsági mentés.</string>
     <string name="livetv_file_error_newer">Ezt a biztonsági mentést az alkalmazás újabb verziója készítette. Frissítsd az alkalmazást, és próbáld újra.</string>
@@ -545,6 +553,7 @@
     <string name="livetv_reminder_lead_description">Mennyivel a műsor kezdése előtt érkezik az értesítése; a Megnyitás elindítja a csatornát</string>
     <string name="livetv_reminder_lead_at_start">Kezdéskor</string>
     <string name="livetv_reminder_lead_minutes">%1$d perccel korábban</string>
+    <string name="livetv_reminder_lead_one_minute">1 perccel előtte</string>
     <string name="livetv_manage">Kezelés</string>
     <string name="livetv_manage_menu">Csoportok és csatornák kezelése</string>
     <string name="livetv_manage_groups">Csoportok</string>
@@ -601,4 +610,6 @@
     <string name="livetv_network_location_home">Kezdőlap</string>
     <string name="livetv_network_location_away">Távoli</string>
     <string name="livetv_fix_match_guide_scope">Mindenhol ezt használja, ahol ez a cím megy, minden csatornán, és a felvételeinél is</string>
+    <string name="livetv_action_rename_group">Csoport átnevezése</string>
+    <string name="livetv_rename_group_hint">Csoport neve</string>
 </resources>

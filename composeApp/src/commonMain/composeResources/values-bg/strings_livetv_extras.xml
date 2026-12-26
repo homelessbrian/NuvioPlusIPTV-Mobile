@@ -293,6 +293,7 @@
     <string name="livetv_rec_dir_not_owned">Папката за записи не принадлежи на това устройство</string>
     <string name="livetv_rec_prepare_before_playback">Подгответе този запис преди възпроизвеждане</string>
     <string name="livetv_manage_your_group">Вашата група</string>
+    <string name="livetv_delete_group_message">Премахва се само групата. Каналите, любимите и записите остават.</string>
     <string name="livetv_sports_playoff_line">Линия за плейофите</string>
     <string name="livetv_sports_playoffs">Плейофи</string>
     <string name="livetv_sports_play_in">Плей-ин</string>

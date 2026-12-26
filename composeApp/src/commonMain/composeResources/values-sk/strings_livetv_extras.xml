@@ -307,6 +307,7 @@
     <string name="livetv_rec_dir_not_owned">Priečinok nahrávok nepatrí tomuto zariadeniu</string>
     <string name="livetv_rec_prepare_before_playback">Pripravte túto nahrávku pred prehrávaním</string>
     <string name="livetv_manage_your_group">Vaša skupina</string>
+    <string name="livetv_delete_group_message">Odstráni sa len skupina. Kanály, obľúbené a nahrávky zostanú.</string>
     <string name="livetv_sports_playoff_line">Čiara play-off</string>
     <string name="livetv_sports_playoffs">Play-off</string>
     <string name="livetv_sports_play_in">Play-in</string>

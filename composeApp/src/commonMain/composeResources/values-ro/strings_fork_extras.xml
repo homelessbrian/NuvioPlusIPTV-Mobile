@@ -129,7 +129,17 @@
     <string name="livetv_import_confirm_action">Importă</string>
     <string name="livetv_import_unknown_device">un dispozitiv necunoscut</string>
     <string name="livetv_import_unknown_date">dată necunoscută</string>
-    <string name="livetv_import_done">S-au importat %1$d playlisturi și %2$d ghiduri TV. Canalele și programele se descarcă.</string>
+    <string name="livetv_import_done">S-au importat %1$s și %2$s. Canalele și programele se descarcă.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="few">%1$d playlisturi</item>
+        <item quantity="other">%1$d de playlisturi</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="one">%1$d ghid TV</item>
+        <item quantity="few">%1$d ghiduri TV</item>
+        <item quantity="other">%1$d de ghiduri TV</item>
+    </plurals>
     <string name="livetv_export_done">Fișierul de rezervă a fost salvat.</string>
     <string name="livetv_file_error_not_backup">Acest fișier nu este o copie de rezervă Nuvio TV live.</string>
     <string name="livetv_file_error_newer">Această copie de rezervă a fost creată de o versiune mai nouă a aplicației. Actualizați aplicația și încercați din nou.</string>
@@ -545,6 +555,7 @@
     <string name="livetv_reminder_lead_description">Cu cât timp înainte de începerea unei emisiuni sosește notificarea ei; Deschide redă canalul</string>
     <string name="livetv_reminder_lead_at_start">La început</string>
     <string name="livetv_reminder_lead_minutes">%1$d minute înainte</string>
+    <string name="livetv_reminder_lead_one_minute">Cu 1 minut înainte</string>
     <string name="livetv_manage">Gestionează</string>
     <string name="livetv_manage_menu">Gestionează grupurile și canalele</string>
     <string name="livetv_manage_groups">Grupuri</string>
@@ -603,4 +614,6 @@
     <string name="livetv_network_location_home">Acasă</string>
     <string name="livetv_network_location_away">Din afară</string>
     <string name="livetv_fix_match_guide_scope">Folosit peste tot unde rulează acest titlu, pe fiecare canal, și pentru înregistrările lui</string>
+    <string name="livetv_action_rename_group">Redenumește grupul</string>
+    <string name="livetv_rename_group_hint">Nume grup</string>
 </resources>

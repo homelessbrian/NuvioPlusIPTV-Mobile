@@ -299,7 +299,8 @@
     <string name="livetv_rec_problem_connection_open_failed">La connexion d’enregistrement n’a pas pu être ouverte</string>
     <string name="livetv_rec_dir_not_owned">Le dossier d’enregistrement n’appartient pas à cet appareil</string>
     <string name="livetv_rec_prepare_before_playback">Préparez cet enregistrement avant la lecture</string>
-    <string name="livetv_manage_your_group">"Votre groupe"</string>
+    <string name="livetv_manage_your_group">Votre groupe</string>
+    <string name="livetv_delete_group_message">Seul le groupe est supprimé. Ses chaînes, les favoris et les enregistrements sont conservés.</string>
     <string name="livetv_sports_playoff_line">Seuil des play-offs</string>
     <string name="livetv_sports_playoffs">Play-offs</string>
     <string name="livetv_sports_play_in">Play-in</string>

@@ -293,6 +293,7 @@
     <string name="livetv_rec_dir_not_owned">Ο κατάλογος εγγραφών δεν ανήκει σε αυτή τη συσκευή</string>
     <string name="livetv_rec_prepare_before_playback">Προετοιμάστε αυτή την εγγραφή πριν την αναπαραγωγή</string>
     <string name="livetv_manage_your_group">Η ομάδα σας</string>
+    <string name="livetv_delete_group_message">Αφαιρείται μόνο η ομάδα. Τα κανάλια, τα αγαπημένα και οι εγγραφές παραμένουν.</string>
     <string name="livetv_sports_playoff_line">Γραμμή πλέι οφ</string>
     <string name="livetv_sports_playoffs">Πλέι οφ</string>
     <string name="livetv_sports_play_in">Play-In</string>

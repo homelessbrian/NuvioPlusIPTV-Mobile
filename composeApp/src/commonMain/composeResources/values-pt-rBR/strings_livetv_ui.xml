@@ -41,6 +41,7 @@
     <string name="livetv_ui_calendar">Calendário</string>
     <string name="livetv_ui_cal_saved_show">%1$s (esta série) - toque para esquecer</string>
     <string name="livetv_ui_cal_saved_network">%1$s (esta emissora) - toque para esquecer</string>
+    <string name="livetv_ui_cal_hidden_unhide">Toque para reexibir</string>
     <string name="livetv_ui_off">Desativado</string>
     <string name="livetv_ui_channel_count">%1$d canais</string>
     <string name="livetv_ui_expired">Expirado</string>

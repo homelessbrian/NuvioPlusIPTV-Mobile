@@ -35,6 +35,7 @@
     <string name="livetv_ui_calendar">日历</string>
     <string name="livetv_ui_cal_saved_show">%1$s（此节目）- 点按以忘记</string>
     <string name="livetv_ui_cal_saved_network">%1$s（此电视网）- 点按以忘记</string>
+    <string name="livetv_ui_cal_hidden_unhide">点按即可取消隐藏</string>
     <string name="livetv_ui_off">关闭</string>
     <string name="livetv_ui_channel_count">%1$d 个频道</string>
     <string name="livetv_ui_expired">已过期</string>

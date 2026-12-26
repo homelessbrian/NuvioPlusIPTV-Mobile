@@ -300,6 +300,7 @@
     <string name="livetv_rec_dir_not_owned">Directorul de înregistrări nu aparține acestui dispozitiv</string>
     <string name="livetv_rec_prepare_before_playback">Pregătiți această înregistrare înainte de redare</string>
     <string name="livetv_manage_your_group">Grupul tău</string>
+    <string name="livetv_delete_group_message">Se elimină doar grupul. Canalele, favoritele și înregistrările rămân.</string>
     <string name="livetv_sports_playoff_line">Linia de play-off</string>
     <string name="livetv_sports_playoffs">Play-off</string>
     <string name="livetv_sports_play_in">Play-in</string>

@@ -129,7 +129,19 @@
     <string name="livetv_import_confirm_action">Importovat</string>
     <string name="livetv_import_unknown_device">neznámé zařízení</string>
     <string name="livetv_import_unknown_date">datum neznámé</string>
-    <string name="livetv_import_done">Naimportováno %1$d playlistů a %2$d TV průvodců. Kanály a přehledy se stahují.</string>
+    <string name="livetv_import_done">Naimportováno: %1$s a %2$s. Kanály a přehledy se stahují.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="few">%1$d playlisty</item>
+        <item quantity="many">%1$d playlistu</item>
+        <item quantity="other">%1$d playlistů</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="one">%1$d TV průvodce</item>
+        <item quantity="few">%1$d TV průvodci</item>
+        <item quantity="many">%1$d TV průvodce</item>
+        <item quantity="other">%1$d TV průvodců</item>
+    </plurals>
     <string name="livetv_export_done">Záložní soubor uložen.</string>
     <string name="livetv_file_error_not_backup">Tento soubor není záloha Nuvio Živá TV.</string>
     <string name="livetv_file_error_newer">Tato záloha byla vytvořena novější verzí aplikace. Aktualizujte aplikaci a zkuste to znovu.</string>
@@ -545,6 +557,7 @@
     <string name="livetv_reminder_lead_description">Jak dlouho před začátkem pořadu přijde jeho oznámení; Otevřít přehraje kanál</string>
     <string name="livetv_reminder_lead_at_start">Na začátku</string>
     <string name="livetv_reminder_lead_minutes">%1$d minut předem</string>
+    <string name="livetv_reminder_lead_one_minute">1 minutu předem</string>
     <string name="livetv_manage">Spravovat</string>
     <string name="livetv_manage_menu">Spravovat skupiny a kanály</string>
     <string name="livetv_manage_groups">Skupiny</string>
@@ -605,4 +618,6 @@
     <string name="livetv_network_location_home">Domů</string>
     <string name="livetv_network_location_away">Mimo domov</string>
     <string name="livetv_fix_match_guide_scope">Použije se všude, kde se tento titul vysílá, na všech kanálech, i pro jeho nahrávky</string>
+    <string name="livetv_action_rename_group">Přejmenovat skupinu</string>
+    <string name="livetv_rename_group_hint">Název skupiny</string>
 </resources>

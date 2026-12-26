@@ -38,6 +38,7 @@
     <string name="livetv_ui_calendar">Kalender</string>
     <string name="livetv_ui_cal_saved_show">%1$s (denne serien) - trykk for å glemme</string>
     <string name="livetv_ui_cal_saved_network">%1$s (dette nettverket) - trykk for å glemme</string>
+    <string name="livetv_ui_cal_hidden_unhide">Trykk for å vise igjen</string>
     <string name="livetv_ui_off">Av</string>
     <string name="livetv_ui_channel_count">%1$d kanaler</string>
     <string name="livetv_ui_expired">Utløpt</string>

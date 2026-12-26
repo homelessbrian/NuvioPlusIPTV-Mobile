@@ -306,7 +306,8 @@
     <string name="livetv_rec_problem_connection_open_failed">Не вдалося відкрити з'єднання для запису</string>
     <string name="livetv_rec_dir_not_owned">Каталог записів належить не цьому пристрою</string>
     <string name="livetv_rec_prepare_before_playback">Підготуйте цей запис перед відтворенням</string>
-    <string name="livetv_manage_your_group">"Ваша група"</string>
+    <string name="livetv_manage_your_group">Ваша група</string>
+    <string name="livetv_delete_group_message">Видаляється лише група. Канали, обране та записи залишаються.</string>
     <string name="livetv_sports_playoff_line">Межа плей-оф</string>
     <string name="livetv_sports_playoffs">Плей-оф</string>
     <string name="livetv_sports_play_in">Плей-ін</string>

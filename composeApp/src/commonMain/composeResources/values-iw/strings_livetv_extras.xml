@@ -33,8 +33,9 @@
     <string name="livetv_status_restoring">משחזר…</string>
     <string name="livetv_od_quality_standard">רגיל</string>
     <string name="livetv_od_other_category">אחר</string>
-    <string name="livetv_manage_your_group">"הקבוצה שלך"</string>
-    <string name="livetv_reminder_starting_now">"מתחיל עכשיו"</string>
+    <string name="livetv_manage_your_group">הקבוצה שלך</string>
+    <string name="livetv_delete_group_message">רק הקבוצה מוסרת. הערוצים, המועדפים וההקלטות נשארים.</string>
+    <string name="livetv_reminder_starting_now">מתחיל עכשיו</string>
     <string name="livetv_sports_live_scores_stop">עצירה</string>
     <string name="livetv_files_provider_timeout">הספק לא ענה בזמן (תם הזמן). ייתכן שהוא עמוס; נסו שוב מאוחר יותר.</string>
     <string name="livetv_calendar_tag_new">חדש</string>

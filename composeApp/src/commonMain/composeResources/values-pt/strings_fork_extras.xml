@@ -129,7 +129,15 @@
     <string name="livetv_import_confirm_action">Importar</string>
     <string name="livetv_import_unknown_device">um dispositivo desconhecido</string>
     <string name="livetv_import_unknown_date">data desconhecida</string>
-    <string name="livetv_import_done">Importadas %1$d playlists e %2$d guias de TV. Os canais e as listas de programação estão sendo baixados.</string>
+    <string name="livetv_import_done">Importação concluída: %1$s e %2$s. Os canais e as listas de programação estão sendo baixados.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlists</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="one">%1$d guia de TV</item>
+        <item quantity="other">%1$d guias de TV</item>
+    </plurals>
     <string name="livetv_export_done">Arquivo de backup salvo.</string>
     <string name="livetv_file_error_not_backup">Esse arquivo não é um backup do Nuvio TV em direto.</string>
     <string name="livetv_file_error_newer">Esse backup foi feito por uma versão mais nova do app. Atualize o app e tente de novo.</string>
@@ -545,6 +553,7 @@
     <string name="livetv_reminder_lead_description">Com quanta antecedência a notificação de um programa chega antes de ele começar; Abrir reproduz o canal</string>
     <string name="livetv_reminder_lead_at_start">No início</string>
     <string name="livetv_reminder_lead_minutes">%1$d minutos antes</string>
+    <string name="livetv_reminder_lead_one_minute">1 minuto antes</string>
     <string name="livetv_manage">Gerenciar</string>
     <string name="livetv_manage_menu">Gerenciar grupos e canais</string>
     <string name="livetv_manage_groups">Grupos</string>
@@ -603,4 +612,6 @@
     <string name="livetv_network_location_home">Início</string>
     <string name="livetv_network_location_away">Fora</string>
     <string name="livetv_fix_match_guide_scope">Usado em todo lugar onde este título passa, em todos os canais, e nas gravações dele</string>
+    <string name="livetv_action_rename_group">Renomear grupo</string>
+    <string name="livetv_rename_group_hint">Nome do grupo</string>
 </resources>

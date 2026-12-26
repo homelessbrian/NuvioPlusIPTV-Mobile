@@ -129,7 +129,13 @@
     <string name="livetv_import_confirm_action">Impor</string>
     <string name="livetv_import_unknown_device">perangkat yang tidak dikenal</string>
     <string name="livetv_import_unknown_date">tanggal tidak diketahui</string>
-    <string name="livetv_import_done">Mengimpor %1$d playlist dan %2$d panduan TV. Saluran dan daftar acara sedang diunduh.</string>
+    <string name="livetv_import_done">Mengimpor %1$s dan %2$s. Saluran dan daftar acara sedang diunduh.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="other">%1$d playlist</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="other">%1$d panduan TV</item>
+    </plurals>
     <string name="livetv_export_done">File cadangan disimpan.</string>
     <string name="livetv_file_error_not_backup">File itu bukan cadangan TV Langsung Nuvio.</string>
     <string name="livetv_file_error_newer">Cadangan itu dibuat oleh versi aplikasi yang lebih baru. Perbarui aplikasi dan coba lagi.</string>
@@ -545,6 +551,7 @@
     <string name="livetv_reminder_lead_description">Berapa lama sebelum acara dimulai notifikasinya tiba; Buka memutar saluran</string>
     <string name="livetv_reminder_lead_at_start">Saat mulai</string>
     <string name="livetv_reminder_lead_minutes">%1$d menit sebelum</string>
+    <string name="livetv_reminder_lead_one_minute">1 menit sebelumnya</string>
     <string name="livetv_manage">Kelola</string>
     <string name="livetv_manage_menu">Kelola grup dan saluran</string>
     <string name="livetv_manage_groups">Grup</string>
@@ -599,4 +606,6 @@
     <string name="livetv_network_location_home">Beranda</string>
     <string name="livetv_network_location_away">Luar</string>
     <string name="livetv_fix_match_guide_scope">Digunakan di mana pun judul ini tayang, di setiap saluran, dan untuk rekamannya</string>
+    <string name="livetv_action_rename_group">Ganti nama grup</string>
+    <string name="livetv_rename_group_hint">Nama grup</string>
 </resources>

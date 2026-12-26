@@ -129,7 +129,19 @@
     <string name="livetv_import_confirm_action">Importovať</string>
     <string name="livetv_import_unknown_device">neznáme zariadenie</string>
     <string name="livetv_import_unknown_date">dátum neznámy</string>
-    <string name="livetv_import_done">Importované: %1$d playlistov a %2$d TV sprievodcov. Kanály a programy sa sťahujú.</string>
+    <string name="livetv_import_done">Importované: %1$s a %2$s. Kanály a programy sa sťahujú.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="few">%1$d playlisty</item>
+        <item quantity="many">%1$d playlistu</item>
+        <item quantity="other">%1$d playlistov</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="one">%1$d TV sprievodca</item>
+        <item quantity="few">%1$d TV sprievodcovia</item>
+        <item quantity="many">%1$d TV sprievodcu</item>
+        <item quantity="other">%1$d TV sprievodcov</item>
+    </plurals>
     <string name="livetv_export_done">Súbor zálohy bol uložený.</string>
     <string name="livetv_file_error_not_backup">Tento súbor nie je záloha Živá TV aplikácie Nuvio.</string>
     <string name="livetv_file_error_newer">Táto záloha bola vytvorená novšou verziou aplikácie. Aktualizujte aplikáciu a skúste to znova.</string>
@@ -545,6 +557,7 @@
     <string name="livetv_reminder_lead_description">Ako dlho pred začiatkom relácie príde jej oznámenie; Otvoriť prehrá kanál</string>
     <string name="livetv_reminder_lead_at_start">Na začiatku</string>
     <string name="livetv_reminder_lead_minutes">%1$d minút pred začiatkom</string>
+    <string name="livetv_reminder_lead_one_minute">1 minútu vopred</string>
     <string name="livetv_manage">Spravovať</string>
     <string name="livetv_manage_menu">Spravovať skupiny a kanály</string>
     <string name="livetv_manage_groups">Skupiny</string>
@@ -605,4 +618,6 @@
     <string name="livetv_network_location_home">Domov</string>
     <string name="livetv_network_location_away">Mimo domova</string>
     <string name="livetv_fix_match_guide_scope">Používa sa všade, kde sa tento titul vysiela, na všetkých kanáloch, aj pre jeho nahrávky</string>
+    <string name="livetv_action_rename_group">Premenovať skupinu</string>
+    <string name="livetv_rename_group_hint">Názov skupiny</string>
 </resources>

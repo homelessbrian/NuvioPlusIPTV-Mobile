@@ -33,8 +33,9 @@
     <string name="livetv_status_restoring">Restaurando…</string>
     <string name="livetv_od_quality_standard">Padrão</string>
     <string name="livetv_od_other_category">Outros</string>
-    <string name="livetv_manage_your_group">"Seu grupo"</string>
-    <string name="livetv_reminder_starting_now">"Começa agora"</string>
+    <string name="livetv_manage_your_group">Seu grupo</string>
+    <string name="livetv_delete_group_message">Só o grupo é removido. Os canais, favoritos e gravações mantêm-se.</string>
+    <string name="livetv_reminder_starting_now">Começa agora</string>
     <string name="livetv_sports_live_scores_stop">Parar</string>
     <string name="livetv_files_provider_timeout">O provedor demorou demais para responder (tempo esgotado). Ele pode estar ocupado; tente mais tarde.</string>
     <string name="livetv_calendar_tag_new">Novo</string>

@@ -285,7 +285,8 @@
     <string name="livetv_rec_problem_connection_open_failed">无法打开录制连接</string>
     <string name="livetv_rec_dir_not_owned">录制目录不属于此设备</string>
     <string name="livetv_rec_prepare_before_playback">播放前请准备此录制节目</string>
-    <string name="livetv_manage_your_group">"你的分组"</string>
+    <string name="livetv_manage_your_group">你的分组</string>
+    <string name="livetv_delete_group_message">只会移除分组。其中的频道、收藏和录制内容都会保留。</string>
     <string name="livetv_sports_playoff_line">季后赛线</string>
     <string name="livetv_sports_playoffs">季后赛</string>
     <string name="livetv_sports_play_in">附加赛</string>

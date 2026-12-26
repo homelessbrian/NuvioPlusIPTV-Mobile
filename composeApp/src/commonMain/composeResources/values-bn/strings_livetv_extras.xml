@@ -293,6 +293,7 @@
     <string name="livetv_rec_dir_not_owned">রেকর্ডিং ডিরেক্টরি এই ডিভাইসের নয়</string>
     <string name="livetv_rec_prepare_before_playback">প্লেব্যাকের আগে এই রেকর্ডিংটি তৈরি করুন</string>
     <string name="livetv_manage_your_group">আপনার গ্রুপ</string>
+    <string name="livetv_delete_group_message">শুধু গ্রুপটি সরানো হবে। এর চ্যানেল, পছন্দের তালিকা ও রেকর্ডিং থেকে যাবে।</string>
     <string name="livetv_sports_playoff_line">প্লে-অফের সীমা</string>
     <string name="livetv_sports_playoffs">প্লে-অফ</string>
     <string name="livetv_sports_play_in">প্লে-ইন</string>

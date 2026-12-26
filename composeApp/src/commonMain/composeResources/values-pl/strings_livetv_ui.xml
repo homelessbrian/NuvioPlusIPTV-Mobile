@@ -44,6 +44,7 @@
     <string name="livetv_ui_calendar">Kalendarz</string>
     <string name="livetv_ui_cal_saved_show">%1$s (ten serial) - dotknij, aby zapomnieć</string>
     <string name="livetv_ui_cal_saved_network">%1$s (ta sieć) - dotknij, aby zapomnieć</string>
+    <string name="livetv_ui_cal_hidden_unhide">Dotknij, aby przestać ukrywać</string>
     <string name="livetv_ui_off">Wyłączone</string>
     <string name="livetv_ui_channel_count">%1$d kanałów</string>
     <string name="livetv_ui_expired">Wygasło</string>

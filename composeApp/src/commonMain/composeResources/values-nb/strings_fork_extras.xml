@@ -129,7 +129,15 @@
     <string name="livetv_import_confirm_action">Importer</string>
     <string name="livetv_import_unknown_device">en ukjent enhet</string>
     <string name="livetv_import_unknown_date">ukjent dato</string>
-    <string name="livetv_import_done">Importerte %1$d spillelister og %2$d TV-guider. Kanaler og programoversikter lastes ned.</string>
+    <string name="livetv_import_done">Importerte %1$s og %2$s. Kanaler og programoversikter lastes ned.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="one">%1$d spilleliste</item>
+        <item quantity="other">%1$d spillelister</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="one">%1$d TV-guide</item>
+        <item quantity="other">%1$d TV-guider</item>
+    </plurals>
     <string name="livetv_export_done">Sikkerhetskopifilen er lagret.</string>
     <string name="livetv_file_error_not_backup">Den filen er ikke en Nuvio Direkte-TV-sikkerhetskopi.</string>
     <string name="livetv_file_error_newer">Den sikkerhetskopien ble laget av en nyere versjon av appen. Oppdater appen og prøv på nytt.</string>
@@ -545,6 +553,7 @@
     <string name="livetv_reminder_lead_description">Hvor lenge før et program starter varselet kommer; Åpne spiller av kanalen</string>
     <string name="livetv_reminder_lead_at_start">Ved start</string>
     <string name="livetv_reminder_lead_minutes">%1$d minutter før</string>
+    <string name="livetv_reminder_lead_one_minute">1 minutt før</string>
     <string name="livetv_manage">Administrer</string>
     <string name="livetv_manage_menu">Administrer grupper og kanaler</string>
     <string name="livetv_manage_groups">Grupper</string>
@@ -601,4 +610,6 @@
     <string name="livetv_network_location_home">Hjem</string>
     <string name="livetv_network_location_away">Borte</string>
     <string name="livetv_fix_match_guide_scope">Brukes overalt der denne tittelen sendes, på alle kanaler, og for opptakene av den</string>
+    <string name="livetv_action_rename_group">Endre navn på gruppe</string>
+    <string name="livetv_rename_group_hint">Gruppenavn</string>
 </resources>

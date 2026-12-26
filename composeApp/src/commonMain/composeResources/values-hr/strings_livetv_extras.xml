@@ -300,6 +300,7 @@
     <string name="livetv_rec_dir_not_owned">Direktorij snimki ne pripada ovom uređaju</string>
     <string name="livetv_rec_prepare_before_playback">Pripremite ovu snimku prije reprodukcije</string>
     <string name="livetv_manage_your_group">Tvoja grupa</string>
+    <string name="livetv_delete_group_message">Uklanja se samo grupa. Kanali, favoriti i snimke ostaju.</string>
     <string name="livetv_sports_playoff_line">Crta doigravanja</string>
     <string name="livetv_sports_playoffs">Doigravanje</string>
     <string name="livetv_sports_play_in">Play-In</string>

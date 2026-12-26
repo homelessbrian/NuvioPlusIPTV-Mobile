@@ -129,7 +129,13 @@
     <string name="livetv_import_confirm_action">导入</string>
     <string name="livetv_import_unknown_device">未知设备</string>
     <string name="livetv_import_unknown_date">日期未知</string>
-    <string name="livetv_import_done">已导入 %1$d 个播放列表和 %2$d 个节目单。频道和节目信息正在下载。</string>
+    <string name="livetv_import_done">已导入 %1$s和 %2$s。频道和节目信息正在下载。</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="other">%1$d 个播放列表</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="other">%1$d 个节目单</item>
+    </plurals>
     <string name="livetv_export_done">备份文件已保存。</string>
     <string name="livetv_file_error_not_backup">该文件不是 Nuvio Live TV 备份。</string>
     <string name="livetv_file_error_newer">该备份由更新版本的应用创建。请更新应用后重试。</string>
@@ -545,6 +551,7 @@
     <string name="livetv_reminder_lead_description">节目开始前多久收到通知；点“打开”会播放该频道</string>
     <string name="livetv_reminder_lead_at_start">开始时</string>
     <string name="livetv_reminder_lead_minutes">提前 %1$d 分钟</string>
+    <string name="livetv_reminder_lead_one_minute">提前 1 分钟</string>
     <string name="livetv_manage">管理</string>
     <string name="livetv_manage_menu">管理分组和频道</string>
     <string name="livetv_manage_groups">分组</string>
@@ -599,4 +606,6 @@
     <string name="livetv_network_location_home">首页</string>
     <string name="livetv_network_location_away">外出</string>
     <string name="livetv_fix_match_guide_scope">用于此节目在所有频道的每次播出及其录制</string>
+    <string name="livetv_action_rename_group">重命名分组</string>
+    <string name="livetv_rename_group_hint">分组名称</string>
 </resources>
