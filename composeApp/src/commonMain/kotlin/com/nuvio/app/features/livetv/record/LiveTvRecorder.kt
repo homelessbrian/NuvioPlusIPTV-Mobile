@@ -356,7 +356,6 @@ internal object LiveTvRecorder {
             (if (finite) "Saving catch-up \"$title\" on ${channel.name}" else "Recording \"$title\" on ${channel.name} until ${com.nuvio.app.core.format.formatLocalTime(stopAtMs)}") +
                 (if (fallbacks.isNotEmpty()) " (${fallbacks.size} other link(s) to try)" else "")
         )
-        RecordingPlatform.keepAlive(true)
         if (finite) synchronized(lock) { catchupSources[id] = channel.sourceId }
         val job = scope.launch(start = CoroutineStart.LAZY) {
             var prepared = rec
@@ -400,7 +399,11 @@ internal object LiveTvRecorder {
                 synchronized(lock) { catchupSources.remove(id) }
             }
         }
-        synchronized(lock) { jobs[id] = job; writers += job; _writerCount.value = writers.size }
+        // Listed as under way before the service starts: an idle check in between would stop it again.
+        synchronized(lock) {
+            jobs[id] = job; writers += job; _writerCount.value = writers.size
+            RecordingPlatform.keepAlive(true)
+        }
         job.invokeOnCompletion {
             synchronized(lock) { writers.remove(job); _writerCount.value = writers.size }
             stopServiceIfIdle()
@@ -1267,9 +1270,13 @@ internal object LiveTvRecorder {
     }
 
     fun stopServiceIfIdle() {
-        val idle = synchronized(lock) { jobs.isEmpty() } || _recordings.value.none { it.isRecording }
         // Still copying a recording to the network folder: keep going in the background.
-        if (idle && !NetworkUploads.busy && !RecordingOptimization.busy) RecordingPlatform.keepAlive(false)
+        val busy = NetworkUploads.busy || RecordingOptimization.busy
+        // Judged and acted on in one step, so a recording can't be registered in between.
+        synchronized(lock) {
+            val idle = jobs.isEmpty() || _recordings.value.none { it.isRecording }
+            if (idle && !busy) RecordingPlatform.keepAlive(false)
+        }
     }
 
     /** A recording copied to the network folder (and listed from there now): off this phone. */
