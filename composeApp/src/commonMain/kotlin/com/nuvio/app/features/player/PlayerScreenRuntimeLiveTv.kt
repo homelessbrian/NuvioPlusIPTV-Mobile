@@ -126,6 +126,16 @@ internal fun PlayerScreenRuntime.liveLogoOr(fallback: String?): String? {
     return LiveTvViewState.list.value.visible.firstOrNull { it.key == key }?.logo ?: fallback
 }
 
+/**
+ * Where a retry after an error starts. A replay carries on where it got to; if the link that
+ * just failed never played, where it was opened. A live channel has no position.
+ */
+internal fun liveRetryResumeMs(isReplay: Boolean, playedMs: Long, openedAtMs: Long): Long = when {
+    !isReplay -> 0L
+    playedMs > 0L -> playedMs
+    else -> openedAtMs.coerceAtLeast(0L)
+}
+
 /** Changes channel in place (the channel panel or a swipe), keeping the player open. */
 internal fun PlayerScreenRuntime.switchLiveChannel(channel: LiveChannel, nowTitle: String?) {
     if (channel.key == activeVideoId && LiveTvPlayback.owns(activeProviderAddonId) && errorMessage == null) return
@@ -155,6 +165,8 @@ internal fun PlayerScreenRuntime.switchLiveChannel(channel: LiveChannel, nowTitl
             activeVideoId = channel.key
             activeInitialPositionMs = 0L
             activeInitialProgressFraction = null
+            // This channel's own saved audio track and captions choice, not the last one's.
+            trackPreferenceRestoreApplied = false
         } catch (cancelled: CancellationException) { throw cancelled }
         catch (_: Exception) {
             errorMessage = getString(Res.string.livetv_error_open_channel)

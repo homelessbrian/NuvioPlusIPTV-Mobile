@@ -570,7 +570,7 @@ internal object LiveTvPlayback {
     }
 
     /** The next form of a catch-up request to try after [failedUrl], or null when none is left. */
-    private fun catchupFallback(failedUrl: String, ctx: CatchupContext): LiveFallback? {
+    private fun catchupFallback(failedUrl: String, ctx: CatchupContext, hadPlayed: Boolean): LiveFallback? {
         val next = synchronized(lock) { ctx.remaining.removeFirstOrNull() }
         if (next == null) {
             com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Catch-up failed on ${ctx.channel.name}; no other links left to try")
@@ -581,7 +581,8 @@ internal object LiveTvPlayback {
         synchronized(lock) {
             playing[req.url] = ctx.channel
             catchups[req.url] = ctx
-            if (LiveTvCatchup.isHlsTimeshift(failedUrl) && LiveTvCatchup.isTsTimeshift(req.url)) hlsFailedOn[req.url] = ctx.channel.sourceId
+            // A link that had been playing and dropped says nothing about whether HLS works.
+            if (!hadPlayed && LiveTvCatchup.isHlsTimeshift(failedUrl) && LiveTvCatchup.isTsTimeshift(req.url)) hlsFailedOn[req.url] = ctx.channel.sourceId
         }
         return LiveFallback(ctx.channel, req)
     }
@@ -591,9 +592,9 @@ internal object LiveTvPlayback {
      * request; for a live channel, the TS link for an HLS one, then a backup channel; or null
      * when nothing is left (the player shows the error).
      */
-    suspend fun fallbackFor(failedUrl: String): LiveFallback? {
+    suspend fun fallbackFor(failedUrl: String, hadPlayed: Boolean = false): LiveFallback? {
         synchronized(lock) { catchups[failedUrl] }?.let { ctx ->
-            if (ctx.portal == null) return catchupFallback(failedUrl, ctx)
+            if (ctx.portal == null) return catchupFallback(failedUrl, ctx, hadPlayed)
             if (!synchronized(lock) { portalRetried.add("archive:${ctx.channel.key}:${ctx.program.startMs}") }) {
                 com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Catch-up failed on ${ctx.channel.name} (portal), also after asking the portal again")
                 return null
