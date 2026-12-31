@@ -25,7 +25,7 @@
     <string name="vpn_allow_lan_failed">LAN رسائی کی سیٹنگ محفوظ نہیں ہو سکی۔ دوبارہ کوشش کریں۔</string>
     <string name="vpn_scope_off_detail">VPN تحفظ بند رکھیں</string>
     <string name="vpn_scope_http_detail">VPN ناکام ہونے پر HTTP اسٹریمز اور پلے لسٹ و گائیڈ اپ ڈیٹس روک دی جاتی ہیں، VPN کے بغیر کبھی نہیں بھیجی جاتیں۔ HTTPS، VPN استعمال نہیں کرتا۔</string>
-    <string name="vpn_scope_app_detail">VPN ناکام ہونے پر چینلز، فلمیں، پلے لسٹس، گائیڈز اور ایڈ آنز روک دیے جاتے ہیں، VPN کے بغیر کبھی نہیں بھیجے جاتے۔ کھیلوں کے اسکور ہمیشہ VPN سے باہر رہتے ہیں۔</string>
+    <string name="vpn_scope_app_detail">VPN ناکام ہونے پر چینلز، فلمیں، پلے لسٹس، گائیڈز اور ایڈ آنز روک دیے جاتے ہیں، VPN کے بغیر کبھی نہیں بھیجے جاتے۔ کھیلوں کے اسکور ہمیشہ VPN سے باہر رہتے ہیں۔ ٹورینٹ VPN کا انتظار کرتے ہیں اور اس کے منقطع ہونے پر رک جاتے ہیں۔</string>
     <string name="vpn_profiles_importing">کنفیگریشن درآمد ہو رہی ہے…</string>
     <string name="vpn_profiles_imported">کنفیگریشن درآمد ہو گئی۔</string>
     <string name="vpn_profiles_import_failed">یہ کنفیگریشن درآمد نہیں ہو سکی۔ مکمل OpenVPN یا WireGuard ٹیکسٹ فائل، یا ایک .ovpn اور اس کی سرٹیفکیٹ/کلید فائلوں والی ZIP استعمال کریں، 1 MiB تک۔ ڈیسک ٹاپ اسکرپٹس اور ZIP سے باہر کی فائلیں معاون نہیں۔</string>
@@ -64,9 +64,9 @@
     <string name="vpn_active_http_detail">چل رہا ہے: HTTP اسٹریمز اور پلے لسٹ و گائیڈ اپ ڈیٹس VPN سے جا رہی ہیں۔ HTTPS نہیں۔</string>
     <string name="vpn_ready_http">HTTP پلے بیک، پلے لسٹ اور گائیڈ اپ ڈیٹس کے لیے خود منسلک ہوتا ہے۔</string>
     <string name="vpn_scope_http_https">HTTP + HTTPS اسٹریمز</string>
-    <string name="vpn_scope_http_https_detail">VPN ناکام ہونے پر اسٹریمز اور پلے لسٹ و گائیڈ اپ ڈیٹس روک دی جاتی ہیں، VPN کے بغیر کبھی نہیں بھیجی جاتیں۔ باقی ایپ VPN استعمال نہیں کرتی۔</string>
+    <string name="vpn_scope_http_https_detail">VPN ناکام ہونے پر اسٹریمز اور پلے لسٹ و گائیڈ اپ ڈیٹس روک دی جاتی ہیں، VPN کے بغیر کبھی نہیں بھیجی جاتیں۔ باقی ایپ VPN استعمال نہیں کرتی۔ ٹورینٹ صرف “پوری ایپ” کے ساتھ VPN استعمال کرتے ہیں۔</string>
     <string name="vpn_connected_web">منسلک · HTTP + HTTPS اسٹریمز</string>
-    <string name="vpn_active_web_detail">چل رہا ہے: اسٹریمز اور پلے لسٹ و گائیڈ اپ ڈیٹس VPN سے جا رہی ہیں۔</string>
+    <string name="vpn_active_web_detail">چل رہا ہے: اسٹریمز اور پلے لسٹ و گائیڈ اپ ڈیٹس VPN سے جا رہی ہیں۔ ٹورینٹ صرف “پوری ایپ” کے ساتھ VPN استعمال کرتے ہیں۔</string>
     <string name="vpn_ready_web">HTTP اور HTTPS پلے بیک، پلے لسٹ اور گائیڈ اپ ڈیٹس کے لیے خود منسلک ہوتا ہے۔</string>
     <string name="vpn_profiles_description">OpenVPN اور WireGuard کنفیگریشنز درآمد کریں</string>
     <string name="vpn_service_credentials">OpenVPN سروس اسناد</string>

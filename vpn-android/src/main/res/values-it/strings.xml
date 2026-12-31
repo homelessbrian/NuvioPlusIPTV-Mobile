@@ -25,7 +25,7 @@
     <string name="vpn_allow_lan_failed">Impossibile salvare l\'impostazione di accesso LAN. Riprova.</string>
     <string name="vpn_scope_off_detail">Mantieni disattivata la protezione VPN</string>
     <string name="vpn_scope_http_detail">Se la VPN non funziona, stream HTTP e aggiornamenti di playlist e guida vengono bloccati, mai inviati senza. HTTPS non usa la VPN.</string>
-    <string name="vpn_scope_app_detail">Se la VPN non funziona, canali, film, playlist, guide e add-on vengono bloccati, mai inviati senza. I risultati sportivi saltano sempre la VPN.</string>
+    <string name="vpn_scope_app_detail">Se la VPN non funziona, canali, film, playlist, guide e add-on vengono bloccati, mai inviati senza. I risultati sportivi saltano sempre la VPN. I torrent aspettano la VPN e si fermano se cade.</string>
     <string name="vpn_profiles_importing">Importazione configurazione…</string>
     <string name="vpn_profiles_imported">Configurazione importata.</string>
     <string name="vpn_profiles_import_failed">Impossibile importare questa configurazione. Usa un file di testo OpenVPN o WireGuard autonomo, oppure uno ZIP con un .ovpn e i suoi file di certificato/chiave, fino a 1 MiB. Script desktop e file fuori dallo ZIP non sono supportati.</string>
@@ -64,9 +64,9 @@
     <string name="vpn_active_http_detail">Funziona: stream HTTP e aggiornamenti di playlist e guida passano dalla VPN. HTTPS no.</string>
     <string name="vpn_ready_http">Si connette automaticamente per riproduzione HTTP, aggiornamenti playlist e aggiornamenti guida.</string>
     <string name="vpn_scope_http_https">Stream HTTP + HTTPS</string>
-    <string name="vpn_scope_http_https_detail">Se la VPN non funziona, stream e aggiornamenti di playlist e guida vengono bloccati, mai inviati senza. Il resto dell’app non usa la VPN.</string>
+    <string name="vpn_scope_http_https_detail">Se la VPN non funziona, stream e aggiornamenti di playlist e guida vengono bloccati, mai inviati senza. Il resto dell’app non usa la VPN. I torrent usano la VPN solo con «App completa».</string>
     <string name="vpn_connected_web">Connesso · Stream HTTP + HTTPS</string>
-    <string name="vpn_active_web_detail">Funziona: stream e aggiornamenti di playlist e guida passano dalla VPN.</string>
+    <string name="vpn_active_web_detail">Funziona: stream e aggiornamenti di playlist e guida passano dalla VPN. I torrent usano la VPN solo con «App completa».</string>
     <string name="vpn_ready_web">Si connette automaticamente per riproduzione HTTP e HTTPS, aggiornamenti playlist e aggiornamenti guida.</string>
     <string name="vpn_profiles_description">Importa configurazioni OpenVPN e WireGuard</string>
     <string name="vpn_service_credentials">Credenziali di servizio OpenVPN</string>

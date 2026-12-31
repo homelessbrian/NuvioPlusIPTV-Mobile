@@ -163,7 +163,7 @@ Protect what you watch without installing a separate VPN app. **Settings → Liv
 
 > **Thank you to [ghbarker](https://github.com/ghbarker),** who built the VPN and contributed it to Nuvio + IPTV. This feature exists because of him.
 
-- **Choose how much it protects:** Off, HTTP streams only, HTTP + HTTPS streams, or the Full app (Android asks you to allow it).
+- **Choose how much it protects:** Off, HTTP streams only, HTTP + HTTPS streams, or the Full app (Android asks you to allow it). Torrents are only covered with the Full app.
 - **Import your provider's file:** WireGuard configs and self-contained OpenVPN profiles (UDP or TCP). If the profile needs a username and password, the app asks for them.
 - **One choice for every profile,** or a separate one for just the Nuvio profile you're using.
 - **Allow LAN access:** a switch on each profile so local add-ons and devices on your home network still work.

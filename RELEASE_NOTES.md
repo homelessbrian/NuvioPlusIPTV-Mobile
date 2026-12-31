@@ -119,6 +119,7 @@ Easier setup, new game cards, settings that match your TV, and a lot of fixes.
 - An expired link opens the same file again, never a different one
 - On Demand: View All no longer opens empty, the right season's episode plays, and new episodes show up within a day
 - Continue Watching no longer shows tomorrow's episode as out today
+- Torrents stay inside the VPN when it's set to Full app: they wait for it, and stop if it drops
 - Downloads whose file or drive is gone can be removed
 - You're no longer signed out of Trakt when it only has a passing problem
 - Remember audio track can be turned off

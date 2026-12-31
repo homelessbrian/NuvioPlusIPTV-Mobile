@@ -25,7 +25,7 @@
     <string name="vpn_allow_lan_failed">Impossible d’enregistrer le réglage d’accès au réseau local. Réessayez.</string>
     <string name="vpn_scope_off_detail">Garder la protection VPN désactivée</string>
     <string name="vpn_scope_http_detail">Si le VPN échoue, les flux HTTP et les mises à jour des playlists et du guide sont bloqués, jamais envoyés sans lui. Le HTTPS n’utilise pas le VPN.</string>
-    <string name="vpn_scope_app_detail">Si le VPN échoue, chaînes, films, playlists, guides et add-ons sont bloqués, jamais envoyés sans lui. Les scores sportifs passent toujours hors VPN.</string>
+    <string name="vpn_scope_app_detail">Si le VPN échoue, chaînes, films, playlists, guides et add-ons sont bloqués, jamais envoyés sans lui. Les scores sportifs passent toujours hors VPN. Les torrents attendent le VPN et s’arrêtent s’il coupe.</string>
     <string name="vpn_profiles_importing">Import de la configuration…</string>
     <string name="vpn_profiles_imported">Configuration importée.</string>
     <string name="vpn_profiles_import_failed">Impossible d’importer cette configuration. Utilisez un fichier texte OpenVPN ou WireGuard autonome, ou un ZIP contenant un .ovpn et ses fichiers de certificat et de clé, jusqu’à 1 Mio. Les scripts de bureau et les fichiers hors du ZIP ne sont pas pris en charge.</string>
@@ -64,9 +64,9 @@
     <string name="vpn_active_http_detail">Fonctionne : les flux HTTP et les mises à jour des playlists et du guide passent par le VPN. Pas le HTTPS.</string>
     <string name="vpn_ready_http">Se connecte automatiquement pour la lecture HTTP, les mises à jour des playlists et du guide.</string>
     <string name="vpn_scope_http_https">Flux HTTP + HTTPS</string>
-    <string name="vpn_scope_http_https_detail">Si le VPN échoue, les flux et les mises à jour des playlists et du guide sont bloqués, jamais envoyés sans lui. Le reste de l’appli n’utilise pas le VPN.</string>
+    <string name="vpn_scope_http_https_detail">Si le VPN échoue, les flux et les mises à jour des playlists et du guide sont bloqués, jamais envoyés sans lui. Le reste de l’appli n’utilise pas le VPN. Les torrents n’utilisent le VPN qu’avec « Appli entière ».</string>
     <string name="vpn_connected_web">Connecté · Flux HTTP + HTTPS</string>
-    <string name="vpn_active_web_detail">Fonctionne : les flux et les mises à jour des playlists et du guide passent par le VPN.</string>
+    <string name="vpn_active_web_detail">Fonctionne : les flux et les mises à jour des playlists et du guide passent par le VPN. Les torrents n’utilisent le VPN qu’avec « Appli entière ».</string>
     <string name="vpn_ready_web">Se connecte automatiquement pour la lecture HTTP et HTTPS, les mises à jour des playlists et du guide.</string>
     <string name="vpn_profiles_description">Importer des configurations OpenVPN et WireGuard</string>
     <string name="vpn_service_credentials">Identifiants de service OpenVPN</string>

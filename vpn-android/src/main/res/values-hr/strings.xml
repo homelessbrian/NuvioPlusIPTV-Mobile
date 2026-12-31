@@ -25,7 +25,7 @@
     <string name="vpn_allow_lan_failed">Nije moguće spremiti postavku LAN pristupa. Pokušaj ponovno.</string>
     <string name="vpn_scope_off_detail">Drži VPN zaštitu isključenom</string>
     <string name="vpn_scope_http_detail">Ako VPN zakaže, HTTP prijenosi te ažuriranja popisa i vodiča blokiraju se i nikad se ne šalju bez njega. HTTPS ne koristi VPN.</string>
-    <string name="vpn_scope_app_detail">Ako VPN zakaže, kanali, filmovi, popisi, vodiči i dodaci blokiraju se i nikad se ne šalju bez njega. Sportski rezultati uvijek zaobilaze VPN.</string>
+    <string name="vpn_scope_app_detail">Ako VPN zakaže, kanali, filmovi, popisi, vodiči i dodaci blokiraju se i nikad se ne šalju bez njega. Sportski rezultati uvijek zaobilaze VPN. Torrenti čekaju VPN i zaustavljaju se ako se prekine.</string>
     <string name="vpn_profiles_importing">Uvoz konfiguracije…</string>
     <string name="vpn_profiles_imported">Konfiguracija uvezena.</string>
     <string name="vpn_profiles_import_failed">Nije moguće uvesti ovu konfiguraciju. Koristi samostalnu OpenVPN ili WireGuard tekstualnu datoteku ili ZIP s jednom .ovpn datotekom i njezinim datotekama certifikata/ključa, do 1 MiB. Skripte za računalo i datoteke izvan ZIP-a nisu podržane.</string>
@@ -64,9 +64,9 @@
     <string name="vpn_active_http_detail">Radi: HTTP prijenosi te ažuriranja popisa i vodiča idu preko VPN-a. HTTPS ne.</string>
     <string name="vpn_ready_http">Povezuje se automatski za HTTP reprodukciju, ažuriranja popisa i ažuriranja vodiča.</string>
     <string name="vpn_scope_http_https">HTTP + HTTPS streamovi</string>
-    <string name="vpn_scope_http_https_detail">Ako VPN zakaže, prijenosi te ažuriranja popisa i vodiča blokiraju se i nikad se ne šalju bez njega. Ostatak aplikacije ne koristi VPN.</string>
+    <string name="vpn_scope_http_https_detail">Ako VPN zakaže, prijenosi te ažuriranja popisa i vodiča blokiraju se i nikad se ne šalju bez njega. Ostatak aplikacije ne koristi VPN. Torrenti koriste VPN samo uz „Cijela aplikacija“.</string>
     <string name="vpn_connected_web">Povezano · HTTP + HTTPS streamovi</string>
-    <string name="vpn_active_web_detail">Radi: prijenosi te ažuriranja popisa i vodiča idu preko VPN-a.</string>
+    <string name="vpn_active_web_detail">Radi: prijenosi te ažuriranja popisa i vodiča idu preko VPN-a. Torrenti koriste VPN samo uz „Cijela aplikacija“.</string>
     <string name="vpn_ready_web">Povezuje se automatski za HTTP i HTTPS reprodukciju, ažuriranja popisa i ažuriranja vodiča.</string>
     <string name="vpn_profiles_description">Uvezi OpenVPN i WireGuard konfiguracije</string>
     <string name="vpn_service_credentials">Vjerodajnice OpenVPN usluge</string>
