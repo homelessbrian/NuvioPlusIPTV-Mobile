@@ -9,12 +9,14 @@ removes the lines it used. Lines that went out in a Stable release (Release Stab
 too. Typing in the box uses the box instead and leaves this file alone.
 -->
 
+## Final Beta before Stable
+- This is the last Beta before the Stable release. If something isn't working, please tell us in #support on Discord now, so we can fix it in time.
+
 ## New
 
 ## From Nuvio Mobile 1.1.0
 
 ## Good to know
-- The README and release notes are up to date for the next Stable version.
 
 ## Fixed
 - Torrents now stay inside the VPN when it's set to Full app: they wait until it's connected, and stop if it drops. They could start on your normal connection before. HTTP and HTTP + HTTPS don't cover torrents, and the VPN page now says so.
