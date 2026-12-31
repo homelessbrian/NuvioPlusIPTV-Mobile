@@ -24,6 +24,7 @@ import com.nuvio.app.features.livetv.record.LiveTvRecorder
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.player_engine_switching_automatic_message
 import nuvio.composeapp.generated.resources.player_engine_switching_manual_message
@@ -42,11 +43,15 @@ internal fun PlayerScreenRuntime.updatePlaybackSnapshot(
 ): Boolean {
     if (playbackKey != activePlaybackKey) return false
     val reported = if (partyRateNudge != null) snapshot.copy(playbackSpeed = partyBaseRate()) else snapshot
-    playbackSnapshot = if (reported.durationMs <= 0L && playbackSnapshotKey == playbackKey) {
+    val timed = if (reported.durationMs <= 0L && playbackSnapshotKey == playbackKey) {
         reported.copy(durationMs = playbackSnapshot.durationMs)
     } else {
         reported
     }
+    if (playbackSnapshotKey != playbackKey) reachedPosition.onLoad(activeInitialPositionMs.coerceAtLeast(0L))
+    // Live TV and replays have their own recovery for a stream that ends mid-way, so they keep the
+    // engine's own end.
+    playbackSnapshot = if (isLiveTv) timed else reachedPosition.resolve(timed)
     playbackSnapshotKey = playbackKey
     playbackSnapshotMark = TimeSource.Monotonic.markNow()
     if (playbackSnapshot.isEnded) noteRecordingRetentionProgress()
@@ -111,10 +116,23 @@ internal val PlayerScreenRuntime.playbackSession: WatchProgressPlaybackSession
         lastSourceUrl = activeSourceUrl.takeUnless { activeStalkerMediaPolicy != null || ServerStreams.isServerSourceId(activeProviderAddonId) },
     )
 
+/**
+ * Position the current source has reached, or null while it is still opening. The initial seek alone
+ * does not tell: Android marks it as applied before the video has loaded.
+ */
+internal fun PlayerScreenRuntime.reachedPositionMs(): Long? = playbackSnapshot.positionMs.takeIf {
+    it > 0L && initialSeekApplied && playbackSnapshotKey == activePlaybackKey
+}
+
+/** Starts the next source or engine at [reachedPositionMs], or at the pending resume position if it is null. */
+internal fun PlayerScreenRuntime.continueFrom(reachedPositionMs: Long?) {
+    if (reachedPositionMs == null) return
+    activeInitialPositionMs = reachedPositionMs
+    activeInitialProgressFraction = null
+}
+
 internal fun PlayerScreenRuntime.currentLaunch(launch: PlayerLaunch): PlayerLaunch {
-    val positionMs = playbackSnapshot.positionMs.takeIf {
-        it > 0L && initialSeekApplied && playbackSnapshotKey == activePlaybackKey
-    }
+    val positionMs = reachedPositionMs()
     return launch.copy(
         sourceUrl = activeSourceUrl,
         sourceAudioUrl = activeSourceAudioUrl,
@@ -214,8 +232,12 @@ internal fun PlayerScreenRuntime.resetAddonSubtitlesIfSourceChanged() {
     autoFetchedAddonSubtitlesForKey = null
 }
 
+/** The snapshot to save or to report as watched. [playbackSnapshot] is at a seek's target before it shows. */
+internal val PlayerScreenRuntime.reachedSnapshot: PlayerPlaybackSnapshot
+    get() = if (isLiveTv) playbackSnapshot else reachedPosition.reached(playbackSnapshot)
+
 internal fun PlayerScreenRuntime.currentPlaybackProgressPercent(
-    snapshot: PlayerPlaybackSnapshot = playbackSnapshot,
+    snapshot: PlayerPlaybackSnapshot = reachedSnapshot,
 ): Float {
     val duration = snapshot.durationMs.takeIf { it > 0L } ?: return 0f
     return ((snapshot.positionMs.toFloat() / duration.toFloat()) * 100f)
@@ -616,6 +638,7 @@ internal suspend fun PlayerScreenRuntime.resolveParentalGuideImdbId(): String? {
 }
 
 internal fun PlayerScreenRuntime.emitAddonPlayerEvent(action: AddonPlayerAction) {
+    if (com.nuvio.app.features.downloads.SavedVideoPlayback.owns(activeVideoId)) return
     val durationMs = playbackSnapshot.durationMs
     if (isShortPlaceholderDuration(durationMs)) return
     val positionMs = playbackSnapshot.positionMs
@@ -666,7 +689,7 @@ internal fun PlayerScreenRuntime.flushWatchProgress(
     }
     WatchProgressRepository.flushPlaybackProgress(
         session = playbackSession,
-        snapshot = playbackSnapshot,
+        snapshot = reachedSnapshot,
         contentEndPercent = currentContentEndPercent(),
     )
 }
@@ -681,15 +704,20 @@ internal fun PlayerScreenRuntime.currentContentEndPercent(): Double? =
     contentEndMarkerIntervals().contentEndPercent(playbackSnapshot.durationMs)
         .contentEndWithTolerance(playbackSnapshot.durationMs)
 
-internal fun PlayerScreenRuntime.scheduleProgressSyncAfterSeek() {
+internal fun PlayerScreenRuntime.scheduleProgressSyncAfterSeek(targetMs: Long) {
+    reachedPosition.onSeek(targetMs)
     val shouldRestartScrobbleAfterSeek = shouldPlay || playbackSnapshot.isPlaying
     seekProgressSyncJob?.cancel()
     seekProgressSyncJob = scope.launch {
         delay(PlayerSeekProgressSyncDebounceMs)
+        // The target is progress only once it shows, which a dead stream never does.
+        withTimeoutOrNull(PlayerSeekArrivalTimeoutMs) {
+            while (playbackSnapshot.isLoading) delay(PlayerSeekArrivalPollMs)
+        }
         if (isShortPlaceholderDuration(playbackSnapshot.durationMs)) return@launch
         WatchProgressRepository.upsertPlaybackProgress(
             session = playbackSession,
-            snapshot = playbackSnapshot,
+            snapshot = reachedSnapshot,
             contentEndPercent = currentContentEndPercent(),
         )
         resendAddonPlayerStateAfterSeek()
@@ -745,7 +773,7 @@ internal fun PlayerScreenRuntime.persistPlaybackProgressTick() {
     noteRecordingRetentionProgress()
     WatchProgressRepository.upsertPlaybackProgress(
         session = playbackSession,
-        snapshot = playbackSnapshot,
+        snapshot = reachedSnapshot,
         syncRemote = false,
         contentEndPercent = currentContentEndPercent(),
     )
@@ -753,6 +781,9 @@ internal fun PlayerScreenRuntime.persistPlaybackProgressTick() {
 
 /** Kept separate from Live TV's intentionally disabled account/provider watch progress. */
 private fun PlayerScreenRuntime.noteRecordingRetentionProgress(final: Boolean = false) {
+    com.nuvio.app.features.downloads.SavedVideoPlayback.note(
+        profileId, activeVideoId, playbackSnapshot.positionMs, playbackSnapshot.durationMs, playbackSnapshot.isEnded,
+    )
     if (activeVideoId?.startsWith("recording:") != true) return
     // Where you'd got to follows the recording to your other devices (account sync).
     com.nuvio.app.features.livetv.record.RecordingResume.note(
@@ -771,14 +802,16 @@ private val PlayerScreenRuntime.clearKeyHlsNeedsExoPlayer: Boolean
     get() = activeClearKeys != null &&
         (activeStreamType == "hls" || activeSourceUrl.substringBefore('?').endsWith(".m3u8", ignoreCase = true))
 
+// libmpv has no Widevine or PlayReady.
+private val PlayerScreenRuntime.licensedDrmNeedsExoPlayer: Boolean
+    get() = isLiveTv &&
+        com.nuvio.app.features.livetv.player.LiveTvPlayback.continuousChannel(activeSourceUrl)?.drm?.needsLicenseServer == true
+
 internal fun PlayerScreenRuntime.switchPlaybackEngine() {
     val target = playerController?.playbackEngine?.switchTarget ?: return
-    if (target == AndroidPlaybackEngine.Libmpv && clearKeyHlsNeedsExoPlayer) return
+    if (target == AndroidPlaybackEngine.Libmpv && (clearKeyHlsNeedsExoPlayer || licensedDrmNeedsExoPlayer)) return
     flushWatchProgress()
-    if (initialSeekApplied) {
-        activeInitialPositionMs = playbackSnapshot.positionMs.coerceAtLeast(0L)
-        activeInitialProgressFraction = null
-    }
+    continueFrom(reachedPositionMs())
     // Capture the current track selection so it can be restored on the new engine.
     rememberCurrentTrackPreferenceForEngineSwitch(target)
     playbackEngineOverride = target
@@ -823,10 +856,7 @@ internal fun PlayerScreenRuntime.maybeFailoverPlaybackEngine(
     engineFailoverTriggered = true
     engineFailoverSourceIdentity = sourceIdentity
     flushWatchProgress()
-    if (initialSeekApplied) {
-        activeInitialPositionMs = playbackSnapshot.positionMs.coerceAtLeast(0L)
-        activeInitialProgressFraction = null
-    }
+    continueFrom(reachedPositionMs())
     // Capture the current track selection so it can be restored on the new engine.
     rememberCurrentTrackPreferenceForEngineSwitch(target)
     playbackEngineOverride = target

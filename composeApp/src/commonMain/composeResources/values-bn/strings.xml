@@ -2575,11 +2575,11 @@
     <string name="livetv_guide_check_unchecked">যাচাই হয়নি</string>
     <string name="livetv_pause_rewind">লাইভ টিভি থামান ও পিছিয়ে নিন</string>
     <string name="livetv_pause_rewind_description">থামালে লাইভ টিভি এই ফোনে সংরক্ষণ করে। শুধু বিল্ট-ইন Android প্লেয়ার; সমর্থিত স্ট্রিমে খালি জায়গা লাগে।</string>
-    <string name="livetv_rewind_anytime">দেখা শুরুর সময় থেকে পিছিয়ে নিন</string>
+    <string name="livetv_rewind_anytime">যেকোনো সময় রিওয়াইন্ড করুন</string>
     <string name="livetv_rewind_anytime_description">দেখার সময় একটি চলমান স্থানীয় কপি রাখে, যাতে আগে না থামিয়েই পিছিয়ে নিতে পারেন।</string>
-    <string name="livetv_rewind_minutes">কত সময় রাখবেন</string>
+    <string name="livetv_rewind_minutes">পর্যন্ত রাখুন</string>
     <string name="livetv_rewind_minutes_description">কতটা পিছিয়ে নেওয়া যাবে তা খালি জায়গা ও স্ট্রিমের আকারের উপরও নির্ভর করে।</string>
-    <string name="livetv_catchup_cache_local">এই ফোনে ক্যাচ-আপ ক্যাশ করুন</string>
+    <string name="livetv_catchup_cache_local">দ্রুত ক্যাচ আপ স্কিপিং</string>
     <string name="livetv_catchup_cache_local_description">বিল্ট-ইন Android প্লেয়ারে সমর্থিত ক্যাচ-আপ চালানোর সময় একটি অস্থায়ী স্থানীয় কপি রাখে।</string>
     <string name="livetv_player_go_live">লাইভে যান</string>
     <string name="livetv_player_buffer_starting">লাইভ বাফার প্রস্তুত হচ্ছে…</string>
@@ -2588,11 +2588,11 @@
     <string name="livetv_recording_commercial_cancel">বিজ্ঞাপন খোঁজা বাতিল করুন</string>
     <string name="livetv_recording_commercial_progress">বিজ্ঞাপন খোঁজা হচ্ছে: %1$d%%</string>
     <string name="livetv_recording_commercial_waiting">অ্যাপ খোলা, চার্জে, ঠান্ডা ও নিষ্ক্রিয় হওয়ার অপেক্ষা</string>
-    <string name="livetv_recording_commercial_show_title">«বিজ্ঞাপন এড়িয়ে যান» দেখান (BETA)</string>
+    <string name="livetv_recording_commercial_show_title">বিজ্ঞাপন এড়ান বোতাম দেখান (BETA)</string>
     <string name="livetv_recording_commercial_show_description">সংরক্ষিত বিজ্ঞাপন চিহ্নের জন্য «বিজ্ঞাপন এড়িয়ে যান» দেখায়।</string>
-    <string name="livetv_recording_commercial_auto_title">স্বয়ংক্রিয়ভাবে বিজ্ঞাপন এড়িয়ে যান (BETA)</string>
+    <string name="livetv_recording_commercial_auto_title">স্বয়ংক্রিয়ভাবে বিজ্ঞাপন এড়ান (BETA)</string>
     <string name="livetv_recording_commercial_auto_description">প্রতিবার দেখায় প্রতিটি চিহ্নিত বিরতি একবার এড়িয়ে যায়। দেখতে পিছিয়ে নিন।</string>
-    <string name="livetv_recording_commercial_detect_title">নতুন রেকর্ডিংয়ে বিজ্ঞাপন খুঁজুন (BETA)</string>
+    <string name="livetv_recording_commercial_detect_title">এই ডিভাইসে বিজ্ঞাপন শনাক্ত করুন (BETA)</string>
     <string name="livetv_recording_commercial_detect_description">এই ডিভাইসে শুরু হওয়া রেকর্ডিংয়ের জন্য। অ্যাপ খোলা, চার্জে, ঠান্ডা ও নিষ্ক্রিয় থাকলে চলে। সংরক্ষিত ভিডিও অপরিবর্তিত থাকে।</string>
     <string name="livetv_recording_open_failed">এই রেকর্ডিং খোলা যাচ্ছে না। এর স্টোরেজ দেখে আবার চেষ্টা করুন।</string>
     <string name="livetv_rec_document_choose">একটি ফোল্ডার বাছুন</string>
@@ -2716,8 +2716,8 @@
     <string name="livetv_calendar_phone_plans_waiting">গাইডের অপেক্ষা</string>
     <string name="livetv_calendar_phone_plans_write_failed">কাজ সংরক্ষণ করা যায়নি; পরিকল্পনা রাখা হয়েছে</string>
     <string name="livetv_playlist_rename_error">এই প্লেলিস্টের নাম বদলানো যায়নি। আবার চেষ্টা করুন।</string>
-    <string name="streams_notice_addons_retrying">অ্যাড-অনগুলো সাড়া দেয়নি, তাই শুধু On Demand দেখানো হচ্ছে। আবার চেষ্টা করা হচ্ছে…</string>
-    <string name="streams_notice_addons_failed">অ্যাড-অনগুলো সাড়া দেয়নি, তাই শুধু On Demand দেখানো হচ্ছে। আবার চেষ্টা করতে রিফ্রেশ চাপুন।</string>
+    <string name="streams_notice_addons_retrying">অ্যাড-অনগুলো সাড়া দেয়নি, তাই শুধু অন ডিমান্ড দেখানো হচ্ছে। আবার চেষ্টা করা হচ্ছে…</string>
+    <string name="streams_notice_addons_failed">অ্যাড-অনগুলো সাড়া দেয়নি, তাই শুধু অন ডিমান্ড দেখানো হচ্ছে। আবার চেষ্টা করতে রিফ্রেশ চাপুন।</string>
     <string name="livetv_xtream_backup_hosts">ব্যাকআপ সার্ভার (ঐচ্ছিক, কমা দিয়ে আলাদা)</string>
     <string name="livetv_xtream_backup_hosts_error">লগইন বা কোয়েরি প্যারামিটার ছাড়া সর্বোচ্চ পাঁচটি HTTP বা HTTPS সার্ভার ঠিকানা লিখুন।</string>
     <string name="livetv_xtream_lineup_title">চ্যানেল তালিকা</string>
@@ -2726,4 +2726,10 @@
     <string name="livetv_xtream_lineup_url">M3U প্লেলিস্ট URL (ঐচ্ছিক)</string>
     <string name="livetv_xtream_lineup_description">এই Xtream লগইন দিয়ে চালানোর সময় M3U-এর চ্যানেলের নাম, গ্রুপ ও ক্রম ব্যবহার করুন। না মেলা এন্ট্রি বাদ দেওয়া হয়। Xtream তালিকা ব্যবহার করতে ফাঁকা রাখুন। XMLTV লিঙ্কটি গাইড-এ আলাদাভাবে যোগ করুন।</string>
     <string name="livetv_xtream_lineup_invalid_url">একটি বৈধ HTTP বা HTTPS প্লেলিস্ট URL লিখুন।</string>
+    <string name="livetv_sports_follow_league">%1$s ফলো করুন</string>
+    <string name="livetv_sports_following_league">%1$s ফলো করছেন</string>
+    <string name="livetv_rec_min_left">%1$d মিনিট বাকি</string>
+    <string name="livetv_rec_watched">দেখেছি</string>
+    <string name="livetv_rec_mark_watched">দেখা হয়েছে হিসেবে মার্ক করুন</string>
+    <string name="livetv_rec_mark_unwatched">আনওয়াচড হিসেবে মার্ক করুন</string>
 </resources>

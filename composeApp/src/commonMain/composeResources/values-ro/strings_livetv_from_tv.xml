@@ -1,0 +1,19 @@
+<resources>
+    <string name="livetv_rec_schedule_save_failed">Programul înregistrărilor nu a putut fi salvat. Verifică spațiul de stocare și încearcă din nou.</string>
+    <string name="livetv_epg_all_guides">Toate ghidurile</string>
+    <string name="iptv_sports_source_filter_all">Toate</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_source_filter_addons">Addon-uri</string>
+    <string name="livetv_thumbs_msg_slow">Miniaturile se încarcă lent</string>
+    <string name="iptv_seekr_title">Folosește Seekr</string>
+    <string name="iptv_seekr_subtitle">Afișează imagini de la Seekr acolo unde nu există încă una, la filme și seriale. Trimite titlul și poziția ta către seekr.tv</string>
+    <string name="iptv_seekr_key">Cheie API Seekr</string>
+    <string name="iptv_seekr_key_bad">Seekr nu a putut confirma această cheie</string>
+    <string name="iptv_seekr_page_invalid">Nu pare a fi o cheie</string>
+    <string name="iptv_seekr_key_phone_desc">Obține o cheie gratuită pe app.seekr.tv. Rămâne pe acest telefon</string>
+    <string name="playback_recognize_openings">Recunoaște genericele după sunet</string>
+    <string name="playback_recognize_openings_sub">Găsește genericul după muzica lui în fișierul redat, comparând episoadele sezonului între ele și cu baza de date deschisă nuvio-openings de pe GitHub. Sunetul nu părăsește niciodată acest dispozitiv.</string>
+    <string name="playback_share_openings">Distribuie genericele găsite</string>
+    <string name="playback_share_openings_sub">Trimite timpii și amprenta genericului către acea bază de date publică, împreună cu episodul și dimensiunea, durata și numele cu hash al fișierului. Nimic despre tine sau suplimentele tale.</string>
+    <string name="msp_your_teams_live_today">În direct și azi</string>
+</resources>

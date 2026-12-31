@@ -1,0 +1,19 @@
+<resources>
+    <string name="livetv_rec_schedule_save_failed">Plán nahrávania sa nepodarilo uložiť. Skontrolujte úložisko a skúste to znova.</string>
+    <string name="livetv_epg_all_guides">Všetky sprievodce</string>
+    <string name="iptv_sports_source_filter_all">Všetky</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_source_filter_addons">Doplnky</string>
+    <string name="livetv_thumbs_msg_slow">Náhľady sa načítavajú pomaly</string>
+    <string name="iptv_seekr_title">Používať Seekr</string>
+    <string name="iptv_seekr_subtitle">Pri filmoch a seriáloch zobrazuje obrázky zo Seekr tam, kde ešte žiadny nie je. Odosiela názov a vašu pozíciu na seekr.tv</string>
+    <string name="iptv_seekr_key">API kľúč Seekr</string>
+    <string name="iptv_seekr_key_bad">Seekr nedokázal overiť tento kľúč</string>
+    <string name="iptv_seekr_page_invalid">Toto nevyzerá ako kľúč</string>
+    <string name="iptv_seekr_key_phone_desc">Bezplatný kľúč získate na app.seekr.tv. Zostane v tomto telefóne</string>
+    <string name="playback_recognize_openings">Rozpoznávať úvodné zvučky podľa zvuku</string>
+    <string name="playback_recognize_openings_sub">Nájde zvučku podľa hudby v prehrávanom súbore tak, že porovná epizódy série medzi sebou a s otvorenou databázou nuvio-openings na GitHube. Zvuk nikdy neopustí toto zariadenie.</string>
+    <string name="playback_share_openings">Zdieľať nájdené zvučky</string>
+    <string name="playback_share_openings_sub">Odošle časy a odtlačok zvučky do tejto verejnej databázy spolu s epizódou a veľkosťou, dĺžkou a hašovaným názvom súboru. Nič o vás ani o vašich doplnkoch.</string>
+    <string name="msp_your_teams_live_today">Naživo a dnes</string>
+</resources>

@@ -1,0 +1,19 @@
+<resources>
+    <string name="livetv_rec_schedule_save_failed">تعذر حفظ جدول التسجيل. تحقق من مساحة التخزين وحاول مجددًا.</string>
+    <string name="livetv_epg_all_guides">كل الأدلة</string>
+    <string name="iptv_sports_source_filter_all">الكل</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_source_filter_addons">إضافات</string>
+    <string name="livetv_thumbs_msg_slow">الصور المصغرة بطيئة التحميل</string>
+    <string name="iptv_seekr_title">استخدام Seekr</string>
+    <string name="iptv_seekr_subtitle">يعرض صور Seekr حيث لا توجد صورة بعد، في الأفلام والمسلسلات. يرسل العنوان وموضع المشاهدة إلى seekr.tv</string>
+    <string name="iptv_seekr_key">مفتاح API الخاص بـ Seekr</string>
+    <string name="iptv_seekr_key_bad">تعذر على Seekr تأكيد هذا المفتاح</string>
+    <string name="iptv_seekr_page_invalid">لا يبدو هذا مفتاحًا</string>
+    <string name="iptv_seekr_key_phone_desc">احصل على مفتاح مجاني من app.seekr.tv. يبقى على هذا الهاتف</string>
+    <string name="playback_recognize_openings">التعرّف على المقدمات بالصوت</string>
+    <string name="playback_recognize_openings_sub">يعثر على المقدمة من موسيقاها في الملف الذي تشغّله، بمقارنة حلقات الموسم ببعضها ومع قاعدة البيانات المفتوحة nuvio-openings على GitHub. لا يغادر الصوت هذا الجهاز أبدًا.</string>
+    <string name="playback_share_openings">مشاركة المقدمات التي عُثر عليها</string>
+    <string name="playback_share_openings_sub">يرسل الأوقات وبصمة المقدمة إلى قاعدة البيانات العامة تلك، مع الحلقة وحجم الملف ومدته واسمه المشفّر. لا شيء عنك أو عن إضافاتك.</string>
+    <string name="msp_your_teams_live_today">مباشر واليوم</string>
+</resources>

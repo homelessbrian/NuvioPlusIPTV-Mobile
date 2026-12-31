@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv.record
 
+import com.nuvio.mobilemedia.inAppLanguage
 import android.app.Notification
 import android.app.Service
 import android.content.Context
@@ -22,6 +23,8 @@ import org.jetbrains.compose.resources.getString
  * when a recording starts, stopped when none are left.
  */
 class LiveTvRecordingService : Service() {
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(newBase.inAppLanguage())
+
 
     companion object {
         private const val NOTIFICATION_ID = 7341
@@ -33,16 +36,29 @@ class LiveTvRecordingService : Service() {
          */
         @Volatile private var running = false
 
+        /** A start Android hasn't delivered yet, and whether it was asked to stop meanwhile. */
+        private var starting = false
+        private var stopWanted = false
+
+        @Synchronized
         fun start(context: Context) {
+            stopWanted = false
             if (running) return
             val intent = Intent(context, LiveTvRecordingService::class.java)
-            runCatching {
+            starting = runCatching {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(intent)
                 else context.startService(intent)
-            }
+            }.isSuccess
         }
 
+        @Synchronized
         fun stop(context: Context) {
+            // Stopping a foreground service before it has shown its notification closes the app:
+            // let it start, and it stops itself.
+            if (starting) {
+                stopWanted = true
+                return
+            }
             running = false
             runCatching { context.stopService(Intent(context, LiveTvRecordingService::class.java)) }
         }
@@ -90,6 +106,18 @@ class LiveTvRecordingService : Service() {
             running = true
         } catch (e: Exception) {
             // Not allowed right now (Android 12+ from the background): recording still runs while the app is open.
+        }
+        // A stop asked for holds until the next start(), for a second start still on its way.
+        val stopNow = synchronized(Companion) {
+            starting = false
+            if (stopWanted) running = false
+            stopWanted
+        }
+        if (stopNow) {
+            runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
+            // With its id, so a start asked for since then isn't stopped along with this one.
+            stopSelf(startId)
+            return START_NOT_STICKY
         }
         if (wakeLock == null) {
             wakeLock = runCatching {

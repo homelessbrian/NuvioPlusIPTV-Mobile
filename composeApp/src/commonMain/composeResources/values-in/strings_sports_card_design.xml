@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_design_gradient">Gradien</string>
+    <string name="livetv_sports_design_split">Belah</string>
+    <string name="livetv_sports_design_stacked">Bertumpuk</string>
+    <string name="livetv_sports_design_tiles">Ubin</string>
+    <string name="livetv_sports_style_pick_title">Pilih gaya kartu pertandingan</string>
+    <string name="livetv_sports_style_pick_hint">Anda bisa mengubahnya kapan saja di pengaturan Olahraga.</string>
+</resources>

@@ -51,6 +51,9 @@ class SeekThumbPlayback(
 
 object SeekThumbMessages {
     const val MAKING = "Making thumbnails…"
+    const val SLOW = "Thumbnails are slow to load"
+    /** No picture and nothing to say: the preview shows just the time. */
+    const val NONE = ""
     const val LOW_MEMORY = "Thumbnails paused: low memory"
     const val FOUR_K_OFF = "4K thumbnails off in settings"
     const val TORRENT = "No thumbnails for torrents"
@@ -80,7 +83,10 @@ expect object SeekThumbsPlatform {
     fun unsupported(reason: String)
     fun close()
     fun want(positionMs: Long)
-    fun frame(positionMs: Long): ImageBitmap?
+    /** Whether this spot's own picture is already made (in memory or saved), loaded yet or not. */
+    fun made(positionMs: Long): Boolean
+    /** [reach] is how many pictures away one may be borrowed from: 0 asks for this spot's own picture only. */
+    fun frame(positionMs: Long, reach: Int = 4): ImageBitmap?
 
     /** Bytes the saved thumbnails take up. Reads the folder: not on the main thread. */
     fun savedBytes(): Long

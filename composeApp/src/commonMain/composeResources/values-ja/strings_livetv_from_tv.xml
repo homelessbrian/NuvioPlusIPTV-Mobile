@@ -1,0 +1,19 @@
+<resources>
+    <string name="livetv_rec_schedule_save_failed">録画予約を保存できませんでした。空き容量を確認してもう一度お試しください。</string>
+    <string name="livetv_epg_all_guides">すべての番組表</string>
+    <string name="iptv_sports_source_filter_all">すべて</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_source_filter_addons">アドオン</string>
+    <string name="livetv_thumbs_msg_slow">サムネイルの読み込みに時間がかかっています</string>
+    <string name="iptv_seekr_title">Seekr を使う</string>
+    <string name="iptv_seekr_subtitle">映画やドラマで画像がまだない位置に Seekr の画像を表示します。作品名と再生位置を seekr.tv に送信します</string>
+    <string name="iptv_seekr_key">Seekr API キー</string>
+    <string name="iptv_seekr_key_bad">Seekr でこのキーを確認できませんでした</string>
+    <string name="iptv_seekr_page_invalid">キーではないようです</string>
+    <string name="iptv_seekr_key_phone_desc">app.seekr.tv で無料のキーを取得できます。このスマートフォンにのみ保存されます</string>
+    <string name="playback_recognize_openings">音でオープニングを認識</string>
+    <string name="playback_recognize_openings_sub">再生中のファイルのオープニングを音楽で見つけます。同じシーズンのエピソード同士と、GitHub の公開データベース nuvio-openings を照合します。音声がこのデバイスの外に出ることはありません。</string>
+    <string name="playback_share_openings">見つけたオープニングを共有</string>
+    <string name="playback_share_openings_sub">時間とオープニングのフィンガープリントを、エピソードと、ファイルのサイズ・長さ・ハッシュ化した名前とともに、その公開データベースに送信します。あなたやアドオンに関する情報は送りません。</string>
+    <string name="msp_your_teams_live_today">ライブと今日</string>
+</resources>

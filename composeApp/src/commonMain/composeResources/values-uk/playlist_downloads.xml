@@ -20,4 +20,5 @@
     <string name="playlist_download_name_conflict">Файл із такою назвою вже є в теці завантажень.</string>
     <string name="playlist_download_no_video">Цей запис плейлиста не повернув відеофайл, який можна завантажити.</string>
     <string name="playlist_download_could_not_start">Android не зміг розпочати завантаження. Відкрийте застосунок і спробуйте знову.</string>
+    <string name="playlist_download_remove_not_connected">Цей диск не підключено. Назву буде видалено з вашого списку. Якщо файл досі на диску, він там і залишиться.</string>
 </resources>

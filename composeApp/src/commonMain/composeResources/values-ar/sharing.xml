@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV والقنوات</string>
     <string name="sharing_cat_guide">الدليل والمشاهدة اللاحقة</string>
     <string name="sharing_cat_sports">الرياضة</string>
-    <string name="sharing_cat_on_demand">"On Demand"</string>
+    <string name="sharing_cat_on_demand">عند الطلب</string>
     <string name="sharing_cat_home">الرئيسية والقائمة والتقويم</string>
     <string name="sharing_cat_playback">التشغيل</string>
     <string name="sharing_cat_appearance">المظهر وإمكانية الوصول</string>
@@ -80,13 +80,13 @@
     <string name="sharing_cat_advanced">التحديثات والخصوصية والمتقدمة</string>
     <string name="sharing_cat_short_profiles">الملفات الشخصية</string>
     <string name="sharing_cat_short_channels">القنوات</string>
-    <string name="sharing_cat_short_guide">"الدليل"</string>
+    <string name="sharing_cat_short_guide">الدليل</string>
     <string name="sharing_cat_short_sports">الرياضة</string>
-    <string name="sharing_cat_short_on_demand">"On Demand"</string>
+    <string name="sharing_cat_short_on_demand">عند الطلب</string>
     <string name="sharing_cat_short_home">الرئيسية والقائمة</string>
     <string name="sharing_cat_short_playback">التشغيل</string>
     <string name="sharing_cat_short_appearance">المظهر</string>
-    <string name="sharing_cat_short_recordings">"التسجيلات"</string>
+    <string name="sharing_cat_short_recordings">التسجيلات</string>
     <string name="sharing_cat_short_services">الخدمات</string>
     <string name="sharing_cat_short_network">VPN والشبكة</string>
     <string name="sharing_cat_short_remote">أزرار جهاز التحكم</string>
@@ -199,7 +199,7 @@
     <string name="sharing_f_live_mark_playing_channel">تمييز القناة العاملة</string>
     <string name="sharing_f_live_overlay_mode">وضع التراكب</string>
     <string name="sharing_f_live_panel_background">خلفية اللوحة</string>
-    <string name="sharing_f_live_panel_row">"القنوات السريعة"</string>
+    <string name="sharing_f_live_panel_row">القنوات السريعة</string>
     <string name="sharing_f_live_phone_channel_logos">شعارات قنوات مخصصة</string>
     <string name="sharing_f_live_phone_channel_names">القنوات المُعاد تسميتها</string>
     <string name="sharing_f_live_phone_channel_numbers">أرقام قنوات مخصصة</string>
@@ -228,7 +228,7 @@
     <string name="sharing_f_live_show_preview">إظهار المعاينة</string>
     <string name="sharing_f_live_show_program_details">إظهار تفاصيل البرنامج</string>
     <string name="sharing_f_live_show_program_times">إظهار أوقات البرامج</string>
-    <string name="sharing_f_live_show_quality_badges">إظهار شارات الجودة</string>
+    <string name="sharing_f_live_show_quality_badges">شارات الجودة</string>
     <string name="sharing_f_live_show_recent_group">إظهار مجموعة «شُوهدت مؤخرًا»</string>
     <string name="sharing_f_live_small_header">ترويسة صغيرة</string>
     <string name="sharing_f_live_solid_highlight">تمييز مصمت</string>
@@ -520,4 +520,17 @@
     <string name="sharing_sec_video_hdr">الفيديو وHDR</string>
     <string name="sharing_sec_sources_autoplay">المصادر والتشغيل التلقائي والحلقة التالية</string>
     <string name="sharing_sec_subtitle_look">شكل الترجمة</string>
+    <string name="sharing_page_subtitle">الملفات الشخصية والمزامنة مع أجهزتك الأخرى والنسخ الاحتياطية، كلها في مكان واحد.</string>
+    <string name="sharing_section_profiles">الملفات الشخصية</string>
+    <string name="sharing_section_profiles_summary">بدّل بين الملفات الشخصية وانسخ الإعدادات بينها</string>
+    <string name="sharing_section_sync_summary">أبقِ قوائم التشغيل والإعدادات متطابقة على أجهزة التلفاز والهواتف</string>
+    <string name="sharing_section_backups">النسخ الاحتياطية</string>
+    <string name="sharing_section_backups_summary">حفظ ملف نسخة احتياطية أو استعادته</string>
+    <string name="sharing_section_choices">خيارات كل إعداد</string>
+    <string name="sharing_section_choices_summary">الإعدادات التي تتشاركها الملفات الشخصية والتي تتم مزامنتها</string>
+    <string name="sharing_copy_choose_label">الإعدادات المراد نسخها</string>
+    <string name="live_sync_shortcut_title">المزامنة والنسخ الاحتياطية</string>
+    <string name="live_sync_shortcut_on">المزامنة تعمل</string>
+    <string name="live_sync_shortcut_off">المزامنة متوقفة</string>
+    <string name="live_sync_shortcut_opens">يفتح الإعدادات › الملفات الشخصية والمزامنة</string>
 </resources>

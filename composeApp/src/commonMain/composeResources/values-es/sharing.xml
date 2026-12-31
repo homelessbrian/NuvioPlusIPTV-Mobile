@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV y canales</string>
     <string name="sharing_cat_guide">Guía y catch-up</string>
     <string name="sharing_cat_sports">Deportes</string>
-    <string name="sharing_cat_on_demand">"A la carta"</string>
+    <string name="sharing_cat_on_demand">A la carta</string>
     <string name="sharing_cat_home">Inicio, menú y Calendario</string>
     <string name="sharing_cat_playback">Reproducción</string>
     <string name="sharing_cat_appearance">Aspecto y accesibilidad</string>
@@ -82,11 +82,11 @@
     <string name="sharing_cat_short_channels">Canales</string>
     <string name="sharing_cat_short_guide">Guía</string>
     <string name="sharing_cat_short_sports">Deportes</string>
-    <string name="sharing_cat_short_on_demand">"A la carta"</string>
+    <string name="sharing_cat_short_on_demand">A la carta</string>
     <string name="sharing_cat_short_home">Inicio y menú</string>
     <string name="sharing_cat_short_playback">Reproducción</string>
     <string name="sharing_cat_short_appearance">Apariencia</string>
-    <string name="sharing_cat_short_recordings">"Grabaciones"</string>
+    <string name="sharing_cat_short_recordings">Grabaciones</string>
     <string name="sharing_cat_short_services">Servicios</string>
     <string name="sharing_cat_short_network">VPN y red</string>
     <string name="sharing_cat_short_remote">Botones del mando</string>
@@ -228,7 +228,7 @@
     <string name="sharing_f_live_show_preview">Mostrar vista previa</string>
     <string name="sharing_f_live_show_program_details">Mostrar detalles del programa</string>
     <string name="sharing_f_live_show_program_times">Mostrar horarios de programas</string>
-    <string name="sharing_f_live_show_quality_badges">Mostrar insignias de calidad</string>
+    <string name="sharing_f_live_show_quality_badges">Indicadores de calidad</string>
     <string name="sharing_f_live_show_recent_group">Mostrar grupo Vistos recientemente</string>
     <string name="sharing_f_live_small_header">Encabezado pequeño</string>
     <string name="sharing_f_live_solid_highlight">Resaltado sólido</string>
@@ -517,4 +517,17 @@
     <string name="sharing_sec_video_hdr">Vídeo y HDR</string>
     <string name="sharing_sec_sources_autoplay">Fuentes, reproducción automática y siguiente episodio</string>
     <string name="sharing_sec_subtitle_look">Aspecto de los subtítulos</string>
+    <string name="sharing_page_subtitle">Perfiles, sincronización con tus otros dispositivos y copias de seguridad, en un solo lugar.</string>
+    <string name="sharing_section_profiles">Perfiles</string>
+    <string name="sharing_section_profiles_summary">Cambia de perfil y copia los ajustes entre ellos</string>
+    <string name="sharing_section_sync_summary">Mantén las listas y los ajustes iguales en tus televisores y teléfonos</string>
+    <string name="sharing_section_backups">Copias de seguridad</string>
+    <string name="sharing_section_backups_summary">Guardar o restaurar un archivo de copia de seguridad</string>
+    <string name="sharing_section_choices">Opciones de cada ajuste</string>
+    <string name="sharing_section_choices_summary">Qué ajustes comparten los perfiles y cuáles se sincronizan</string>
+    <string name="sharing_copy_choose_label">Ajustes que copiar</string>
+    <string name="live_sync_shortcut_title">Sincronización y copias de seguridad</string>
+    <string name="live_sync_shortcut_on">La sincronización está activada</string>
+    <string name="live_sync_shortcut_off">La sincronización está desactivada</string>
+    <string name="live_sync_shortcut_opens">Abre Ajustes › Perfiles y sincronización</string>
 </resources>

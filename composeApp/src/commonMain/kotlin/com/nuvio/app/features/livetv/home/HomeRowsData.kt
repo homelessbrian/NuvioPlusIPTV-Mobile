@@ -65,7 +65,8 @@ internal object HomeLiveRowsData {
 
     private val channelRows = HomeLiveRows.shownRows.map { l -> l.filter { it.kind == HomeLiveRow.KIND_CHANNELS } }.distinctUntilChanged()
     private val sportsRows = HomeLiveRows.shownRows.map { l -> l.filter { it.kind == HomeLiveRow.KIND_SPORTS } }.distinctUntilChanged()
-    private val vodRows = HomeLiveRows.shownRows.map { l -> l.filter { it.kind == HomeLiveRow.KIND_VOD } }.distinctUntilChanged()
+    private val vodRows = HomeLiveRows.shownRows.map { l -> l.filter { it.kind == HomeLiveRow.KIND_VOD && !TidyHomeRows.isTidy(it.source) } }.distinctUntilChanged()
+    private val tidyRows = HomeLiveRows.shownRows.map { l -> l.filter { it.kind == HomeLiveRow.KIND_VOD && TidyHomeRows.isTidy(it.source) } }.distinctUntilChanged()
 
     /** Each channels row's channels before what's on is filled in, by row id. */
     private val selections: StateFlow<Map<String, List<LiveChannel>>> = combine(
@@ -125,7 +126,7 @@ internal object HomeLiveRowsData {
 
     private val _vodItems = MutableStateFlow<Map<String, List<VodItem>>>(emptyMap())
 
-    /** Each On Demand row's titles, by row id. */
+    /** Each On Demand row's titles, by row id (Tidy View's rows are in [HomeTidyRowsData]). */
     val vodItems: StateFlow<Map<String, List<VodItem>>> = _vodItems
 
     private var started = false
@@ -134,6 +135,7 @@ internal object HomeLiveRowsData {
         if (started) return
         started = true
         HomeSavedRowsData.start()
+        HomeTidyRowsData.start(scope, tidyRows)
         // A Live TV row on Home: its channels load now rather than a little after start-up.
         scope.launch {
             channelRows.first { it.isNotEmpty() }
@@ -186,7 +188,8 @@ internal object HomeLiveRowsData {
                 combine(HomeLiveRows.shownRows, channelEntries, sportsFallback, vodItems) { rows, channels, sports, vod -> Triple(rows, channels, sports) to vod },
                 HomeSavedRowsData.downloads.map { it.isEmpty() }.distinctUntilChanged(),
                 HomeSavedRowsData.recordings.map { it.entries.isEmpty() }.distinctUntilChanged(),
-            ) { (live, vod), noDownloads, noRecordings ->
+                combine(HomeTidyRowsData.cards, HomeTidyRowsData.tiles) { cards, tiles -> cards.filterValues { it.isNotEmpty() }.keys + tiles.filterValues { it.isNotEmpty() }.keys }.distinctUntilChanged(),
+            ) { (live, vod), noDownloads, noRecordings, tidy ->
                 val (rows, channels, sports) = live
                 rows.filter { r ->
                     when (r.kind) {
@@ -194,7 +197,7 @@ internal object HomeLiveRowsData {
                         HomeLiveRow.KIND_SPORTS -> sports[r.id].isNullOrEmpty()
                         HomeLiveRow.KIND_DOWNLOADS -> noDownloads
                         HomeLiveRow.KIND_RECORDINGS -> noRecordings
-                        else -> vod[r.id].isNullOrEmpty()
+                        else -> if (TidyHomeRows.isTidy(r.source)) r.id !in tidy else vod[r.id].isNullOrEmpty()
                     }
                 }.mapTo(HashSet()) { it.id } as Set<String>
             }.distinctUntilChanged().collect { HomeLiveRows.setEmptyRows(it) }
@@ -216,7 +219,7 @@ internal object HomeLiveRowsData {
         if (!settings.showInSidebar) return emptyList()
         val until = now + UPCOMING_DAYS * 24 * 3_600_000L
         return events.asSequence()
-            .filter { it.leagueId !in settings.hiddenLeagues && matches(row.source, it.leagueId) }
+            .filter { !SportsCatalog.takenOff(it.leagueId, settings) && matches(row.source, it.leagueId) }
             .filter { ev ->
                 SportsWatchPolicy.liveEvent(ev, now) ||
                     (ev.state == GameState.PRE && ev.hasTime && ev.startMs > now && ev.startMs <= until)
@@ -266,13 +269,7 @@ internal object HomeLiveRowsData {
 
     /** The On Demand title (uid) a saved place belongs to, or null when it isn't one. */
     private fun continueUid(e: WatchProgressEntry): String? {
-        val prefix = OnDemandPlayback.PROVIDER_ID + ":"
-        if (!isOnDemand(e) || !e.videoId.startsWith(prefix)) return null
-        // "<prefix><kind>:<playlist>:<id>" for a movie, plus ":<season>:<episode>" for an episode.
-        val parts = e.videoId.removePrefix(prefix).split(':')
-        if (parts.size < 3) return null
-        return if (parts.size >= 5 && parts[parts.size - 1].toIntOrNull() != null && parts[parts.size - 2].toIntOrNull() != null)
-            parts.dropLast(2).joinToString(":") else parts.joinToString(":")
+        return if (isOnDemand(e)) OnDemandPlayback.uidOf(e.videoId) else null
     }
 
     /** Titles taken off Home stay off its On Demand rows; Continue Watching On Demand keeps its own list. */

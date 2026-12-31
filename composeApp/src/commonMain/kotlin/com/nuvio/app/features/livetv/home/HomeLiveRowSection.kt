@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -60,6 +60,7 @@ import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.ondemand.OnDemandPlayback
 import com.nuvio.app.features.livetv.ondemand.VodItem
 import com.nuvio.app.features.livetv.ondemand.VodKind
+import com.nuvio.app.features.livetv.ondemand.VodMatch
 import com.nuvio.app.features.livetv.sports.ChannelMatch
 import com.nuvio.app.features.livetv.sports.GameState
 import com.nuvio.app.features.livetv.sports.Sport
@@ -76,19 +77,24 @@ import com.nuvio.app.features.livetv.parental.ParentalControls
 import com.nuvio.app.features.livetv.ui.OnDemandSearchBridge
 import com.nuvio.app.features.livetv.ui.OnDemandTitleSheet
 import com.nuvio.app.features.livetv.ui.formatClock
+import com.nuvio.app.features.livetv.ui.TidyFolder
+import com.nuvio.app.features.livetv.ui.rememberTidyArtworkCard
 import com.nuvio.app.features.livetv.ui.rememberVodArtworkCard
+import com.nuvio.app.features.livetv.ui.tidyGenreLabel
+import com.nuvio.app.features.livetv.ui.tidyInitials
 import com.nuvio.app.features.livetv.ui.sports.LeagueMark
 import com.nuvio.app.features.livetv.ui.sports.SportsBadge
 import com.nuvio.app.features.livetv.ui.sports.SportsLiveRed
-import com.nuvio.app.features.livetv.ui.sports.TeamLogo
 import com.nuvio.app.features.livetv.ui.sports.eventHeadline
 import com.nuvio.app.features.livetv.ui.sports.progressOf
-import com.nuvio.app.features.livetv.ui.sports.teamBandBrush
+import com.nuvio.app.features.livetv.ui.sports.FaceSize
+import com.nuvio.app.features.livetv.ui.sports.StyledGameCard
 import com.nuvio.app.features.livetv.ui.sports.whenLabel
 import com.nuvio.app.features.watched.WatchedRepository
 import com.nuvio.app.features.profiles.ProfileRepository
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_lc_preview_channel
 import nuvio.composeapp.generated.resources.home_hero_min_left
 import nuvio.composeapp.generated.resources.cw_action_go_to_details
 import nuvio.composeapp.generated.resources.home_rows_hold_edit
@@ -115,6 +121,8 @@ internal object HomeLiveRowActions {
     /** Opens Multiview's Sports mode with this channel in the first pane (null when Multiview isn't offered). */
     var openMultiview: ((String?) -> Unit)? = null
     var openVodSeeAll: ((VodKind, String?, String) -> Unit)? = null
+    /** One of Tidy View's lists, genres or directors (folder, movies or series first, its name). */
+    var openTidyFolder: ((String, VodKind, String) -> Unit)? = null
     /** Downloaded row: play a saved download, open a show's episodes, open Downloads. */
     var openDownload: ((com.nuvio.app.features.downloads.DownloadItem) -> Unit)? = null
     var openDownloadShow: ((showId: String, title: String) -> Unit)? = null
@@ -141,7 +149,8 @@ internal fun HomeLiveRowSection(rowKey: String, sectionPadding: Dp, modifier: Mo
         HomeLiveRow.KIND_SPORTS -> SportsRow(row, title, sectionPadding, modifier, onEdit)
         HomeLiveRow.KIND_DOWNLOADS -> DownloadsHomeRow(title, sectionPadding, modifier)
         HomeLiveRow.KIND_RECORDINGS -> RecordingsHomeRow(title, sectionPadding, modifier)
-        else -> VodRow(row, title, sectionPadding, modifier, onEdit)
+        else -> if (TidyHomeRows.isTiles(row.source)) TidyTilesRow(row, title, sectionPadding, modifier, onEdit)
+            else VodRow(row, title, sectionPadding, modifier, onEdit)
     }
     if (editing) HomeRowEditSheet(row = row, onDismiss = { editing = false })
 }
@@ -202,7 +211,10 @@ private fun ChannelCard(e: HomeChannelEntry, row: HomeLiveRow, now: Long, onClic
             Modifier.fillMaxWidth().height(if (portrait) 104.dp else 92.dp).background(tokens.colors.surfaceCard),
             contentAlignment = Alignment.Center,
         ) {
-            ChannelLogo(e.channel, width = if (portrait) 96.dp else 150.dp, height = if (portrait) 72.dp else 64.dp, inset = NuvioTokens.Space.s2)
+            // A game on this channel: its card in the design picked in Sports settings.
+            val game = com.nuvio.app.features.livetv.ui.sports.rememberGameOn(e.channel.key, p)
+            if (game != null) com.nuvio.app.features.livetv.ui.sports.GamePosterCard(game, Modifier.fillMaxSize(), heading = false)
+            else ChannelLogo(e.channel, width = if (portrait) 96.dp else 150.dp, height = if (portrait) 72.dp else 64.dp, inset = NuvioTokens.Space.s2)
             if (row.showNumber && e.channel.number > 0) {
                 Text(
                     e.channel.number.toString(),
@@ -286,7 +298,7 @@ private fun ChannelHoldSheet(entry: HomeChannelEntry, favorite: Boolean, onDismi
             return@NuvioModalBottomSheet
         }
         if (mayPreview) {
-            NuvioBottomSheetActionRow("Preview channel", icon = Icons.Filled.LiveTv, onClick = { preview = true })
+            NuvioBottomSheetActionRow(stringResource(Res.string.livetv_lc_preview_channel), icon = Icons.Filled.LiveTv, onClick = { preview = true })
         }
         NuvioBottomSheetActionRow(stringResource(Res.string.home_rows_hold_play), icon = Icons.Filled.PlayArrow,
             onClick = { close { HomeLiveRowActions.playChannel?.invoke(entry.channel, entry.now?.title) } })
@@ -359,64 +371,33 @@ private fun GameCard(game: SportsWatchGame, portrait: Boolean, now: Long, use24h
     val sides = event.ordered(league?.sport ?: Sport.OTHER)
     val live = event.state == GameState.LIVE
     val streamCount = game.channels.distinctBy { it.channel.key }.size
-    Column(
+    StyledGameCard(
+        event, league, sides, hideScores, if (portrait) FaceSize.TALL else FaceSize.SMALL,
         Modifier.width(if (portrait) 150.dp else 228.dp)
             .clip(tokens.shapes.compactCard)
-            .background(tokens.colors.surfaceElevated)
             .border(tokens.borders.thin, tokens.colors.borderDefault, tokens.shapes.compactCard)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
-    ) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = NuvioTokens.Space.s8, vertical = NuvioTokens.Space.s4),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6),
-        ) {
+        progress = if (live) progressOf(event, now) else null,
+        header = {
             LeagueMark(league, 16.dp)
-            Text(league?.short.orEmpty(), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1)
+            Text(league?.short.orEmpty(), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textSecondary, maxLines = 1)
             Text(
                 whenLabel(event, now, use24h, hideScores),
                 style = MaterialTheme.typography.labelSmall,
-                color = if (live) SportsLiveRed else tokens.colors.textMuted,
+                color = if (live) SportsLiveRed else tokens.colors.textSecondary,
                 maxLines = 1,
             )
-        }
-        if (sides.size == 2) sides.forEach { side ->
-            Row(
-                Modifier.fillMaxWidth().background(teamBandBrush(side.team))
-                    .padding(horizontal = NuvioTokens.Space.s8, vertical = if (portrait) NuvioTokens.Space.s8 else NuvioTokens.Space.s2),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6),
-            ) {
-                TeamLogo(side.team, if (portrait) 28.dp else 20.dp)
-                Text(side.team.name, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = Color.White,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (event.hasScore && !hideScores) Text(side.score.orEmpty(), style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White, fontWeight = FontWeight.Black)
-            }
-        } else Text(
-            eventHeadline(event, league),
-            Modifier.padding(horizontal = NuvioTokens.Space.s8, vertical = NuvioTokens.Space.s4),
-            style = MaterialTheme.typography.bodySmall, color = tokens.colors.textPrimary,
-            maxLines = if (portrait) 3 else 2, overflow = TextOverflow.Ellipsis,
-        )
-        if (live) NuvioProgressBar(
-            progress = progressOf(event, now), height = NuvioTokens.Space.s3,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = NuvioTokens.Space.s8, vertical = NuvioTokens.Space.s4),
-        )
-        Row(
-            Modifier.fillMaxWidth().padding(NuvioTokens.Space.s8),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6),
-        ) {
+        },
+        footer = {
             Text(
                 game.channels.firstOrNull()?.channel?.name ?: event.broadcasts.take(2).joinToString(", "),
                 Modifier.weight(1f),
-                style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted,
+                style = MaterialTheme.typography.labelSmall, color = tokens.colors.textSecondary,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             if (streamCount > 1 && !portrait) SportsBadge(stringResource(Res.string.home_rows_more_streams, streamCount - 1), tokens.colors.surface)
-        }
-    }
+        },
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -494,16 +475,48 @@ private fun VodHoldSheet(item: VodItem, continueRow: Boolean, onDismiss: () -> U
     }
 }
 
+/** A tile for each genre or director, like Tidy View's own row; a tap opens its page, a hold the row's options. */
+@Composable
+private fun TidyTilesRow(row: HomeLiveRow, title: String, sectionPadding: Dp, modifier: Modifier, onEdit: () -> Unit) {
+    val all by HomeTidyRowsData.tiles.collectAsStateWithLifecycle()
+    val tiles = all[row.id].orEmpty()
+    if (tiles.isEmpty()) return
+    NuvioShelfSection(
+        title = title,
+        entries = tiles,
+        modifier = modifier,
+        headerHorizontalPadding = sectionPadding,
+        rowContentPadding = PaddingValues(horizontal = sectionPadding),
+        key = { it.folder },
+    ) { tile ->
+        val name = tile.genre?.let { stringResource(tidyGenreLabel(it)) } ?: tile.name
+        TidyFolder(
+            title = name,
+            image = tile.photo,
+            onClick = { HomeLiveRowActions.openTidyFolder?.invoke(tile.folder, tile.kind, name) },
+            onHide = onEdit,
+            count = tile.count,
+            initials = if (tile.genre == null) tidyInitials(tile.name) else null,
+        )
+    }
+}
+
 @Composable
 private fun VodRow(row: HomeLiveRow, title: String, sectionPadding: Dp, modifier: Modifier, onEdit: () -> Unit) {
     val all by HomeLiveRowsData.vodItems.collectAsStateWithLifecycle()
-    val items = all[row.id].orEmpty()
+    val tidyRow = TidyHomeRows.isTidy(row.source)
+    val tidy by HomeTidyRowsData.cards.collectAsStateWithLifecycle()
+    val cards = if (tidyRow) tidy[row.id].orEmpty() else emptyList()
+    val items = if (tidyRow) remember(cards) { cards.map { it.item } } else all[row.id].orEmpty()
+    val picks = remember(cards) { cards.associate { it.item.uid to it.pick } }
     if (items.isEmpty()) return
     val watchedState by WatchedRepository.uiState.collectAsStateWithLifecycle()
     var selected by remember { mutableStateOf<VodItem?>(null) }
     var held by remember { mutableStateOf<VodItem?>(null) }
     // Continue Watching On Demand has no page of its own to see all.
-    val seeAll = HomeLiveRowActions.openVodSeeAll?.takeIf { row.source != HomeLiveRow.VOD_CONTINUE }?.let { go ->
+    val folder = remember(row.source) { TidyHomeRows.folderOf(row.source) }
+    val seeAll: (() -> Unit)? = if (tidyRow) HomeLiveRowActions.openTidyFolder?.let { go -> folder?.let { (id, kind) -> { go(id, kind, title) } } }
+    else HomeLiveRowActions.openVodSeeAll?.takeIf { row.source != HomeLiveRow.VOD_CONTINUE }?.let { go ->
         {
             when (row.source) {
                 HomeLiveRow.VOD_RECENT_MOVIES -> go(VodKind.MOVIE, null, title)
@@ -524,7 +537,9 @@ private fun VodRow(row: HomeLiveRow, title: String, sectionPadding: Dp, modifier
         onViewAllClick = seeAll,
         key = { it.uid },
     ) { item ->
-        val artwork = rememberVodArtworkCard(item)
+        // A title from TMDB's lists already has its poster and name; the others are looked up like in every row.
+        val pick = picks[item.uid]
+        val artwork = if (pick != null) rememberTidyArtworkCard(item, VodMatch(pick.poster.orEmpty(), pick.title, pick.tmdbId, 0)) else rememberVodArtworkCard(item)
         val match = artwork.match
         val watched = remember(item.uid, match, watchedState.watchedKeys) { OnDemandPlayback.isWatched(item, match) }
         NuvioPosterCard(

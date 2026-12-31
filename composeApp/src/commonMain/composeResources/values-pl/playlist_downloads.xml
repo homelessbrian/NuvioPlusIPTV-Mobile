@@ -20,4 +20,5 @@
     <string name="playlist_download_name_conflict">Plik o tej nazwie już istnieje w folderze pobierania.</string>
     <string name="playlist_download_no_video">Ten wpis listy nie zwrócił pliku wideo do pobrania.</string>
     <string name="playlist_download_could_not_start">Android nie mógł rozpocząć pobierania. Otwórz aplikację i spróbuj ponownie.</string>
+    <string name="playlist_download_remove_not_connected">Ten dysk nie jest podłączony. Tytuł zostanie usunięty z Twojej listy. Jeśli plik nadal jest na dysku, pozostanie tam.</string>
 </resources>

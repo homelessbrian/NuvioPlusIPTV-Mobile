@@ -11,6 +11,7 @@ import com.nuvio.app.features.player.thumbs.SeekThumbMessages
 import com.nuvio.app.features.player.thumbs.SeekThumbPlayback
 import com.nuvio.app.features.player.thumbs.SeekThumbSource
 import com.nuvio.app.features.player.thumbs.SeekThumbsPlatform
+import com.nuvio.app.features.player.thumbs.SeekrThumbs
 import kotlin.concurrent.Volatile
 import kotlinx.coroutines.delay
 
@@ -25,17 +26,20 @@ import kotlinx.coroutines.delay
 internal fun PlayerScreenRuntime.BindSeekThumbs() {
     if (!SeekThumbsPlatform.supported) return
     val settings by SeekThumbsPlatform.settings.collectAsState()
+    // Seekr has its own switch: it works with this phone's own thumbnails off.
+    val seekr by SeekrThumbs.settings.collectAsState()
     val seen = remember { SeekThumbSeen() }
-    LaunchedEffect(settings.enabled) {
-        if (!settings.enabled) { SeekThumbsPlatform.close(); return@LaunchedEffect }
+    LaunchedEffect(settings.enabled, seekr.ready) {
+        if (!settings.enabled) SeekThumbsPlatform.close()
+        if (!settings.enabled && !seekr.ready) { SeekrThumbs.close(); return@LaunchedEffect }
         var n = 0
         while (true) {
             seen.read(playbackSnapshot)
-            if (n++ % 4 == 0) updateSeekThumbs(seen)
+            if (n++ % 4 == 0) updateSeekThumbs(seen, make = settings.enabled)
             delay(500)
         }
     }
-    DisposableEffect(Unit) { onDispose { SeekThumbsPlatform.close() } }
+    DisposableEffect(Unit) { onDispose { SeekThumbsPlatform.close(); SeekrThumbs.close() } }
 }
 
 /** The player's state at the last look, for the thumbnail maker's own thread. */
@@ -62,9 +66,14 @@ private class SeekThumbSeen {
     )
 }
 
-private fun PlayerScreenRuntime.updateSeekThumbs(seen: SeekThumbSeen) {
+/** [make]: this phone makes pictures of its own (off: only Seekr is told what plays). */
+private fun PlayerScreenRuntime.updateSeekThumbs(seen: SeekThumbSeen, make: Boolean) {
     val snapshot = playbackSnapshot
     val url = activeSourceUrl
+    // Before the returns below: Seekr also covers videos no pictures can be made from here.
+    if (isLiveTv) SeekrThumbs.close()
+    else if (snapshot.durationMs > 0L) SeekrThumbs.open(parentMetaId, activeVideoId, activeSeasonNumber, activeEpisodeNumber, snapshot.durationMs)
+    if (!make) return
     if (!activeTorrentInfoHash.isNullOrBlank()) { SeekThumbsPlatform.unsupported(SeekThumbMessages.TORRENT); return }
     // A live channel: nothing to seek through.
     if (isLiveTv && !LiveTvPlayback.isCatchup(url)) { SeekThumbsPlatform.close(); return }

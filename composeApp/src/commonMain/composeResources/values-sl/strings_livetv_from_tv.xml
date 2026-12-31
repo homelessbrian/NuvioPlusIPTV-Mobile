@@ -1,0 +1,20 @@
+<resources>
+    <string name="livetv_rec_schedule_save_failed">Urnika snemanja ni bilo mogoče shraniti. Preverite prostor za shranjevanje in poskusite znova.</string>
+    <string name="livetv_epg_all_guides">Vsi vodniki</string>
+    <string name="iptv_sports_source_filter_all">Vse</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_source_filter_addons">Dodatki</string>
+    <string name="livetv_thumbs_msg_slow">Sličice se nalagajo počasi</string>
+    <string name="iptv_seekr_title">Uporabi Seekr</string>
+    <string name="iptv_seekr_subtitle">Pri filmih in serijah prikazuje slike Seekr tam, kjer slike še ni. Na seekr.tv pošlje naslov in vaš položaj</string>
+    <string name="iptv_seekr_key">Ključ API za Seekr</string>
+    <string name="iptv_seekr_key_bad">Seekr tega ključa ni mogel potrditi</string>
+    <string name="iptv_seekr_page_invalid">To ni videti kot ključ</string>
+    <string name="iptv_seekr_key_phone_desc">Brezplačen ključ dobite na app.seekr.tv. Ostane na tem telefonu</string>
+    <string name="playback_recognize_openings">Prepoznaj uvodne špice po zvoku</string>
+    <string name="playback_recognize_openings_sub">Najde uvodno špico po glasbi v datoteki, ki jo predvajate, s primerjavo epizod sezone med seboj in z odprto zbirko nuvio-openings na GitHubu. Zvok nikoli ne zapusti te naprave.</string>
+    <string name="playback_share_openings">Deli najdene špice</string>
+    <string name="playback_share_openings_sub">V to javno zbirko pošlje čase in odtis špice skupaj z epizodo ter velikostjo, dolžino in zgoščenim imenom datoteke. Ničesar o vas ali vaših dodatkih.</string>
+    <string name="msp_your_teams_live_today">V živo in danes</string>
+    <string name="livetv_sports_upcoming">Prihaja</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_design_gradient">Градієнт</string>
+    <string name="livetv_sports_design_split">Розділена</string>
+    <string name="livetv_sports_design_stacked">Одна під одною</string>
+    <string name="livetv_sports_design_tiles">Плитки</string>
+    <string name="livetv_sports_style_pick_title">Виберіть стиль карток матчів</string>
+    <string name="livetv_sports_style_pick_hint">Це можна змінити будь-коли в налаштуваннях спорту.</string>
+</resources>

@@ -14,13 +14,17 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Sort
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -40,9 +44,11 @@ import com.nuvio.app.features.livetv.model.ChannelGroup
 import com.nuvio.app.features.livetv.model.LiveChannel
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.action_delete
 import nuvio.composeapp.generated.resources.livetv_add_favorite_group
 import nuvio.composeapp.generated.resources.livetv_addon_guide_matching_off
 import nuvio.composeapp.generated.resources.livetv_addon_guide_matching_on
+import nuvio.composeapp.generated.resources.livetv_action_hide_group
 import nuvio.composeapp.generated.resources.livetv_update_now
 import nuvio.composeapp.generated.resources.livetv_recent_clear
 import nuvio.composeapp.generated.resources.livetv_recent_cleared
@@ -67,6 +73,11 @@ internal fun GroupActionsSheet(group: ChannelGroup, channels: List<LiveChannel> 
     fun close(then: () -> Unit = {}) {
         scope.launch { dismissNuvioBottomSheet(sheetState) { onDismiss(); then() } }
     }
+    var deleting by remember { mutableStateOf(false) }
+    if (deleting) {
+        DeleteGroupDialog(group.title, onDelete = { LiveTvPreferences.deleteCustomGroup(group.id); onDismiss() }, onDismiss = onDismiss)
+        return
+    }
     NuvioModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s12),
@@ -84,6 +95,12 @@ internal fun GroupActionsSheet(group: ChannelGroup, channels: List<LiveChannel> 
             title = stringResource(if (favorite) Res.string.livetv_remove_favorite_group else Res.string.livetv_add_favorite_group),
             icon = if (favorite) Icons.Filled.Star else Icons.Filled.StarBorder,
             onClick = { LiveTvPreferences.setGroupFavorite(group.id, !favorite); close() },
+        )
+        // The same switch as in Manage groups and channels, where a hidden group can be shown again.
+        if (!group.special) NuvioBottomSheetActionRow(
+            title = stringResource(Res.string.livetv_action_hide_group),
+            icon = Icons.Filled.VisibilityOff,
+            onClick = { LiveTvPreferences.setGroupHidden(group.id, true); close() },
         )
         // Favorites / your own groups: put them in A–Z order once (you can still rearrange them after).
         if ((group.id == ChannelGroup.FAVORITES || group.id.startsWith(ChannelGroup.CUSTOM_PREFIX)) && channels.size > 1) {
@@ -113,6 +130,11 @@ internal fun GroupActionsSheet(group: ChannelGroup, channels: List<LiveChannel> 
                 onClick = { LiveTvRepository.updatePlaylistNow(list.id); close() },
             )
         }
+        if (canDeleteGroup(group)) NuvioBottomSheetActionRow(
+            title = stringResource(Res.string.action_delete),
+            icon = Icons.Filled.Delete,
+            onClick = { deleting = true },
+        )
         Spacer(Modifier.height(NuvioTokens.Space.s12))
     }
 }

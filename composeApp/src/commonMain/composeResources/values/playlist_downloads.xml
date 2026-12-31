@@ -19,4 +19,5 @@
 <string name="playlist_download_name_conflict">A file with this name already exists in the download folder.</string>
 <string name="playlist_download_no_video">This playlist entry did not return a downloadable video file.</string>
 <string name="playlist_download_could_not_start">Android could not start the download. Open the app and try again.</string>
+    <string name="playlist_download_remove_not_connected">This drive isn't connected. The title will be removed from your list. If the file is still on the drive, it stays there.</string>
 </resources>

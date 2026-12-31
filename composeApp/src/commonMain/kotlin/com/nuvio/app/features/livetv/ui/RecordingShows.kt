@@ -75,6 +75,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun RecordedFolderCard(
     show: RecordedShow,
     poster: String?,
+    game: com.nuvio.app.features.livetv.sports.SportsEvent? = null,
     statusLine: String? = null,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
@@ -84,7 +85,8 @@ internal fun RecordedFolderCard(
     val newest = show.episodes.maxBy { recordingAiredMs(it) }
     val count = pluralStringResource(Res.plurals.livetv_rec_episodes, show.episodes.size, show.episodes.size)
     Column(
-        modifier = modifier.fillMaxWidth().clip(tokens.shapes.card)
+        // The card shape's wide corners would cut into the lines under the poster.
+        modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(NuvioTokens.Radius.md))
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
         verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s2),
     ) {
@@ -94,7 +96,7 @@ internal fun RecordedFolderCard(
             Box(Modifier.align(Alignment.TopCenter).padding(top = 5.dp).fillMaxWidth(0.92f).height(16.dp)
                 .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)).background(tokens.colors.surfaceCard))
             Box(Modifier.padding(top = 10.dp)) {
-                PosterBox(poster, newest.channelLogo, Modifier.fillMaxWidth().aspectRatio(2f / 3f))
+                PosterBox(poster, newest.channelLogo, Modifier.fillMaxWidth().aspectRatio(2f / 3f), game)
                 Text(count, style = MaterialTheme.typography.labelMedium, color = tokens.colors.textPrimary,
                     modifier = Modifier.align(Alignment.BottomStart).padding(NuvioTokens.Space.s6)
                         .clip(RoundedCornerShape(NuvioTokens.Radius.md)).background(tokens.colors.surface)
@@ -102,12 +104,14 @@ internal fun RecordedFolderCard(
             }
         }
         Spacer(Modifier.height(NuvioTokens.Space.s4))
+        // Inset, or the card's rounded corner cuts into the first letter.
+        val inset = Modifier.padding(horizontal = NuvioTokens.Space.s4)
         Text(show.title, style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textPrimary,
-            fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = inset)
         Text(SportsDates.dayLabel(recordingAiredMs(newest)), style = MaterialTheme.typography.bodySmall,
-            color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = inset)
         statusLine?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted,
-            maxLines = 2, overflow = TextOverflow.Ellipsis) }
+            maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = inset) }
     }
 }
 
@@ -116,6 +120,7 @@ internal fun RecordedFolderCard(
 internal fun RecordedShowPage(
     show: RecordedShow,
     poster: String?,
+    game: com.nuvio.app.features.livetv.sports.SportsEvent? = null,
     statusLines: Map<String, String> = emptyMap(),
     networkWarning: String? = null,
     deleteEnabled: Boolean = true,
@@ -145,7 +150,7 @@ internal fun RecordedShowPage(
             ) {
                 item(key = "summary") {
                     Row(horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s16), verticalAlignment = Alignment.CenterVertically) {
-                        PosterBox(poster, newest.channelLogo, Modifier.width(96.dp).aspectRatio(2f / 3f))
+                        PosterBox(poster, newest.channelLogo, Modifier.width(96.dp).aspectRatio(2f / 3f), game)
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
                             Text(show.title, style = MaterialTheme.typography.titleLarge, color = tokens.colors.textPrimary, fontWeight = FontWeight.SemiBold)
                             Text(listOfNotNull(

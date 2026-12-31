@@ -1,0 +1,19 @@
+<resources>
+    <string name="livetv_rec_schedule_save_failed">Không thể lưu lịch ghi hình. Kiểm tra bộ nhớ rồi thử lại.</string>
+    <string name="livetv_epg_all_guides">Tất cả các hướng dẫn</string>
+    <string name="iptv_sports_source_filter_all">Tất cả</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_source_filter_addons">Tiện ích</string>
+    <string name="livetv_thumbs_msg_slow">Ảnh thu nhỏ đang tải chậm</string>
+    <string name="iptv_seekr_title">Dùng Seekr</string>
+    <string name="iptv_seekr_subtitle">Hiện hình của Seekr ở chỗ chưa có hình, cho phim lẻ và phim bộ. Gửi tên phim và vị trí đang xem đến seekr.tv</string>
+    <string name="iptv_seekr_key">Khóa API Seekr</string>
+    <string name="iptv_seekr_key_bad">Seekr không xác nhận được khóa này</string>
+    <string name="iptv_seekr_page_invalid">Đó không giống một khóa</string>
+    <string name="iptv_seekr_key_phone_desc">Lấy khóa miễn phí tại app.seekr.tv. Khóa chỉ lưu trên điện thoại này</string>
+    <string name="playback_recognize_openings">Nhận diện đoạn mở đầu qua âm thanh</string>
+    <string name="playback_recognize_openings_sub">Tìm đoạn mở đầu qua nhạc trong tệp bạn phát, bằng cách so sánh các tập trong mùa với nhau và với cơ sở dữ liệu mở nuvio-openings trên GitHub. Âm thanh không bao giờ rời khỏi thiết bị này.</string>
+    <string name="playback_share_openings">Chia sẻ đoạn mở đầu tìm được</string>
+    <string name="playback_share_openings_sub">Gửi thời điểm và dấu vân âm của đoạn mở đầu tới cơ sở dữ liệu công khai đó, kèm tập phim cùng kích thước, thời lượng và tên đã băm của tệp. Không có gì về bạn hay tiện ích của bạn.</string>
+    <string name="msp_your_teams_live_today">Trực tiếp và hôm nay</string>
+</resources>

@@ -1,0 +1,19 @@
+<resources>
+    <string name="livetv_rec_schedule_save_failed">Impossibile salvare la programmazione delle registrazioni. Controlla lo spazio disponibile e riprova.</string>
+    <string name="livetv_epg_all_guides">Tutte le guide</string>
+    <string name="iptv_sports_source_filter_all">Tutto</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_source_filter_addons">Addon</string>
+    <string name="livetv_thumbs_msg_slow">Le miniature si caricano lentamente</string>
+    <string name="iptv_seekr_title">Usa Seekr</string>
+    <string name="iptv_seekr_subtitle">Mostra le immagini di Seekr dove non ce n'è ancora una, per film e serie. Invia il titolo e la tua posizione a seekr.tv</string>
+    <string name="iptv_seekr_key">Chiave API Seekr</string>
+    <string name="iptv_seekr_key_bad">Seekr non ha potuto confermare questa chiave</string>
+    <string name="iptv_seekr_page_invalid">Non sembra una chiave</string>
+    <string name="iptv_seekr_key_phone_desc">Ottieni una chiave gratuita su app.seekr.tv. Resta su questo telefono</string>
+    <string name="playback_recognize_openings">Riconosci le sigle dal suono</string>
+    <string name="playback_recognize_openings_sub">Trova la sigla dalla sua musica nel file che riproduci, confrontando gli episodi della stagione tra loro e con il database aperto nuvio-openings su GitHub. L'audio non lascia mai questo dispositivo.</string>
+    <string name="playback_share_openings">Condividi le sigle trovate</string>
+    <string name="playback_share_openings_sub">Invia i tempi e l'impronta della sigla a quel database pubblico, con l'episodio e la dimensione, la durata e il nome cifrato (hash) del file. Nulla su di te o sui tuoi componenti aggiuntivi.</string>
+    <string name="msp_your_teams_live_today">In diretta e oggi</string>
+</resources>

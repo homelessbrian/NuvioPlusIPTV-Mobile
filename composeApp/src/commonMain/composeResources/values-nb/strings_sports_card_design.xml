@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_design_split">Delt</string>
+    <string name="livetv_sports_design_gradient">Gradient</string>
+    <string name="livetv_sports_design_stacked">Stablet</string>
+    <string name="livetv_sports_design_tiles">Fliser</string>
+    <string name="livetv_sports_style_pick_title">Velg stil for kampkortene</string>
+    <string name="livetv_sports_style_pick_hint">Du kan endre dette når som helst i innstillingene for Sport.</string>
+</resources>

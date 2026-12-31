@@ -9,6 +9,7 @@
     <string name="music_p2_google_drive_connected">Google Drive conectado</string>
     <string name="music_tab_discover">Descubrir</string>
     <string name="music_error_limiting">"YouTube Music está limitando temporalmente las solicitudes. Espere unos minutos y vuelva a intentarlo."</string>
+    <string name="music_error_offline">"Sin conexión a internet"</string>
     <string name="music_error_load">"No se pudo cargar tu música."</string>
     <string name="music_error_library">"No se pudo cargar tu biblioteca de música."</string>
     <string name="music_error_search">"La búsqueda falló."</string>
@@ -66,4 +67,6 @@
     <string name="music_share_page_title">"Nuvio Music"</string>
     <string name="music_share_download_all">"Descargar todo (.zip)"</string>
     <string name="music_share_footer">"Solo los dispositivos en esta red pueden abrir esta página. Deje de compartir desde el televisor para cerrarla&quot;."</string>
+    <string name="music_downloads_channel_name">Descargas de música</string>
+    <string name="music_party_channel_name">Fiesta de música</string>
 </resources>

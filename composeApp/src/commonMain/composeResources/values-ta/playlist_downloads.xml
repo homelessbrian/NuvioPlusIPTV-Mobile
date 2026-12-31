@@ -20,4 +20,5 @@
     <string name="playlist_download_name_conflict">இந்தப் பெயரில் ஒரு கோப்பு பதிவிறக்கக் கோப்புறையில் ஏற்கனவே உள்ளது.</string>
     <string name="playlist_download_no_video">இந்தப் பிளேலிஸ்ட் உருப்படி பதிவிறக்கக்கூடிய வீடியோ கோப்பைத் தரவில்லை.</string>
     <string name="playlist_download_could_not_start">Android-ஆல் பதிவிறக்கத்தைத் தொடங்க முடியவில்லை. செயலியைத் திறந்து மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="playlist_download_remove_not_connected">இந்த டிரைவ் இணைக்கப்படவில்லை. தலைப்பு உங்கள் பட்டியலிலிருந்து அகற்றப்படும். கோப்பு இன்னும் டிரைவில் இருந்தால், அது அங்கேயே இருக்கும்.</string>
 </resources>

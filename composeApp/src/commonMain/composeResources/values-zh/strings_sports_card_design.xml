@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_design_gradient">渐变</string>
+    <string name="livetv_sports_design_split">分屏</string>
+    <string name="livetv_sports_design_stacked">堆叠</string>
+    <string name="livetv_sports_design_tiles">方块</string>
+    <string name="livetv_sports_style_pick_title">选择比赛卡片样式</string>
+    <string name="livetv_sports_style_pick_hint">你可以随时在体育设置中更改。</string>
+</resources>

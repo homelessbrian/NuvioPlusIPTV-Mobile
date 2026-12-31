@@ -1,0 +1,19 @@
+<resources>
+    <string name="livetv_rec_schedule_save_failed">Графикът за запис не е запазен. Проверете свободното място и опитайте отново.</string>
+    <string name="livetv_epg_all_guides">Всички програми</string>
+    <string name="iptv_sports_source_filter_all">Всички</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_source_filter_addons">Добавки</string>
+    <string name="livetv_thumbs_msg_slow">Миниатюрите се зареждат бавно</string>
+    <string name="iptv_seekr_title">Използване на Seekr</string>
+    <string name="iptv_seekr_subtitle">Показва изображения от Seekr, където още няма изображение, за филми и сериали. Изпраща заглавието и позицията ви до seekr.tv</string>
+    <string name="iptv_seekr_key">API ключ за Seekr</string>
+    <string name="iptv_seekr_key_bad">Seekr не можа да потвърди този ключ</string>
+    <string name="iptv_seekr_page_invalid">Това не прилича на ключ</string>
+    <string name="iptv_seekr_key_phone_desc">Вземете безплатен ключ от app.seekr.tv. Остава на този телефон</string>
+    <string name="playback_recognize_openings">Разпознаване на начални надписи по звук</string>
+    <string name="playback_recognize_openings_sub">Намира началото по музиката му във файла, който гледате, като сравнява епизодите от сезона помежду им и с отворената база nuvio-openings в GitHub. Звукът никога не напуска това устройство.</string>
+    <string name="playback_share_openings">Споделяне на намерените начала</string>
+    <string name="playback_share_openings_sub">Изпраща времената и отпечатъка на началото към тази публична база, заедно с епизода и размера, дължината и хешираното име на файла. Нищо за вас или добавките ви.</string>
+    <string name="msp_your_teams_live_today">На живо и днес</string>
+</resources>

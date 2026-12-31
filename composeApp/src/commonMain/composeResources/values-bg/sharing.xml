@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV и канали</string>
     <string name="sharing_cat_guide">Програмен водач и Catch-up</string>
     <string name="sharing_cat_sports">Спорт</string>
-    <string name="sharing_cat_on_demand">On Demand</string>
+    <string name="sharing_cat_on_demand">По заявка</string>
     <string name="sharing_cat_home">Начало, меню и Календар</string>
     <string name="sharing_cat_playback">Възпроизвеждане</string>
     <string name="sharing_cat_appearance">Външен вид и достъпност</string>
@@ -82,7 +82,7 @@
     <string name="sharing_cat_short_channels">Канали</string>
     <string name="sharing_cat_short_guide">Програмен водач</string>
     <string name="sharing_cat_short_sports">Спорт</string>
-    <string name="sharing_cat_short_on_demand">On Demand</string>
+    <string name="sharing_cat_short_on_demand">По заявка</string>
     <string name="sharing_cat_short_home">Начало и меню</string>
     <string name="sharing_cat_short_playback">Възпроизвеждане</string>
     <string name="sharing_cat_short_appearance">Външен вид</string>
@@ -228,7 +228,7 @@
     <string name="sharing_f_live_show_preview">Показване на преглед</string>
     <string name="sharing_f_live_show_program_details">Показване на подробности за предаването</string>
     <string name="sharing_f_live_show_program_times">Показване на часовете на предаванията</string>
-    <string name="sharing_f_live_show_quality_badges">Показване на значки за качество</string>
+    <string name="sharing_f_live_show_quality_badges">Значки за качество</string>
     <string name="sharing_f_live_show_recent_group">Показване на групата Скоро гледани</string>
     <string name="sharing_f_live_small_header">Малко заглавие</string>
     <string name="sharing_f_live_solid_highlight">Плътно маркиране</string>
@@ -516,4 +516,17 @@
     <string name="sharing_sec_video_hdr">Видео и HDR</string>
     <string name="sharing_sec_sources_autoplay">Източници, автоматично пускане и следващ епизод</string>
     <string name="sharing_sec_subtitle_look">Изглед на субтитрите</string>
+    <string name="sharing_page_subtitle">Профили, синхронизиране с другите ви устройства и резервни копия на едно място.</string>
+    <string name="sharing_section_profiles">Профили</string>
+    <string name="sharing_section_profiles_summary">Сменяйте профили и копирайте настройки между тях</string>
+    <string name="sharing_section_sync_summary">Еднакви плейлисти и настройки на телевизорите и телефоните</string>
+    <string name="sharing_section_backups">Резервни копия</string>
+    <string name="sharing_section_backups_summary">Запазване или възстановяване на резервно копие</string>
+    <string name="sharing_section_choices">Избор за всяка настройка</string>
+    <string name="sharing_section_choices_summary">Кои настройки профилите споделят и кои се синхронизират</string>
+    <string name="sharing_copy_choose_label">Настройки за копиране</string>
+    <string name="live_sync_shortcut_title">Синхронизиране и резервни копия</string>
+    <string name="live_sync_shortcut_on">Синхронизирането е включено</string>
+    <string name="live_sync_shortcut_off">Синхронизирането е изключено</string>
+    <string name="live_sync_shortcut_opens">Отваря Настройки › Профили и синхронизация</string>
 </resources>

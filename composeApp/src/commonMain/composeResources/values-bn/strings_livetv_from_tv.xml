@@ -1,0 +1,19 @@
+<resources>
+    <string name="livetv_rec_schedule_save_failed">রেকর্ডিংয়ের সময়সূচি সেভ করা যায়নি। স্টোরেজ পরীক্ষা করে আবার চেষ্টা করুন।</string>
+    <string name="livetv_epg_all_guides">সব গাইড</string>
+    <string name="iptv_sports_source_filter_all">সব</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_source_filter_addons">অ্যাডনসমূহ</string>
+    <string name="livetv_thumbs_msg_slow">থাম্বনেইল লোড হতে দেরি হচ্ছে</string>
+    <string name="iptv_seekr_title">Seekr ব্যবহার করুন</string>
+    <string name="iptv_seekr_subtitle">সিনেমা ও সিরিজে যেখানে এখনও ছবি নেই সেখানে Seekr-এর ছবি দেখায়। শিরোনাম ও আপনার অবস্থান seekr.tv-তে পাঠায়</string>
+    <string name="iptv_seekr_key">Seekr API কী</string>
+    <string name="iptv_seekr_key_bad">Seekr এই কী নিশ্চিত করতে পারেনি</string>
+    <string name="iptv_seekr_page_invalid">এটি কোনো কী বলে মনে হচ্ছে না</string>
+    <string name="iptv_seekr_key_phone_desc">app.seekr.tv থেকে বিনামূল্যে কী নিন। এটি এই ফোনেই থাকে</string>
+    <string name="playback_recognize_openings">শব্দ শুনে ওপেনিং চেনা</string>
+    <string name="playback_recognize_openings_sub">আপনি যে ফাইল চালাচ্ছেন তাতে সুর শুনে ওপেনিং খুঁজে বের করে, সিজনের পর্বগুলো একে অপরের সঙ্গে এবং GitHub-এর উন্মুক্ত ডেটাবেস nuvio-openings-এর সঙ্গে মিলিয়ে। শব্দ কখনও এই ডিভাইসের বাইরে যায় না।</string>
+    <string name="playback_share_openings">পাওয়া ওপেনিং শেয়ার করুন</string>
+    <string name="playback_share_openings_sub">সময় ও ওপেনিংয়ের ফিঙ্গারপ্রিন্ট সেই পাবলিক ডেটাবেসে পাঠায়, সঙ্গে পর্ব এবং ফাইলের আকার, দৈর্ঘ্য ও হ্যাশ করা নাম। আপনার বা আপনার অ্যাড-অনের কিছুই নয়।</string>
+    <string name="msp_your_teams_live_today">লাইভ ও আজ</string>
+</resources>

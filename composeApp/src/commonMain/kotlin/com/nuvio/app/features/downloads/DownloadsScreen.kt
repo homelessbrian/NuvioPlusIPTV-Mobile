@@ -43,9 +43,12 @@ import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.core.ui.nuvioTypeScale
 import com.nuvio.app.features.watched.WatchedRepository
 import com.nuvio.app.features.profiles.ProfileRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import nuvio.composeapp.generated.resources.dlp_downloading
 import nuvio.composeapp.generated.resources.downloads_status_failed
 import nuvio.composeapp.generated.resources.playlist_download_reconnect
+import nuvio.composeapp.generated.resources.playlist_download_remove_not_connected
 import nuvio.composeapp.generated.resources.playlist_download_folder
 import nuvio.composeapp.generated.resources.playlist_download_choose
 import com.nuvio.app.features.watchprogress.WatchProgressRepository
@@ -213,9 +216,21 @@ fun DownloadsScreen(
     val deleteItem = deleteItemId?.let { id -> uiState.items.firstOrNull { it.id == id } }
     if (deleteItem != null) {
         val reconnectMessage = deleteItem.folder?.let { stringResource(Res.string.playlist_download_reconnect, it.label) }
+        // Said before removing: the file stays on a drive that isn't connected.
+        fun missingNow() = deleteItem.status == DownloadStatus.Completed &&
+            deleteItem.folder?.let { DownloadsPlatformDownloader.folderMissing(it.treeUri) } == true
+        var folderMissing by remember(deleteItem.id) { mutableStateOf(false) }
+        LaunchedEffect(deleteItem.id) {
+            if (withContext(Dispatchers.Default) { missingNow() }) folderMissing = true
+        }
         DeleteDownloadDialog(
             item = deleteItem,
-            onConfirm = {
+            folderMissing = folderMissing,
+            onConfirm = confirm@{
+                if (!folderMissing && missingNow()) {
+                    folderMissing = true
+                    return@confirm
+                }
                 if (!DownloadsRepository.cancelDownload(deleteItem.id) && reconnectMessage != null) {
                     NuvioToastController.show(reconnectMessage)
                 }
@@ -358,7 +373,15 @@ private fun LazyListScope.downloadsRootContent(
     }
 
     if (showVideos && doneVideos.isNotEmpty()) {
-        item(key = "videos_header") { SectionHeader(title = stringResource(Res.string.dlp_videos)) }
+        item(key = "videos_header") {
+            val moving = source?.movingLabel()
+            SectionHeader(
+                title = stringResource(Res.string.dlp_videos),
+                detail = moving,
+                actionText = if (moving == null) source?.moveAllLabel() else null,
+                onAction = { source?.openMoveAll() },
+            )
+        }
         items(items = doneVideos, key = { "video:" + it.key }) { video ->
             DownloadedVideoRow(
                 item = video,
@@ -534,6 +557,7 @@ private fun DownloadsEmptyState(
 @Composable
 private fun DeleteDownloadDialog(
     item: DownloadItem,
+    folderMissing: Boolean,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -541,7 +565,9 @@ private fun DeleteDownloadDialog(
     val sizeBytes = item.sizeOnDiskBytes
     NuvioStatusModal(
         title = stringResource(Res.string.downloads_delete_title, name),
-        message = if (sizeBytes > 0L) {
+        message = if (folderMissing) {
+            stringResource(Res.string.playlist_download_remove_not_connected)
+        } else if (sizeBytes > 0L) {
             stringResource(Res.string.downloads_delete_message, formatBytes(sizeBytes))
         } else {
             stringResource(Res.string.action_delete_confirm_message)

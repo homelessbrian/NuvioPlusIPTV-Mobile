@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV &amp; saluran</string>
     <string name="sharing_cat_guide">Panduan &amp; catch-up</string>
     <string name="sharing_cat_sports">Olahraga</string>
-    <string name="sharing_cat_on_demand">"On Demand"</string>
+    <string name="sharing_cat_on_demand">Sesuai Permintaan</string>
     <string name="sharing_cat_home">Beranda, menu &amp; Kalender</string>
     <string name="sharing_cat_playback">Pemutaran</string>
     <string name="sharing_cat_appearance">Tampilan &amp; aksesibilitas</string>
@@ -80,13 +80,13 @@
     <string name="sharing_cat_advanced">Pembaruan, privasi &amp; lanjutan</string>
     <string name="sharing_cat_short_profiles">Profil</string>
     <string name="sharing_cat_short_channels">Saluran</string>
-    <string name="sharing_cat_short_guide">"Panduan"</string>
+    <string name="sharing_cat_short_guide">Panduan</string>
     <string name="sharing_cat_short_sports">Olahraga</string>
-    <string name="sharing_cat_short_on_demand">"On Demand"</string>
+    <string name="sharing_cat_short_on_demand">Sesuai Permintaan</string>
     <string name="sharing_cat_short_home">Beranda &amp; menu</string>
     <string name="sharing_cat_short_playback">Pemutaran</string>
     <string name="sharing_cat_short_appearance">Tampilan</string>
-    <string name="sharing_cat_short_recordings">"Rekaman"</string>
+    <string name="sharing_cat_short_recordings">Rekaman</string>
     <string name="sharing_cat_short_services">Layanan</string>
     <string name="sharing_cat_short_network">VPN &amp; jaringan</string>
     <string name="sharing_cat_short_remote">Tombol remote</string>
@@ -199,7 +199,7 @@
     <string name="sharing_f_live_mark_playing_channel">Tandai saluran yang sedang diputar</string>
     <string name="sharing_f_live_overlay_mode">Mode overlay</string>
     <string name="sharing_f_live_panel_background">Latar panel</string>
-    <string name="sharing_f_live_panel_row">"Saluran Cepat"</string>
+    <string name="sharing_f_live_panel_row">Saluran Cepat</string>
     <string name="sharing_f_live_phone_channel_logos">Logo saluran kustom</string>
     <string name="sharing_f_live_phone_channel_names">Saluran yang diganti namanya</string>
     <string name="sharing_f_live_phone_channel_numbers">Nomor saluran kustom</string>
@@ -228,7 +228,7 @@
     <string name="sharing_f_live_show_preview">Tampilkan pratinjau</string>
     <string name="sharing_f_live_show_program_details">Tampilkan detail acara</string>
     <string name="sharing_f_live_show_program_times">Tampilkan waktu acara</string>
-    <string name="sharing_f_live_show_quality_badges">Tampilkan lencana kualitas</string>
+    <string name="sharing_f_live_show_quality_badges">Lencana Kualitas</string>
     <string name="sharing_f_live_show_recent_group">Tampilkan grup Baru Ditonton</string>
     <string name="sharing_f_live_small_header">Header kecil</string>
     <string name="sharing_f_live_solid_highlight">Sorotan solid</string>
@@ -515,4 +515,17 @@
     <string name="sharing_sec_video_hdr">Video &amp; HDR</string>
     <string name="sharing_sec_sources_autoplay">Sumber, putar otomatis &amp; episode berikutnya</string>
     <string name="sharing_sec_subtitle_look">Tampilan subtitel</string>
+    <string name="sharing_page_subtitle">Profil, sinkronisasi ke perangkat lain, dan cadangan, semuanya di satu tempat.</string>
+    <string name="sharing_section_profiles">Profil</string>
+    <string name="sharing_section_profiles_summary">Ganti profil dan salin setelan di antaranya</string>
+    <string name="sharing_section_sync_summary">Samakan daftar putar dan setelan di TV dan ponsel</string>
+    <string name="sharing_section_backups">Cadangan</string>
+    <string name="sharing_section_backups_summary">Simpan atau pulihkan file cadangan</string>
+    <string name="sharing_section_choices">Pilihan untuk setiap setelan</string>
+    <string name="sharing_section_choices_summary">Setelan mana yang dibagi profil dan mana yang disinkronkan</string>
+    <string name="sharing_copy_choose_label">Setelan yang disalin</string>
+    <string name="live_sync_shortcut_title">Sinkronisasi &amp; cadangan</string>
+    <string name="live_sync_shortcut_on">Sinkronisasi aktif</string>
+    <string name="live_sync_shortcut_off">Sinkronisasi nonaktif</string>
+    <string name="live_sync_shortcut_opens">Membuka Setelan › Profil &amp; Sinkronisasi</string>
 </resources>

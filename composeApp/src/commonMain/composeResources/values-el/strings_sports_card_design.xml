@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_design_gradient">Διαβάθμιση</string>
+    <string name="livetv_sports_design_split">Διαιρεμένη</string>
+    <string name="livetv_sports_design_stacked">Σε στοίβα</string>
+    <string name="livetv_sports_design_tiles">Πλακίδια</string>
+    <string name="livetv_sports_style_pick_title">Διάλεξε στυλ για τις κάρτες αγώνων</string>
+    <string name="livetv_sports_style_pick_hint">Μπορείς να το αλλάξεις όποτε θέλεις στις ρυθμίσεις Αθλητικών.</string>
+</resources>

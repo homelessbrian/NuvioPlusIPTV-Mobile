@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV とチャンネル</string>
     <string name="sharing_cat_guide">番組表とキャッチアップ</string>
     <string name="sharing_cat_sports">スポーツ</string>
-    <string name="sharing_cat_on_demand">"On Demand"</string>
+    <string name="sharing_cat_on_demand">オンデマンド</string>
     <string name="sharing_cat_home">ホーム、メニュー、カレンダー</string>
     <string name="sharing_cat_playback">再生</string>
     <string name="sharing_cat_appearance">外観とアクセシビリティ</string>
@@ -79,14 +79,14 @@
     <string name="sharing_cat_remote">リモコンと入力</string>
     <string name="sharing_cat_advanced">アップデート、プライバシー、詳細設定</string>
     <string name="sharing_cat_short_profiles">プロフィール</string>
-    <string name="sharing_cat_short_channels">Channels</string>
-    <string name="sharing_cat_short_guide">"番組表"</string>
+    <string name="sharing_cat_short_channels">チャンネル</string>
+    <string name="sharing_cat_short_guide">番組表</string>
     <string name="sharing_cat_short_sports">スポーツ</string>
-    <string name="sharing_cat_short_on_demand">"On Demand"</string>
+    <string name="sharing_cat_short_on_demand">オンデマンド</string>
     <string name="sharing_cat_short_home">ホームとメニュー</string>
     <string name="sharing_cat_short_playback">再生</string>
     <string name="sharing_cat_short_appearance">外観</string>
-    <string name="sharing_cat_short_recordings">"録画"</string>
+    <string name="sharing_cat_short_recordings">録画</string>
     <string name="sharing_cat_short_services">サービス</string>
     <string name="sharing_cat_short_network">VPN とネットワーク</string>
     <string name="sharing_cat_short_remote">リモコンボタン</string>
@@ -199,7 +199,7 @@
     <string name="sharing_f_live_mark_playing_channel">再生中のチャンネルに印を付ける</string>
     <string name="sharing_f_live_overlay_mode">オーバーレイモード</string>
     <string name="sharing_f_live_panel_background">パネルの背景</string>
-    <string name="sharing_f_live_panel_row">"クイックチャンネル"</string>
+    <string name="sharing_f_live_panel_row">クイックチャンネル</string>
     <string name="sharing_f_live_phone_channel_logos">カスタムチャンネルロゴ</string>
     <string name="sharing_f_live_phone_channel_names">名前を変更したチャンネル</string>
     <string name="sharing_f_live_phone_channel_numbers">カスタムチャンネル番号</string>
@@ -228,7 +228,7 @@
     <string name="sharing_f_live_show_preview">プレビューを表示</string>
     <string name="sharing_f_live_show_program_details">番組の詳細を表示</string>
     <string name="sharing_f_live_show_program_times">番組の時刻を表示</string>
-    <string name="sharing_f_live_show_quality_badges">画質バッジを表示</string>
+    <string name="sharing_f_live_show_quality_badges">画質バッジ</string>
     <string name="sharing_f_live_show_recent_group">「最近視聴」グループを表示</string>
     <string name="sharing_f_live_small_header">小さいヘッダー</string>
     <string name="sharing_f_live_solid_highlight">単色ハイライト</string>
@@ -466,7 +466,7 @@
     <string name="sharing_f_native_nuvio_tmdb_settings_tmdb_use_credits">TMDB: キャストとスタッフ</string>
     <string name="sharing_f_native_nuvio_tmdb_settings_tmdb_use_details">TMDB: 詳細</string>
     <string name="sharing_f_native_nuvio_tmdb_settings_tmdb_use_episodes">TMDB: エピソード</string>
-    <string name="sharing_f_native_nuvio_tmdb_settings_tmdb_use_more_like_this">TMDB: More Like This</string>
+    <string name="sharing_f_native_nuvio_tmdb_settings_tmdb_use_more_like_this">TMDB: 関連作品</string>
     <string name="sharing_f_native_nuvio_tmdb_settings_tmdb_use_networks">TMDB: ネットワーク</string>
     <string name="sharing_f_native_nuvio_tmdb_settings_tmdb_use_productions">TMDB: 制作会社</string>
     <string name="sharing_f_native_nuvio_tmdb_settings_tmdb_use_season_posters">TMDB: シーズンポスター</string>
@@ -515,4 +515,17 @@
     <string name="sharing_sec_video_hdr">映像とHDR</string>
     <string name="sharing_sec_sources_autoplay">ソース・自動再生・次のエピソード</string>
     <string name="sharing_sec_subtitle_look">字幕の表示</string>
+    <string name="sharing_page_subtitle">プロフィール、他の端末との同期、バックアップを1か所にまとめています。</string>
+    <string name="sharing_section_profiles">プロフィール</string>
+    <string name="sharing_section_profiles_summary">プロフィールを切り替え、設定をコピー</string>
+    <string name="sharing_section_sync_summary">テレビとスマホでプレイリストと設定をそろえる</string>
+    <string name="sharing_section_backups">バックアップ</string>
+    <string name="sharing_section_backups_summary">バックアップファイルを保存または復元</string>
+    <string name="sharing_section_choices">各設定の選択</string>
+    <string name="sharing_section_choices_summary">プロフィール間で共有する設定と同期する設定</string>
+    <string name="sharing_copy_choose_label">コピーする設定</string>
+    <string name="live_sync_shortcut_title">同期とバックアップ</string>
+    <string name="live_sync_shortcut_on">同期はオンです</string>
+    <string name="live_sync_shortcut_off">同期はオフです</string>
+    <string name="live_sync_shortcut_opens">設定 › プロフィールと同期 を開きます</string>
 </resources>

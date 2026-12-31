@@ -20,4 +20,5 @@
     <string name="playlist_download_name_conflict">Eine Datei mit diesem Namen gibt es schon im Download-Ordner.</string>
     <string name="playlist_download_no_video">Dieser Playlist-Eintrag hat keine herunterladbare Videodatei geliefert.</string>
     <string name="playlist_download_could_not_start">Android konnte den Download nicht starten. Öffne die App und versuch es noch einmal.</string>
+    <string name="playlist_download_remove_not_connected">Dieses Laufwerk ist nicht verbunden. Der Titel wird aus deiner Liste entfernt. Falls die Datei noch auf dem Laufwerk ist, bleibt sie dort.</string>
 </resources>

@@ -20,4 +20,5 @@
     <string name="playlist_download_name_conflict">Ilyen nevű fájl már van a letöltési mappában.</string>
     <string name="playlist_download_no_video">Ez a lejátszási lista elem nem adott vissza letölthető videófájlt.</string>
     <string name="playlist_download_could_not_start">Az Android nem tudta elindítani a letöltést. Nyisd meg az alkalmazást, és próbáld újra.</string>
+    <string name="playlist_download_remove_not_connected">Ez a meghajtó nincs csatlakoztatva. A cím lekerül a listádról. Ha a fájl még a meghajtón van, ott marad.</string>
 </resources>

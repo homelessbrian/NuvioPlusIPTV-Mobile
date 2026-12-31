@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv.calendar
 
+import com.nuvio.app.features.livetv.reminders.askForNotices
 import com.nuvio.app.features.livetv.data.EpgStore
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.data.LiveTvRepository
@@ -58,6 +59,11 @@ internal object CalendarGuide {
 
     private val hd = Regex("(?i)\\b(fhd|hd|1080|4k|uhd)\\b")
     private val trailingYear = Regex("\\s*\\([^)]*\\)\\s*$")
+    // Made once: these run for every guide listing looked through (thousands a show).
+    private val newWord = Regex("(?i)\\bnew\\b")
+    private val newOrLive = Regex("(?i)\\b(new|live)\\b")
+    private val seasonEpisode = Regex("(?i)s(\\d+)\\s*e(\\d+)")
+    private val seasonXEpisode = Regex("(?i)(\\d+)x(\\d+)")
 
     fun hitsOf(e: CalendarEntry): List<CalendarGuideHit> = _hits.value[e.key].orEmpty()
 
@@ -99,10 +105,13 @@ internal object CalendarGuide {
             val lastEp = e.lastEpisode ?: e.episode
             val picked = picks["show|${e.contentId}"] ?: e.network?.let { LiveTvRepository.normalize(it) }?.let { picks[it] }
             var looked = 0
+            // The show's name is worked out once, and each guide title once: the same title is on many channels.
+            val wantedName = clean(e.title)
+            val sameTitle = HashMap<String, Boolean>()
             val options = rows.mapNotNull { (key, p0) ->
                 currentCoroutineContext().ensureActive()
                 val ch = byKey[key] ?: return@mapNotNull null
-                if (!sameShow(p0.title, e.title)) return@mapNotNull null
+                if (!sameTitle.getOrPut(p0.title) { sameShowName(p0.title, wantedName) }) return@mapNotNull null
                 val off = p0.startMs + shift - air
                 if (off < -75 * MIN || off > 200 * MIN) return@mapNotNull null
                 val guideEp = if (looked++ < 60) readGuide { EpgStore.program(key, p0.startMs)?.episode } else null
@@ -113,7 +122,7 @@ internal object CalendarGuide {
                 var score = 0
                 if (key == picked) score += 1_000
                 if (sameEp == true) score += 200
-                if (Regex("(?i)\\bnew\\b").containsMatchIn(p0.title)) score += 50
+                if (newWord.containsMatchIn(p0.title)) score += 50
                 if (net.isNotEmpty() && (chName == net || chName.startsWith(net) || chName.contains(net))) score += 100
                 if (key in favorites) score += 40
                 if (hd.containsMatchIn(ch.name)) score += 5
@@ -135,7 +144,7 @@ internal object CalendarGuide {
                 val progs = if (own == null) readGuide { EpgStore.channelRange(ch.key, air - 75 * MIN - shift, air + 200 * MIN - shift) }
                     .orEmpty().take(240).map { it.copy(startMs = it.startMs + shift, stopMs = it.stopMs + shift) } else emptyList()
                 fun on(t: Long, p: EpgProgram) = p.startMs <= t + 10 * MIN && p.stopMs > t
-                val program = progs.firstOrNull { sameShow(it.title, e.title) && (on(air, it) || on(expected, it)) }
+                val program = progs.firstOrNull { sameShowName(it.title, wantedName) && (on(air, it) || on(expected, it)) }
                     ?: progs.firstOrNull { on(air, it) }
                 own?.copy(mine = true) ?: CalendarGuideHit(
                     ch.key, ch.name, ch.logo, program ?: EpgProgram(expected, expected + (e.runtimeMin ?: 60) * MIN, e.title),
@@ -191,23 +200,25 @@ internal object CalendarGuide {
 
     fun isReminder(hit: CalendarGuideHit): Boolean = LiveTvReminders.isSet(hit.channelKey, hit.startMs)
 
-    /** Sets (or cancels) recording this airing. Returns a short message. */
-    fun record(e: CalendarEntry, hit: CalendarGuideHit, channelGoneText: String = "That channel is no longer in your playlist", recordingCancelledText: String = "Recording cancelled"): String {
-        val ch = channelOf(hit) ?: return channelGoneText
+    /** Sets (or cancels) recording this airing. [onResult] gets a short message once it's saved. */
+    fun record(e: CalendarEntry, hit: CalendarGuideHit, channelGoneText: String = "That channel is no longer in your playlist", recordingCancelledText: String = "Recording cancelled", onResult: (String) -> Unit) {
+        val ch = channelOf(hit) ?: return onResult(channelGoneText)
         if (isRecording(hit)) {
             LiveTvRecordingScheduler.cancel(hit.channelKey, hit.startMs)
-            return recordingCancelledText
+            return onResult(recordingCancelledText)
         }
         // Moving to another channel: the same episode isn't recorded twice.
         hitsOf(e).filter { it.channelKey != hit.channelKey && isRecording(it) }
             .forEach { LiveTvRecordingScheduler.cancel(it.channelKey, it.startMs) }
-        return LiveTvRecordingScheduler.add(ch, hit.program, guideStartMs = hit.guideStartMs)
+        askForNotices()
+        LiveTvRecordingScheduler.add(ch, hit.program, guideStartMs = hit.guideStartMs, onResult = onResult)
     }
 
     /** Sets (or cancels) a reminder. Returns a short message. */
     fun remind(e: CalendarEntry, hit: CalendarGuideHit, channelUnavailableText: String = "That channel is no longer available in this profile", reminderSetText: String = "Reminder set", reminderCancelledText: String = "Reminder cancelled"): String {
         if (channelOf(hit) == null) return channelUnavailableText
         val on = LiveTvReminders.toggle(Reminder(hit.channelKey, hit.channelName, e.title, hit.startMs))
+        if (on) askForNotices()
         return if (on) reminderSetText else reminderCancelledText
     }
 
@@ -215,16 +226,18 @@ internal object CalendarGuide {
 
     private fun searchWord(title: String): String = title.substringBefore(": ").replace(trailingYear, "").trim()
 
-    private fun clean(t: String): String = LiveTvRepository.normalize(t.replace(trailingYear, "").replace(Regex("(?i)\\b(new|live)\\b"), ""))
+    private fun clean(t: String): String = LiveTvRepository.normalize(t.replace(trailingYear, "").replace(newOrLive, ""))
 
     /** Automatic phone plans cannot treat a saved channel's unrelated current row as a match. */
     internal fun admitsPhonePlan(entry: CalendarEntry, program: EpgProgram): Boolean =
         CalendarPhonePlan.eligible(entry) && sameShow(program.title, entry.title) &&
             sameEpisode(program.episode, entry.season, entry.episode, entry.episode, entry.episodeTitle, strict = true) != false
 
-    private fun sameShow(guideTitle: String, showTitle: String): Boolean {
+    private fun sameShow(guideTitle: String, showTitle: String): Boolean = sameShowName(guideTitle, clean(showTitle))
+
+    /** [sameShow] for a show whose cleaned name [s] is already worked out. */
+    private fun sameShowName(guideTitle: String, s: String): Boolean {
         val g = clean(guideTitle.substringBefore(": "))
-        val s = clean(showTitle)
         if (g.isEmpty() || s.isEmpty()) return false
         return g == s || (s.length >= 6 && g.startsWith(s))
     }
@@ -234,8 +247,8 @@ internal object CalendarGuide {
         if (guideEp?.startsWith("x:") == true && !title.isNullOrBlank() && clean(title).length >= 4)
             return clean(guideEp.removePrefix("x:")).contains(clean(title))
         if (guideEp.isNullOrBlank() || season == null || episode == null) return null
-        val m = Regex("(?i)s(\\d+)\\s*e(\\d+)").find(guideEp)
-            ?: Regex("(?i)(\\d+)x(\\d+)").find(guideEp) ?: return null
+        val m = seasonEpisode.find(guideEp)
+            ?: seasonXEpisode.find(guideEp) ?: return null
         val gs = m.groupValues[1].toIntOrNull()
         val ge = m.groupValues[2].toIntOrNull()
         if (gs == null || ge == null) return null

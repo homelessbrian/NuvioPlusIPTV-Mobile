@@ -20,4 +20,5 @@
     <string name="playlist_download_name_conflict">Er bestaat al een bestand met deze naam in de downloadmap.</string>
     <string name="playlist_download_no_video">Dit afspeellijstitem leverde geen downloadbaar videobestand op.</string>
     <string name="playlist_download_could_not_start">Android kon de download niet starten. Open de app en probeer het opnieuw.</string>
+    <string name="playlist_download_remove_not_connected">Deze schijf is niet aangesloten. De titel wordt uit je lijst verwijderd. Als het bestand nog op de schijf staat, blijft het daar.</string>
 </resources>

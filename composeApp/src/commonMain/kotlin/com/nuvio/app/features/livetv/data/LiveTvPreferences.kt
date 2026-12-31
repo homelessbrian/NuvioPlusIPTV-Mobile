@@ -4,6 +4,7 @@ import kotlinx.serialization.json.*
 import com.nuvio.app.features.sharing.*
 
 
+import com.nuvio.app.features.livetv.parental.ParentalControls
 import com.nuvio.app.features.livetv.model.LiveTvClock
 import com.nuvio.stalker.StalkerConfig
 import com.nuvio.stalker.StalkerException
@@ -17,6 +18,7 @@ import com.nuvio.app.features.livetv.model.EpgSource
 import com.nuvio.app.features.livetv.model.LiveSubtitleAppearance
 import com.nuvio.app.features.livetv.model.LiveTvSettings
 import com.nuvio.app.features.livetv.model.LiveUserState
+import com.nuvio.app.features.livetv.model.OpenGroup
 import com.nuvio.app.features.livetv.model.PlaylistAccount
 import com.nuvio.app.features.livetv.model.PlaylistSource
 import com.nuvio.app.features.livetv.model.Reminder
@@ -96,6 +98,7 @@ internal object LiveTvKeys {
     const val zapMode = "zap_mode"
     const val autoPlayLast = "auto_play_last"
     const val rememberGroup = "remember_group"
+    const val openGroup = "open_group"
     const val fullscreenOnSelect = "fullscreen_on_select"
     const val bannerSeconds = "banner_seconds"
     const val playlistRefresh = "playlist_refresh_hours"
@@ -213,6 +216,10 @@ internal object LiveTvKeys {
     const val browseByChannelName = "browse_by_channel_name"
     const val showPlaylistInInfo = "show_playlist_in_info"
     const val showNowLine = "show_now_line"
+    const val groupFlags = "modern_flags"
+    const val guideFavoriteBadge = "modern_guide_favorite_badge"
+    const val guideCatchupBadge = "modern_guide_catchup_badge"
+    const val twoLineProgramTitles = "two_line_program_titles"
     const val audioPassthrough = "audio_passthrough"
     const val showPosters = "show_posters"
     const val vodMergeDuplicates = "vod_merge_duplicates"
@@ -224,7 +231,7 @@ internal object LiveTvKeys {
     const val vodDefaultSort = "vod_default_sort"
     const val onDemandPlayDirect = "on_demand_play_direct"
     const val onDemandArtworkSource = "phone_ondemand_artwork_source"
-    val ARTWORK_SOURCES = setOf("TMDB", "ADDONS", "PROVIDER")
+    val ARTWORK_SOURCES = setOf("TMDB", "TMDB_PICKED", "ADDONS", "PROVIDER")
     const val recordingStorage = "phone_recording_storage"
     const val recordingSpaceRule = "recording_space_rule"
     const val recordingOptimization = "recording_optimization"
@@ -277,6 +284,7 @@ internal object LiveTvKeys {
     const val panelRowOpens = "panel_row_opens"
     const val overlayKeepOpen = "overlay_keep_open"
     const val previewHomeChannels = "preview_home_channels"
+    const val rememberAudioTrack = "phone_remember_audio"
     const val muteHomePreview = "mute_home_preview"
     const val homePreviewMinutes = "home_preview_minutes"
     const val channelSurf = "channel_surf"
@@ -458,7 +466,7 @@ internal object LiveTvCodec {
                     xtreamServer = o.optString("xtreamServer"),
                     xtreamUsername = o.optString("xtreamUsername"),
                     xtreamPassword = o.optString("xtreamPassword"),
-                    xtreamBackupHosts = o.optJSONArray("xtreamBackupHosts")?.strings().orEmpty(),
+                    xtreamBackupHosts = o.optJSONArray("xtreamBackupHosts")?.strings(),
                     lastUpdatedMs = o.optLong("lastUpdatedMs"),
                     lastError = o.optString("lastError").ifBlank { null },
                     channelCount = o.optInt("channelCount"),
@@ -501,7 +509,7 @@ internal object LiveTvCodec {
                 put("fallbackUserAgent", s.fallbackUserAgent)
                 put("useEmbeddedEpg", s.useEmbeddedEpg)
                 put("xtreamServer", s.xtreamServer); put("xtreamUsername", s.xtreamUsername)
-                if (s.xtreamBackupHosts.isNotEmpty()) put("xtreamBackupHosts", JsonArray(s.xtreamBackupHosts.map(::JsonPrimitive)))
+                s.xtreamBackupHosts?.let { put("xtreamBackupHosts", JsonArray(it.map(::JsonPrimitive))) }
                 put("xtreamPassword", s.xtreamPassword)
                 if (s.guidesOff.isNotEmpty()) put("guidesOff", buildJsonArray { s.guidesOff.sorted().forEach { add(it) } })
                 put("linkServer", s.linkServer); put("linkUsername", s.linkUsername)
@@ -946,6 +954,8 @@ internal open class LiveTvPreferencesStore {
         runCatching { seedProfile(id) }
         _profileGeneration.value += 1
         _profile.value = id
+        // What one person unlocked stays with their profile.
+        com.nuvio.app.features.livetv.parental.ParentalControls.relock()
     }
 
     /** What "Copy Settings" carries from one profile to another (history and reminders stay). */
@@ -1094,7 +1104,7 @@ internal open class LiveTvPreferencesStore {
         if (id <= 1) return
         com.nuvio.app.features.livetv.ui.MediaPages.forget?.invoke(id)
         editImported { p ->
-            p.keys.filter {it.endsWith("_p$id") || it.startsWith(SharingTransfer.PREFIX+"mobile_p$id/")}.forEach(p::remove)
+            p.keys.filter {it.endsWith("_p$id") || it.startsWith(SharingTransfer.PREFIX+"mobile_p$id/") || (MediaSettingsShare.isWire(it) && "_p$id/" in it)}.forEach(p::remove)
             personalStringKeys.forEach { p.remove(own(it, id)) }
             personalSetKeys.forEach { p.remove(own(it, id)) }
             copiedCalendarKeys.forEach { p.remove(own(it, id)) }
@@ -1223,24 +1233,31 @@ internal open class LiveTvPreferencesStore {
     }
 
     /**
-     * Takes out everything kept for channels and groups of playlists that no longer exist: hidden
+     * Takes out everything kept for channels and groups of the deleted playlists [deletedIds]: hidden
      * groups and channels, favorites, recents, custom groups' channels, channel copies and orders,
      * group order, reminders, renames and per-channel choices, for every profile. Deleting a
      * playlist used to leave all of it behind (hidden groups still listed in Settings, custom
      * groups counting channels that were gone). Same keys as the TV app, so a setup synced from
      * a TV is cleaned the same way.
      *
+     * Never "every playlist this device doesn't have": with playlists left out of sync, another
+     * device's favorites are for playlists only it has, and taking them out here wiped them there.
+     *
      * Only what clearly belongs to a deleted playlist goes: channel keys start with the
      * playlist's id ("<id>|…") and its group ids with "<id>::" when there is more than one
      * playlist. Group names without a playlist id (a single playlist's) can't be told apart and
      * are left alone. Returns how many entries were taken out.
      */
-    /** A playlist id (they are random UUIDs). */
-    private val PLAYLIST_ID = Regex("""[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}""")
 
-    fun forgetDeletedPlaylists(existingIds: Set<String>): Int {
+    /** Saved choices about groups follow their new ids (see [groupIdMoves]). */
+    fun moveGroupIds(moves: Map<String, List<String>>) {
+        if (moves.isEmpty() || movedGroupEntries(_data.value, moves).isEmpty()) return
+        edit { p -> p.putAll(movedGroupEntries(p, moves)) }
+    }
+
+    fun forgetDeletedPlaylists(deletedIds: Set<String>): Int {
         var removed = 0
-        fun deadOwner(owner: String) = owner.isNotEmpty() && owner !in existingIds && PLAYLIST_ID.matches(owner)
+        fun deadOwner(owner: String) = owner in deletedIds
         fun deadChannel(key: String) = deadOwner(key.substringBefore('|', ""))
         fun deadGroup(id: String) = deadOwner(id.substringBefore("::", ""))
         fun <T> keep(list: List<T>, dead: (T) -> Boolean): List<T> = list.filterNot(dead).also { removed += list.size - it.size }
@@ -1340,6 +1357,8 @@ internal open class LiveTvPreferencesStore {
 
     private fun readSettings(p: Map<String, PrefValue>): LiveTvSettings {
         val d = LiveTvSettings()
+        val openGroup = p.str(LiveTvKeys.openGroup)?.let { v -> OpenGroup.entries.firstOrNull { it.name == v } }
+            ?: if (p.bool(LiveTvKeys.rememberGroup) ?: d.rememberLastGroup) OpenGroup.LAST else OpenGroup.DEFAULT
         return LiveTvSettings(
             showInSidebar = p.bool(LiveTvKeys.showInSidebar) ?: d.showInSidebar,
             showChannelNames = p.bool(LiveTvKeys.showNames) ?: d.showChannelNames,
@@ -1358,7 +1377,8 @@ internal open class LiveTvPreferencesStore {
             reverseZap = p.bool(LiveTvKeys.reverseZap) ?: d.reverseZap,
             zapMode = p.str(LiveTvKeys.zapMode)?.let { v -> ZapMode.entries.firstOrNull { it.name == v } } ?: d.zapMode,
             autoPlayLastChannel = p.bool(LiveTvKeys.autoPlayLast) ?: d.autoPlayLastChannel,
-            rememberLastGroup = p.bool(LiveTvKeys.rememberGroup) ?: d.rememberLastGroup,
+            rememberLastGroup = openGroup == OpenGroup.LAST,
+            openGroup = openGroup,
             openFullscreenOnSelect = p.bool(LiveTvKeys.fullscreenOnSelect) ?: d.openFullscreenOnSelect,
             infoBannerSeconds = p.int(LiveTvKeys.bannerSeconds) ?: d.infoBannerSeconds,
             playlistRefreshHours = p.int(LiveTvKeys.playlistRefresh) ?: d.playlistRefreshHours,
@@ -1451,6 +1471,10 @@ internal open class LiveTvPreferencesStore {
             browseByChannelName = p.bool(LiveTvKeys.browseByChannelName) ?: d.browseByChannelName,
             showPlaylistInInfo = p.bool(LiveTvKeys.showPlaylistInInfo) ?: d.showPlaylistInInfo,
             showNowLine = p.bool(LiveTvKeys.showNowLine) ?: d.showNowLine,
+            groupFlags = p.bool(LiveTvKeys.groupFlags) ?: d.groupFlags,
+            showGuideFavoriteBadge = p.bool(LiveTvKeys.guideFavoriteBadge) ?: d.showGuideFavoriteBadge,
+            showGuideCatchupBadge = p.bool(LiveTvKeys.guideCatchupBadge) ?: d.showGuideCatchupBadge,
+            twoLineProgramTitles = p.bool(LiveTvKeys.twoLineProgramTitles) ?: d.twoLineProgramTitles,
             audioPassthrough = p.bool(LiveTvKeys.audioPassthrough) ?: d.audioPassthrough,
             showPosters = p.bool(LiveTvKeys.showPosters) ?: d.showPosters,
             vodMergeDuplicates = p.bool(LiveTvKeys.vodMergeDuplicates) ?: d.vodMergeDuplicates,
@@ -1512,6 +1536,7 @@ internal open class LiveTvPreferencesStore {
             panelRowOpens = p.str(LiveTvKeys.panelRowOpens) ?: d.panelRowOpens,
             overlayKeepOpen = p.bool(LiveTvKeys.overlayKeepOpen) ?: d.overlayKeepOpen,
             previewHomeChannels = p.bool(LiveTvKeys.previewHomeChannels) ?: d.previewHomeChannels,
+            rememberAudioTrack = p.bool(LiveTvKeys.rememberAudioTrack) ?: d.rememberAudioTrack,
             muteHomePreview = p.bool(LiveTvKeys.muteHomePreview) ?: d.muteHomePreview,
             homePreviewMinutes = p.int(LiveTvKeys.homePreviewMinutes) ?: d.homePreviewMinutes,
             channelSurf = p.bool(LiveTvKeys.channelSurf) ?: d.channelSurf,
@@ -1751,10 +1776,14 @@ internal open class LiveTvPreferencesStore {
         // map above is always built as the first profile's, so it holds every key.)
         val menuOwner = if (forDefaults) 1 else groupsOf(p).owner(currentProfile)
         val seenMenu = readSettings(withMyMenu(p, currentProfile))
+        // Set to be for all profiles, or for this one by name: saved where it's read from.
+        fun chosenPlace(k: String): String? = if (forDefaults) null else SharingLiveRouting.key(k, currentProfile, "").ifEmpty { null }
         fun putMenuBool(k: String, v: Boolean, seen: Boolean) {
+            chosenPlace(k)?.let { if (v != seen) p[it] = v; return }
             if (menuOwner <= 1) p[k] = v else if (v != seen) p[own(k, menuOwner)] = v
         }
         fun putMenuString(k: String, v: String, seen: String) {
+            chosenPlace(k)?.let { if (v != seen) p[it] = v; return }
             if (menuOwner <= 1) p[k] = v else if (v != seen) p[own(k, menuOwner)] = v
         }
         putMenuBool(LiveTvKeys.showInSidebar, s.showInSidebar, seenMenu.showInSidebar)
@@ -1774,7 +1803,8 @@ internal open class LiveTvPreferencesStore {
         p[LiveTvKeys.reverseZap] = s.reverseZap
         p[LiveTvKeys.zapMode] = s.zapMode.name
         p[LiveTvKeys.autoPlayLast] = s.autoPlayLastChannel
-        p[LiveTvKeys.rememberGroup] = s.rememberLastGroup
+        p[LiveTvKeys.rememberGroup] = s.openGroup == OpenGroup.LAST
+        p[LiveTvKeys.openGroup] = s.openGroup.name
         p[LiveTvKeys.fullscreenOnSelect] = s.openFullscreenOnSelect
         p[LiveTvKeys.bannerSeconds] = s.infoBannerSeconds
         p[LiveTvKeys.playlistRefresh] = s.playlistRefreshHours
@@ -1869,6 +1899,10 @@ internal open class LiveTvPreferencesStore {
         p[LiveTvKeys.browseByChannelName] = s.browseByChannelName
         p[LiveTvKeys.showPlaylistInInfo] = s.showPlaylistInInfo
         p[LiveTvKeys.showNowLine] = s.showNowLine
+        p[LiveTvKeys.groupFlags] = s.groupFlags
+        p[LiveTvKeys.guideFavoriteBadge] = s.showGuideFavoriteBadge
+        p[LiveTvKeys.guideCatchupBadge] = s.showGuideCatchupBadge
+        p[LiveTvKeys.twoLineProgramTitles] = s.twoLineProgramTitles
         p[LiveTvKeys.audioPassthrough] = s.audioPassthrough
         p[LiveTvKeys.showPosters] = s.showPosters
         p[LiveTvKeys.vodMergeDuplicates] = s.vodMergeDuplicates
@@ -1931,6 +1965,7 @@ internal open class LiveTvPreferencesStore {
         p[LiveTvKeys.panelRowOpens] = s.panelRowOpens
         p[LiveTvKeys.overlayKeepOpen] = s.overlayKeepOpen
         p[LiveTvKeys.previewHomeChannels] = s.previewHomeChannels
+        p[LiveTvKeys.rememberAudioTrack] = s.rememberAudioTrack
         p[LiveTvKeys.muteHomePreview] = s.muteHomePreview
         p[LiveTvKeys.homePreviewMinutes] = s.homePreviewMinutes
         p[LiveTvKeys.channelSurf] = s.channelSurf
@@ -1961,8 +1996,16 @@ internal open class LiveTvPreferencesStore {
         if (number == null) m.remove(key) else m[key] = number.toString()
     }
 
-    fun setGroupName(groupId: String, name: String?) {
-        if (groupId.startsWith(ChannelGroup.CUSTOM_PREFIX)) {
+    /** [currentName] is the name a playlist group shows now; your own groups are looked up. */
+    fun setGroupName(groupId: String, name: String?, currentName: String? = null) {
+        val custom = groupId.startsWith(ChannelGroup.CUSTOM_PREFIX)
+        val user = currentUserState()
+        val old = if (custom) user.customGroups.firstOrNull { it.id == groupId }?.name else currentName
+        // A locked group stays locked under its new name.
+        if (old != null && ParentalControls.renameNeedsOwnLock(old, name, currentSettings(), groupId in user.lockedGroups)) {
+            setGroupLocked(groupId, true)
+        }
+        if (custom) {
             updateCustomGroups { list -> list.map { if (it.id == groupId && !name.isNullOrBlank()) it.copy(name = name.trim()) else it } }
             return
         }
@@ -1995,7 +2038,19 @@ internal open class LiveTvPreferencesStore {
         return id
     }
 
-    fun deleteCustomGroup(groupId: String) = updateCustomGroups { list -> list.filterNot { it.id == groupId } }
+    fun deleteCustomGroup(groupId: String) = edit { p ->
+        val mine = my(LiveTvKeys.customGroups)
+        p[mine] = LiveTvCodec.encodeCustomGroups(LiveTvCodec.decodeCustomGroups(p.str(mine)).filterNot { it.id == groupId })
+        // Its parental lock goes too, or Parental controls keeps counting a group that's gone.
+        // Locks are shared, so it stays while another profile still has this group.
+        val groups = groupsOf(p)
+        val profiles = p.keys.mapNotNullTo(mutableSetOf(1)) { LiveTvKeys.PROFILE_SUFFIX.find(it)?.value?.drop(2)?.toIntOrNull() }
+        val stillThere = profiles.any { id ->
+            LiveTvCodec.decodeCustomGroups(p.str(my(LiveTvKeys.customGroups, id, groups))).any { it.id == groupId }
+        }
+        val locked = p.strSet(LiveTvKeys.lockedGroups).orEmpty()
+        if (!stillThere && groupId in locked) p[LiveTvKeys.lockedGroups] = locked - groupId
+    }
 
     fun addToCustomGroup(groupId: String, key: String) = updateCustomGroups { list ->
         // A channel in one of your own groups is a spot of its own, with its own tag.
@@ -2243,6 +2298,76 @@ internal open class LiveTvPreferencesStore {
         val cur = LiveTvCodec.decodeReminders(p.str(my(LiveTvKeys.reminders)))
         val kept = cur.filter { it.startMs + graceMs > now }
         if (kept.size != cur.size) p[my(LiveTvKeys.reminders)] = LiveTvCodec.encodeReminders(kept)
+    }
+
+    // ---------- reminders of every profile (an alarm can go off under any of them) ----------
+
+    /** The profiles that may have reminders or Sports follows of their own, the active one included. */
+    private fun reminderProfiles(p: Map<String, PrefValue>, active: Int): Set<Int> {
+        val own = Regex("^(?:${LiveTvKeys.reminders}|${LiveTvKeys.sportsMine}|profile_seeded)_p(\\d+)$")
+        return setOf(1, active) + p.keys.mapNotNull { own.matchEntire(it)?.groupValues?.get(1)?.toIntOrNull() }
+    }
+
+    private fun remindersOfEveryProfile(p: Map<String, PrefValue>, active: Int): List<Reminder> =
+        reminderProfiles(p, active)
+            .flatMap { LiveTvCodec.decodeReminders(profileView(p, it).str(LiveTvKeys.reminders)) }
+            .distinctBy { it.channelKey to it.startMs }
+            .sortedBy { it.startMs }
+
+    fun allReminders(): List<Reminder> = remindersOfEveryProfile(_data.value, currentProfile)
+
+    /** [allReminders] as it changes. */
+    val everyReminder: Flow<List<Reminder>> =
+        combine(_data, _profile) { p, id -> remindersOfEveryProfile(p, id) }.distinctUntilChanged()
+
+    private fun editRemindersOfEveryProfile(keep: (Reminder) -> Boolean) = edit { p ->
+        val groups = groupsOf(p)
+        reminderProfiles(p, currentProfile).forEach { id ->
+            val key = my(LiveTvKeys.reminders, id, groups)
+            val cur = LiveTvCodec.decodeReminders(p.str(key))
+            val kept = cur.filter(keep)
+            if (kept.size != cur.size) p[key] = LiveTvCodec.encodeReminders(kept)
+        }
+    }
+
+    /** A reminder that has rung is done, on every profile that had it. */
+    fun removeReminderEverywhere(channelKey: String, startMs: Long) {
+        val base = ChannelPlacement.baseKeyOf(channelKey)
+        editRemindersOfEveryProfile { it.channelKey != base || it.startMs != startMs }
+    }
+
+    /** The Sports follows (with their game reminders) of every profile. */
+    fun sportsMineOfEveryProfile(): List<String> {
+        val p = _data.value
+        return reminderProfiles(p, currentProfile).mapNotNull { profileView(p, it).str(LiveTvKeys.sportsMine) }.distinct()
+    }
+
+    /** Changes the Sports follows of every profile but the active one. */
+    fun editOtherProfilesSportsMine(transform: (String?) -> String) {
+        val p = _data.value
+        val groups = groupsOf(p)
+        val mine = my(LiveTvKeys.sportsMine, currentProfile, groups)
+        reminderProfiles(p, currentProfile)
+            .map { it to my(LiveTvKeys.sportsMine, it, groups) }
+            .distinctBy { it.second }
+            .filter { it.second != mine && p[it.second] != null }
+            .forEach { (_, key) -> edit { d -> d[key] = transform(d.str(key)) } }
+    }
+
+    /** Drops reminders for shows that started more than [graceMs] ago, on every profile. */
+    fun pruneEveryProfilesReminders(now: Long, graceMs: Long = 30 * 60_000L) =
+        editRemindersOfEveryProfile { it.startMs + graceMs > now }
+
+    /** A deleted profile's reminders must not ring, or pass to the next profile given its number. */
+    fun forgetProfileReminders(id: Int, withoutGameReminders: (String) -> String) {
+        if (id <= 1) return
+        edit { p ->
+            p.remove(own(LiveTvKeys.reminders, id))
+            if (groupsOf(p).groupOf(id) == null) {
+                val key = own(LiveTvKeys.sportsMine, id)
+                p.str(key)?.let { p[key] = withoutGameReminders(it) }
+            }
+        }
     }
 
     /** The audio track picked on a channel, used every time it plays (null forgets it). */

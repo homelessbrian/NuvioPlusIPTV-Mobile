@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV a kanály</string>
     <string name="sharing_cat_guide">Sprievodca a spätné sledovanie</string>
     <string name="sharing_cat_sports">Športy</string>
-    <string name="sharing_cat_on_demand">On Demand</string>
+    <string name="sharing_cat_on_demand">Na požiadanie</string>
     <string name="sharing_cat_home">Domov, ponuka a Kalendár</string>
     <string name="sharing_cat_playback">Prehrávanie</string>
     <string name="sharing_cat_appearance">Vzhľad a prístupnosť</string>
@@ -82,7 +82,7 @@
     <string name="sharing_cat_short_channels">Kanály</string>
     <string name="sharing_cat_short_guide">Sprievodca</string>
     <string name="sharing_cat_short_sports">Športy</string>
-    <string name="sharing_cat_short_on_demand">On Demand</string>
+    <string name="sharing_cat_short_on_demand">Na požiadanie</string>
     <string name="sharing_cat_short_home">Domov a ponuka</string>
     <string name="sharing_cat_short_playback">Prehrávanie</string>
     <string name="sharing_cat_short_appearance">Vzhľad</string>
@@ -228,7 +228,7 @@
     <string name="sharing_f_live_show_preview">Zobraziť náhľad</string>
     <string name="sharing_f_live_show_program_details">Zobraziť podrobnosti o programe</string>
     <string name="sharing_f_live_show_program_times">Zobraziť časy programov</string>
-    <string name="sharing_f_live_show_quality_badges">Zobraziť odznaky kvality</string>
+    <string name="sharing_f_live_show_quality_badges">Odznaky kvality</string>
     <string name="sharing_f_live_show_recent_group">Zobraziť skupinu Nedávno sledované</string>
     <string name="sharing_f_live_small_header">Malá hlavička</string>
     <string name="sharing_f_live_solid_highlight">Plné zvýraznenie</string>
@@ -518,4 +518,17 @@
     <string name="sharing_sec_video_hdr">Video a HDR</string>
     <string name="sharing_sec_sources_autoplay">Zdroje, automatické prehrávanie a ďalšia časť</string>
     <string name="sharing_sec_subtitle_look">Vzhľad titulkov</string>
+    <string name="sharing_page_subtitle">Profily, synchronizácia s ďalšími zariadeniami a zálohy na jednom mieste.</string>
+    <string name="sharing_section_profiles">Profily</string>
+    <string name="sharing_section_profiles_summary">Prepínajte profily a kopírujte medzi nimi nastavenia</string>
+    <string name="sharing_section_sync_summary">Rovnaké playlisty a nastavenia na televízoroch aj telefónoch</string>
+    <string name="sharing_section_backups">Zálohy</string>
+    <string name="sharing_section_backups_summary">Uložiť alebo obnoviť záložný súbor</string>
+    <string name="sharing_section_choices">Voľby pre každé nastavenie</string>
+    <string name="sharing_section_choices_summary">Ktoré nastavenia profily zdieľajú a ktoré sa synchronizujú</string>
+    <string name="sharing_copy_choose_label">Nastavenia na skopírovanie</string>
+    <string name="live_sync_shortcut_title">Synchronizácia a zálohy</string>
+    <string name="live_sync_shortcut_on">Synchronizácia je zapnutá</string>
+    <string name="live_sync_shortcut_off">Synchronizácia je vypnutá</string>
+    <string name="live_sync_shortcut_opens">Otvorí Nastavenia › Profily a synchronizácia</string>
 </resources>

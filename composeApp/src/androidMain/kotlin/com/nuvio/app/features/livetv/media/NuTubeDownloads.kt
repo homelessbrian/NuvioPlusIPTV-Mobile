@@ -10,6 +10,7 @@
 
 package com.nuvio.app.features.livetv.media
 
+import com.nuvio.mobilemedia.inAppLanguage
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -82,7 +83,13 @@ internal data class SavedVideo(
 internal object NuTubeDownloadSettings {
     private fun prefs(context: Context) = context.getSharedPreferences("nutube_downloads", Context.MODE_PRIVATE)
 
-    /** A folder of their own for videos, or null to save them with the other downloads (Movies & TV). */
+    /** Saved instead of a folder: videos stay inside the app, whatever folder Movies & TV has. */
+    const val INSIDE_APP = ""
+
+    /**
+     * A folder of their own for videos ([INSIDE_APP] = kept inside the app), or null to save them with the
+     * other downloads (Movies & TV).
+     */
     fun folder(context: Context): Pair<String, String>? {
         val p = prefs(context)
         val uri = p.getString("folder_uri", null) ?: return null
@@ -119,14 +126,50 @@ object NuTubeDownloads {
     internal val status = MutableStateFlow<Transfer?>(null)
     internal val revision = MutableStateFlow(0L)
 
-    internal fun directory(context: Context, profile: Int) = File(context.noBackupFilesDir, "nutube/$profile")
+    /**
+     * Where finished videos are kept: one place for every profile, like films and shows. Earlier
+     * versions kept a folder per profile; those are moved in the first time they're seen.
+     */
+    internal fun directory(context: Context, @Suppress("UNUSED_PARAMETER") profile: Int): File = synchronized(folders) {
+        val root = File(context.noBackupFilesDir, "nutube")
+        File(root, "shared").also { merge(root, it) }
+    }
+
+    private val folders = Any()
+
+    private fun merge(root: File, shared: File) {
+        val old = root.listFiles().orEmpty().filter { it.isDirectory && it.name.toIntOrNull() != null }
+            .sortedBy { it.name.toInt() }
+        if (old.isEmpty() || !(shared.isDirectory || shared.mkdirs())) return
+        for (dir in old) {
+            val ids = dir.listFiles().orEmpty().filter { it.extension == "mp4" || it.extension == "info" }
+                .map { it.nameWithoutExtension }.distinct()
+            for (id in ids) {
+                val mine = listOf("$id.mp4", "$id.json", "$id.info").map { File(dir, it) }.filter { it.exists() }
+                // The same video saved twice is kept once; a copy inside the app beats a bare record of one.
+                val keep = File(shared, "$id.mp4").exists() ||
+                    (File(shared, "$id.info").exists() && mine.none { it.extension == "mp4" })
+                if (keep) mine.forEach { it.delete() }
+                else {
+                    File(shared, "$id.info").delete()
+                    mine.forEach { it.renameTo(File(shared, it.name)) }
+                }
+            }
+            // Where each profile got to stays that profile's, like films and shows.
+            dir.listFiles().orEmpty().filter { it.extension == "position" }
+                .forEach { it.renameTo(positionFile(shared, dir.name.toInt(), it.nameWithoutExtension)) }
+            dir.listFiles().orEmpty().filter { it.extension != "mp4" && it.extension != "info" && it.extension != "json" }
+                .forEach { it.delete() }
+            dir.delete()
+        }
+    }
     internal fun file(dir: File, clip: Clip): File {
         require(VideoLibrary.id(clip.id) == clip.id)
         return File(dir, clip.id + ".mp4")
     }
     private fun info(dir: File, id: String) = File(dir, "$id.info")
 
-    /** Finished videos of a profile, newest first: files in the app, then files saved to a folder. */
+    /** Finished videos, newest first: files in the app, then files saved to a folder. */
     internal fun saved(context: Context, profile: Int): List<SavedVideo> {
         val dir = directory(context, profile)
         val ids = dir.listFiles().orEmpty().mapNotNull { f ->
@@ -160,7 +203,7 @@ object NuTubeDownloads {
                 .getOrNull() ?: Clip(id, id)
         }.distinctBy { it.id }
 
-    /** The finished file of [clip] in this profile, or null. */
+    /** The finished file of [clip], or null. */
     internal fun localUri(context: Context, profile: Int, clip: Clip): Uri? =
         saved(context, profile).firstOrNull { it.clip.id == clip.id }?.uri
 
@@ -177,9 +220,30 @@ object NuTubeDownloads {
         if (gone) {
             info(dir, id).delete()
             File(dir, "$id.json").delete()
+            positions(dir).filter { it.name.startsWith("$id.") }.forEach { it.delete() }
             revision.update { it + 1 }
         }
         return gone
+    }
+
+    private fun positionFile(dir: File, profile: Int, id: String) = File(dir, "$id.$profile.position")
+
+    private fun positions(dir: File) = dir.listFiles().orEmpty().filter { it.extension == "position" }
+
+    /** Where this profile left a downloaded video, or 0 to start from the beginning. */
+    internal fun position(context: Context, profile: Int, id: String): Long =
+        runCatching { positionFile(directory(context, profile), profile, id).readText().trim().toLong() }.getOrDefault(0L)
+
+    /** Keeps where a downloaded video was left; the start and the end both clear it. */
+    internal fun notePosition(context: Context, profile: Int, id: String, positionMs: Long, durationMs: Long, ended: Boolean) {
+        if (VideoLibrary.id(id) != id) return
+        val done = ended || (durationMs > 0 && positionMs >= durationMs - minOf(15_000L, durationMs / 20))
+        if (!done && positionMs < 1_000L) return
+        val file = positionFile(directory(context, profile), profile, id)
+        runCatching {
+            if (done || positionMs < 5_000L) file.delete()
+            else if (file.parentFile?.isDirectory == true) file.writeText(positionMs.toString())
+        }
     }
 
     private fun sizeOf(context: Context, uri: Uri): Long? = runCatching {
@@ -237,10 +301,14 @@ object NuTubeDownloads {
         stopCurrent(context)
     }
 
-    /** Drops a profile's waiting videos (the profile was removed). */
+    /**
+     * The profile was removed: its waiting videos and its place in saved ones go. Its downloads stay,
+     * moved in from an older per-profile folder if need be.
+     */
     internal fun forget(context: Context, profile: Int) {
         val running = status.value?.profile == profile
         _queue.update { list -> list.filterNot { it.profile == profile } }
+        positions(directory(context, profile)).filter { it.name.endsWith(".$profile.position") }.forEach { it.delete() }
         if (running) stopCurrent(context)
     }
 
@@ -377,7 +445,7 @@ object NuTubeDownloads {
             }
         }
         val source = resolve(clip.watch)
-            ?: throw (problem ?: VideoDownloadProblem(context.getString(R.string.nt_download_no_link)))
+            ?: throw (problem ?: VideoDownloadProblem(context.inAppLanguage().getString(R.string.nt_download_no_link)))
         return downloadQualities(context, source)
     }
 
@@ -401,13 +469,14 @@ object NuTubeDownloads {
     }
 
     /**
-     * Where a finished video goes: its own picked folder, else the folder the profile's films and shows
-     * download to, else (no folder picked) inside the app like before.
+     * Where a finished video goes: its own picked folder or inside the app when that was chosen, else the
+     * folder the profile's films and shows download to, else (no folder picked) inside the app. Null = inside.
      */
     internal fun destination(context: Context): String? =
-        NuTubeDownloadSettings.folder(context)?.first
+        (NuTubeDownloadSettings.folder(context)?.first
             ?: context.getSharedPreferences("playlist_download_folders", Context.MODE_PRIVATE)
-                .getString("uri_${com.nuvio.app.features.profiles.ProfileRepository.activeProfileId}", null)
+                .getString("uri_${com.nuvio.app.features.profiles.ProfileRepository.activeProfileId}", null))
+            ?.takeIf { it != NuTubeDownloadSettings.INSIDE_APP }
 
     /** Copies [part] into the folder [tree] as "Title - id.mp4"; returns the new file. */
     internal fun copyOut(context: Context, tree: Uri, part: File, clip: Clip): Uri {
@@ -429,30 +498,85 @@ object NuTubeDownloads {
         return target
     }
 
-    /** Moves finished videos into [tree] (a folder of their own or the downloads folder); null = inside the app. */
-    internal suspend fun move(context: Context, profile: Int, ids: Collection<String>, tree: String?) = withContext(Dispatchers.IO) {
-        val dir = directory(context, profile)
-        for (video in saved(context, profile).filter { it.clip.id in ids }) {
-            runCatching {
-                val id = video.clip.id
-                val temp = File(dir, "$id.move")
+    /** True when [video] is already in [tree] (null: inside the app). */
+    private fun isIn(video: SavedVideo, tree: String?): Boolean =
+        if (tree == null) video.private
+        else !video.private && runCatching {
+            val folder = Uri.parse(tree)
+            video.uri.authority == folder.authority &&
+                DocumentsContract.getTreeDocumentId(video.uri) == DocumentsContract.getTreeDocumentId(folder)
+        }.getOrDefault(false)
+
+    /** The finished videos that aren't in [tree] (null: inside the app). */
+    internal fun elsewhere(context: Context, profile: Int, tree: String?): List<String> =
+        saved(context, profile).filterNot { isIn(it, tree) }.map { it.clip.id }
+
+    /** How far a move of finished videos has got: this video of so many. */
+    internal data class Moving(val number: Int, val total: Int)
+
+    private val _moving = MutableStateFlow<Moving?>(null)
+    /** The move going on now, or null. */
+    internal val moving: StateFlow<Moving?> = _moving.asStateFlow()
+    private val oneMove = kotlinx.coroutines.sync.Mutex()
+
+    /**
+     * Moves finished videos into [tree] (a folder of their own or the downloads folder); null = inside the app.
+     * One that can't be moved stays where it was. Returns how many couldn't.
+     */
+    internal suspend fun move(context: Context, profile: Int, ids: Collection<String>, tree: String?): Int = withContext(Dispatchers.IO) {
+        oneMove.lock()
+        try {
+            val dir = directory(context, profile)
+            // Left behind when the app was closed halfway through a move.
+            dir.listFiles().orEmpty().filter { it.extension == "move" }.forEach { it.delete() }
+            val videos = saved(context, profile).filter { it.clip.id in ids && !isIn(it, tree) }
+            var failed = 0
+            videos.forEachIndexed { index, video ->
+                ensureActive()
+                _moving.value = Moving(index + 1, videos.size)
+                runCatching { moveOne(context, dir, video, tree) }.onFailure {
+                    failed++
+                    report(video.clip, "couldn't be moved: ${describe(it)}")
+                }
+                revision.update { it + 1 }
+            }
+            failed
+        } finally {
+            _moving.value = null
+            oneMove.unlock()
+        }
+    }
+
+    /** The new copy is finished and noted down before the old one is deleted. */
+    private fun moveOne(context: Context, dir: File, video: SavedVideo, tree: String?) {
+        val id = video.clip.id
+        val own = File(dir, "$id.mp4")
+        val temp = File(dir, "$id.move")
+        try {
+            if (!video.private) {
+                check(dir.usableSpace > video.bytes + MOVE_ROOM) { "Not enough free space." }
                 context.contentResolver.openInputStream(video.uri).use { input ->
                     temp.outputStream().use { checkNotNull(input).copyTo(it, 256 * 1024) }
                 }
-                if (tree == null) {
-                    check(temp.renameTo(File(dir, "$id.mp4")))
-                    if (!video.private) runCatching { DocumentsContract.deleteDocument(context.contentResolver, video.uri) }
-                    writeInfo(dir, id, null, video.height, video.savedAt)
-                } else {
-                    val target = try { copyOut(context, Uri.parse(tree), temp, video.clip) } finally { temp.delete() }
-                    if (video.private) File(dir, "$id.mp4").delete()
-                    else runCatching { DocumentsContract.deleteDocument(context.contentResolver, video.uri) }
-                    writeInfo(dir, id, target.toString(), video.height, video.savedAt)
-                }
+                check(temp.length() > 0) { "The video is empty." }
             }
+            if (tree == null) {
+                temp.setLastModified(video.savedAt)
+                check(temp.renameTo(own))
+                writeInfo(dir, id, null, video.height, video.savedAt)
+            } else {
+                val target = copyOut(context, Uri.parse(tree), if (video.private) own else temp, video.clip)
+                writeInfo(dir, id, target.toString(), video.height, video.savedAt)
+            }
+            if (!video.private) runCatching { DocumentsContract.deleteDocument(context.contentResolver, video.uri) }
+            else own.delete()
+        } finally {
+            temp.delete()
         }
-        revision.update { it + 1 }
     }
+
+    /** Free space always left on the phone by a move. */
+    private const val MOVE_ROOM = 32L * 1024 * 1024
 
     internal fun writeInfo(dir: File, id: String, uri: String?, height: Int?, saved: Long) {
         info(dir, id).writeText(JSONObject().apply {
@@ -464,6 +588,8 @@ object NuTubeDownloads {
 }
 
 internal class VideoDownloadService : Service() {
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(newBase.inAppLanguage())
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var running: Job? = null
     private var owner: String? = null

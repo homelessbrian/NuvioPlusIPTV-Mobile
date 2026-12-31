@@ -44,6 +44,7 @@ class MusicSettingsStore internal constructor(profile: Int) {
     private val KEY_SKIP_SILENCE = "skip_silence"
     private val KEY_SPEED = "playback_speed"
     private val KEY_FADE = "fade_seconds"
+    private val MAX_FADE_SECONDS = 10
     private val KEY_EQUALIZER = "equalizer_preset"
     private val KEY_DOWNLOAD_QUALITY = "download_quality"
     private val KEY_WIFI_ONLY_DOWNLOADS = "wifi_only_downloads"
@@ -85,13 +86,21 @@ class MusicSettingsStore internal constructor(profile: Int) {
         val store = context.applicationContext
             .getSharedPreferences(prefsName, Context.MODE_PRIVATE)
         prefs = store
+        load(store)
+        // Sync can change them while Music is open.
+        store.registerOnSharedPreferenceChangeListener(changes)
+    }
+
+    private val changes = SharedPreferences.OnSharedPreferenceChangeListener { store, _ -> load(store) }
+
+    private fun load(store: SharedPreferences) {
         _audioQuality.value = runCatching {
             MusicAudioQuality.valueOf(store.getString(KEY_QUALITY, null).orEmpty())
         }.getOrDefault(MusicAudioQuality.HIGH)
         _autoplay.value = store.getBoolean(KEY_AUTOPLAY, true)
         _skipSilence.value = store.getBoolean(KEY_SKIP_SILENCE, false)
         _playbackSpeed.value = store.getFloat(KEY_SPEED, 1.0f).coerceIn(0.5f, 2.0f)
-        _fadeSeconds.value = store.getInt(KEY_FADE, 0).coerceIn(0, 4)
+        _fadeSeconds.value = store.getInt(KEY_FADE, 0).coerceIn(0, MAX_FADE_SECONDS)
         _equalizerPreset.value = runCatching {
             MusicEqualizerPreset.valueOf(store.getString(KEY_EQUALIZER, null).orEmpty())
         }.getOrDefault(MusicEqualizerPreset.OFF)
@@ -124,7 +133,7 @@ class MusicSettingsStore internal constructor(profile: Int) {
     }
 
     fun setFadeSeconds(value: Int) {
-        val safe = value.coerceIn(0, 4)
+        val safe = value.coerceIn(0, MAX_FADE_SECONDS)
         _fadeSeconds.value = safe
         edit { putInt(KEY_FADE, safe) }
     }

@@ -20,4 +20,5 @@
     <string name="playlist_download_name_conflict">Un fichier portant ce nom existe déjà dans le dossier de téléchargement.</string>
     <string name="playlist_download_no_video">Cette entrée de playlist n’a pas renvoyé de fichier vidéo téléchargeable.</string>
     <string name="playlist_download_could_not_start">Android n’a pas pu lancer le téléchargement. Ouvrez l’appli et réessayez.</string>
+    <string name="playlist_download_remove_not_connected">Ce disque n'est pas connecté. Le titre sera retiré de votre liste. Si le fichier est encore sur le disque, il y restera.</string>
 </resources>

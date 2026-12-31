@@ -20,4 +20,5 @@
     <string name="playlist_download_name_conflict">En fil med dette navnet finnes allerede i nedlastingsmappen.</string>
     <string name="playlist_download_no_video">Dette spillelisteinnslaget ga ingen nedlastbar videofil.</string>
     <string name="playlist_download_could_not_start">Android kunne ikke starte nedlastingen. Åpne appen og prøv igjen.</string>
+    <string name="playlist_download_remove_not_connected">Denne stasjonen er ikke tilkoblet. Tittelen fjernes fra listen din. Hvis filen fortsatt er på stasjonen, blir den værende der.</string>
 </resources>

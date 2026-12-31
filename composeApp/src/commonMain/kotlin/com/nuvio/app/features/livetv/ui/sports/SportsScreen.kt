@@ -147,6 +147,7 @@ import nuvio.composeapp.generated.resources.livetv_sports_tomorrow
 import nuvio.composeapp.generated.resources.livetv_sports_upcoming
 import nuvio.composeapp.generated.resources.livetv_sports_yesterday
 import nuvio.composeapp.generated.resources.livetv_sports_your_teams
+import nuvio.composeapp.generated.resources.msp_your_teams_live_today
 import nuvio.composeapp.generated.resources.livetv_ui_all
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -211,6 +212,9 @@ fun SportsScreen(
     }
     var showSettings by remember { mutableStateOf(false) }
     var showTeamPicker by remember { mutableStateOf(false) }
+    // The card designs, shown once per profile (here or on the TV).
+    var showStyles by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { if (!repo.storedFollows().cardStyleAsked) showStyles = true }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     val findingText = stringResource(Res.string.livetv_sports_finding_highlights)
@@ -287,7 +291,13 @@ fun SportsScreen(
 
     if (screenActive && showSettings) SportsSettingsSheet(settings, onDismiss = { showSettings = false })
     if (screenActive && showTeamPicker) PickYourTeamsSheet(settings, follows, onDismiss = { showTeamPicker = false })
-    if (screenActive) GameAlertsOffer()
+    if (screenActive && showStyles && !showTeamPicker && !showSettings) SportsStylePicker(
+        hideScores = settings.hideScores,
+        onHideScores = { hide -> repo.updateSettings { it.copy(hideScores = hide) } },
+        onPick = { style -> showStyles = false; repo.markCardStyleAsked(); repo.updateSettings { it.copy(cardDesign = style.id) } },
+        onDismiss = { showStyles = false; repo.markCardStyleAsked() },
+    )
+    if (screenActive && !showStyles) GameAlertsOffer()
 }
 
 @Composable
@@ -375,7 +385,9 @@ private fun MySportsTab(
         }.collect { prepared = it }
     }
     val ready = prepared?.forQuery(follows)
-    val page = ready ?: emptyMySportsPage
+    // Live and today's games are on the big card; the row under it starts with the next days.
+    val upcomingTitle = stringResource(Res.string.livetv_sports_upcoming)
+    val page = remember(ready, upcomingTitle) { ready?.splitToday(upcomingTitle) ?: emptyMySportsPage }
     if (follows.isEmpty) {
         EmptyNote(stringResource(Res.string.livetv_sports_nothing_followed), stringResource(Res.string.livetv_sports_pick_teams), onPick)
         return
@@ -387,14 +399,21 @@ private fun MySportsTab(
     ) {
         if (page.heroes.isNotEmpty()) {
             item(key = "hero") {
-                FeaturedGames(
-                    page.heroes, matches, follows, now, use24h, settings.hideScores,
-                    onOpen = actions.onOpenGame, label = stringResource(Res.string.livetv_sports_your_teams),
-                    modifier = Modifier.padding(horizontal = NuvioTokens.Space.s16),
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s10)) {
+                    Text(
+                        stringResource(Res.string.msp_your_teams_live_today),
+                        style = MaterialTheme.typography.titleSmall, color = tokens.colors.textPrimary, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = NuvioTokens.Space.s16),
+                    )
+                    FeaturedGames(
+                        page.heroes, matches, follows, now, use24h, settings.hideScores,
+                        onOpen = actions.onOpenGame, label = stringResource(Res.string.livetv_sports_your_teams),
+                        modifier = Modifier.padding(horizontal = NuvioTokens.Space.s16),
+                    )
+                }
             }
         }
-        if (page.rows.isEmpty()) {
+        if (page.rows.isEmpty() && page.heroes.isEmpty()) {
             item { Text(if (ready == null) stringResource(Res.string.livetv_sports_getting_today) else stringResource(Res.string.livetv_sports_nothing_today), style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted, modifier = Modifier.padding(NuvioTokens.Space.s16)) }
         }
         items(page.rows, key = { it.key }) { row ->

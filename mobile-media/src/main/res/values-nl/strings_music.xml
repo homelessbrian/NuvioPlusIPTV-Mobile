@@ -9,6 +9,7 @@
     <string name="music_p2_google_drive_connected">Google Drive verbonden</string>
     <string name="music_tab_discover">Ontdekken</string>
     <string name="music_error_limiting">"YouTube Music beperkt tijdelijk verzoeken. Wacht een paar minuten en probeer het opnieuw."</string>
+    <string name="music_error_offline">"Geen internetverbinding"</string>
     <string name="music_error_load">"Kan je muziek niet laden."</string>
     <string name="music_error_library">"Kan je muziekbibliotheek niet laden."</string>
     <string name="music_error_search">"Zoeken mislukt."</string>
@@ -66,4 +67,6 @@
     <string name="music_share_page_title">"Nuvio Music"</string>
     <string name="music_share_download_all">"Alles downloaden (.zip)"</string>
     <string name="music_share_footer">"Alleen apparaten op dit netwerk kunnen deze pagina openen. Stop met delen vanaf de tv om deze te sluiten."</string>
+    <string name="music_downloads_channel_name">Music-downloads</string>
+    <string name="music_party_channel_name">Music-feest</string>
 </resources>

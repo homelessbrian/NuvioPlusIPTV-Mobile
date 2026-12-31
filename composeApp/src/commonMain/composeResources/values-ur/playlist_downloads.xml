@@ -20,4 +20,5 @@
     <string name="playlist_download_name_conflict">اس نام کی فائل ڈاؤن لوڈ فولڈر میں پہلے سے موجود ہے۔</string>
     <string name="playlist_download_no_video">پلے لسٹ کی اس انٹری نے ڈاؤن لوڈ کے قابل ویڈیو فائل نہیں دی۔</string>
     <string name="playlist_download_could_not_start">Android ڈاؤن لوڈ شروع نہیں کر سکا۔ ایپ کھولیں اور دوبارہ کوشش کریں۔</string>
+    <string name="playlist_download_remove_not_connected">یہ ڈرائیو منسلک نہیں ہے۔ عنوان آپ کی فہرست سے ہٹا دیا جائے گا۔ اگر فائل اب بھی ڈرائیو پر ہے تو وہیں رہے گی۔</string>
 </resources>

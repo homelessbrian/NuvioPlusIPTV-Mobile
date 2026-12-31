@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV e canali</string>
     <string name="sharing_cat_guide">Guida e catch-up</string>
     <string name="sharing_cat_sports">Sport</string>
-    <string name="sharing_cat_on_demand">"On Demand"</string>
+    <string name="sharing_cat_on_demand">On Demand</string>
     <string name="sharing_cat_home">Home, menu e Calendario</string>
     <string name="sharing_cat_playback">Riproduzione</string>
     <string name="sharing_cat_appearance">Aspetto e accessibilità</string>
@@ -80,13 +80,13 @@
     <string name="sharing_cat_advanced">Aggiornamenti, privacy e avanzate</string>
     <string name="sharing_cat_short_profiles">Profili</string>
     <string name="sharing_cat_short_channels">Canali</string>
-    <string name="sharing_cat_short_guide">"Guida"</string>
+    <string name="sharing_cat_short_guide">Guida</string>
     <string name="sharing_cat_short_sports">Sport</string>
-    <string name="sharing_cat_short_on_demand">"On Demand"</string>
+    <string name="sharing_cat_short_on_demand">On Demand</string>
     <string name="sharing_cat_short_home">Home e menu</string>
     <string name="sharing_cat_short_playback">Riproduzione</string>
     <string name="sharing_cat_short_appearance">Aspetto</string>
-    <string name="sharing_cat_short_recordings">"Registrazioni"</string>
+    <string name="sharing_cat_short_recordings">Registrazioni</string>
     <string name="sharing_cat_short_services">Servizi</string>
     <string name="sharing_cat_short_network">VPN e rete</string>
     <string name="sharing_cat_short_remote">Pulsanti telecomando</string>
@@ -199,7 +199,7 @@
     <string name="sharing_f_live_mark_playing_channel">Contrassegna canale in riproduzione</string>
     <string name="sharing_f_live_overlay_mode">Modalità overlay</string>
     <string name="sharing_f_live_panel_background">Sfondo pannello</string>
-    <string name="sharing_f_live_panel_row">"Canali rapidi"</string>
+    <string name="sharing_f_live_panel_row">Canali rapidi</string>
     <string name="sharing_f_live_phone_channel_logos">Loghi canali personalizzati</string>
     <string name="sharing_f_live_phone_channel_names">Canali rinominati</string>
     <string name="sharing_f_live_phone_channel_numbers">Numeri canali personalizzati</string>
@@ -228,7 +228,7 @@
     <string name="sharing_f_live_show_preview">Mostra anteprima</string>
     <string name="sharing_f_live_show_program_details">Mostra dettagli programma</string>
     <string name="sharing_f_live_show_program_times">Mostra orari programma</string>
-    <string name="sharing_f_live_show_quality_badges">Mostra badge qualità</string>
+    <string name="sharing_f_live_show_quality_badges">Badge di qualità</string>
     <string name="sharing_f_live_show_recent_group">Mostra gruppo Visti di recente</string>
     <string name="sharing_f_live_small_header">Intestazione piccola</string>
     <string name="sharing_f_live_solid_highlight">Evidenziazione piena</string>
@@ -517,4 +517,17 @@
     <string name="sharing_sec_video_hdr">Video e HDR</string>
     <string name="sharing_sec_sources_autoplay">Fonti, riproduzione automatica ed episodio successivo</string>
     <string name="sharing_sec_subtitle_look">Aspetto dei sottotitoli</string>
+    <string name="sharing_page_subtitle">Profili, sincronizzazione con gli altri dispositivi e backup, tutto in un unico posto.</string>
+    <string name="sharing_section_profiles">Profili</string>
+    <string name="sharing_section_profiles_summary">Cambia profilo e copia le impostazioni tra i profili</string>
+    <string name="sharing_section_sync_summary">Mantieni uguali playlist e impostazioni su TV e telefoni</string>
+    <string name="sharing_section_backups">Backup</string>
+    <string name="sharing_section_backups_summary">Salva o ripristina un file di backup</string>
+    <string name="sharing_section_choices">Scelte per ogni impostazione</string>
+    <string name="sharing_section_choices_summary">Quali impostazioni condividono i profili e quali si sincronizzano</string>
+    <string name="sharing_copy_choose_label">Impostazioni da copiare</string>
+    <string name="live_sync_shortcut_title">Sincronizzazione e backup</string>
+    <string name="live_sync_shortcut_on">La sincronizzazione è attiva</string>
+    <string name="live_sync_shortcut_off">La sincronizzazione è disattivata</string>
+    <string name="live_sync_shortcut_opens">Apre Impostazioni › Profili e sincronizzazione</string>
 </resources>

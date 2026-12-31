@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV i kanali</string>
     <string name="sharing_cat_guide">Vodič i Sustigni</string>
     <string name="sharing_cat_sports">Sport</string>
-    <string name="sharing_cat_on_demand">On Demand</string>
+    <string name="sharing_cat_on_demand">Na zahtjev</string>
     <string name="sharing_cat_home">Početna, izbornik i Kalendar</string>
     <string name="sharing_cat_playback">Reprodukcija</string>
     <string name="sharing_cat_appearance">Izgled i pristupačnost</string>
@@ -82,7 +82,7 @@
     <string name="sharing_cat_short_channels">Kanali</string>
     <string name="sharing_cat_short_guide">Vodič</string>
     <string name="sharing_cat_short_sports">Sport</string>
-    <string name="sharing_cat_short_on_demand">On Demand</string>
+    <string name="sharing_cat_short_on_demand">Na zahtjev</string>
     <string name="sharing_cat_short_home">Početna i izbornik</string>
     <string name="sharing_cat_short_playback">Reprodukcija</string>
     <string name="sharing_cat_short_appearance">Izgled</string>
@@ -228,7 +228,7 @@
     <string name="sharing_f_live_show_preview">Prikaži pretpregled</string>
     <string name="sharing_f_live_show_program_details">Prikaži detalje programa</string>
     <string name="sharing_f_live_show_program_times">Prikaži vremena programa</string>
-    <string name="sharing_f_live_show_quality_badges">Prikaži bedževe kvalitete</string>
+    <string name="sharing_f_live_show_quality_badges">Značke kvalitete</string>
     <string name="sharing_f_live_show_recent_group">Prikaži grupu Nedavno gledano</string>
     <string name="sharing_f_live_small_header">Mali naslov</string>
     <string name="sharing_f_live_solid_highlight">Puno isticanje</string>
@@ -370,7 +370,7 @@
     <string name="sharing_f_native_nuvio_player_settings_vod_cache_size_mode">Način veličine predmemorije videa</string>
     <string name="sharing_f_native_nuvio_player_settings_playback_brightness">Svjetlina reproduktora</string>
     <string name="sharing_f_live_aspect_mode">Veličina slike Live TV</string>
-    <string name="sharing_f_live_audio_passthrough">Audio passthrough</string>
+    <string name="sharing_f_live_audio_passthrough">Prosljeđivanje zvuka</string>
     <string name="sharing_f_live_buffer_size">Veličina međuspremnika</string>
     <string name="sharing_f_live_captions_by_default">Titlovi uključeni prema zadanim postavkama</string>
     <string name="sharing_f_live_frame_rate_mode">Način broja sličica</string>
@@ -517,4 +517,17 @@
     <string name="sharing_sec_video_hdr">Video i HDR</string>
     <string name="sharing_sec_sources_autoplay">Izvori, automatska reprodukcija i sljedeća epizoda</string>
     <string name="sharing_sec_subtitle_look">Izgled titlova</string>
+    <string name="sharing_page_subtitle">Profili, sinkronizacija s drugim uređajima i sigurnosne kopije na jednom mjestu.</string>
+    <string name="sharing_section_profiles">Profili</string>
+    <string name="sharing_section_profiles_summary">Mijenjajte profile i kopirajte postavke među njima</string>
+    <string name="sharing_section_sync_summary">Iste popise i postavke imajte na televizorima i telefonima</string>
+    <string name="sharing_section_backups">Sigurnosne kopije</string>
+    <string name="sharing_section_backups_summary">Spremi ili vrati datoteku sigurnosne kopije</string>
+    <string name="sharing_section_choices">Izbori za svaku postavku</string>
+    <string name="sharing_section_choices_summary">Koje postavke profili dijele, a koje se sinkroniziraju</string>
+    <string name="sharing_copy_choose_label">Postavke za kopiranje</string>
+    <string name="live_sync_shortcut_title">Sinkronizacija i sigurnosne kopije</string>
+    <string name="live_sync_shortcut_on">Sinkronizacija je uključena</string>
+    <string name="live_sync_shortcut_off">Sinkronizacija je isključena</string>
+    <string name="live_sync_shortcut_opens">Otvara Postavke › Profili i sinkronizacija</string>
 </resources>

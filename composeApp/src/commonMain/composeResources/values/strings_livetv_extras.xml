@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="livetv_add_favorite_group">Add to favorite groups</string>
+    <string name="livetv_action_hide_group">Hide group</string>
     <string name="livetv_remove_favorite_group">Remove from favorite groups</string>
     <string name="livetv_show_on_profiles">Show on Profiles</string>
     <string name="livetv_show_on_profiles_value">Show on Profiles: %1$s</string>
@@ -121,7 +122,7 @@
 <string name="livetv_weekday_fri">Fri</string>
 <string name="livetv_weekday_sat">Sat</string>
 <string name="livetv_weekday_sun">Sun</string>
-<string name="livetv_sports_leagues_remove_desc">Remove leagues you never want to see. They stay gone until you add them back. Leagues you follow always show.</string>
+<string name="livetv_sports_leagues_remove_desc">Remove leagues you never want to see. They stay gone until you add them back.</string>
 <string name="livetv_sports_search_leagues">Search leagues</string>
 <string name="livetv_sports_no_leagues_match">No leagues match</string>
 <string name="livetv_sports_on_all_events">On all events</string>
@@ -160,6 +161,7 @@
 <string name="livetv_rec_problem_no_video">The provider answered but sent no video. If you're watching this channel, your provider may allow only one connection at a time</string>
 <string name="livetv_rec_problem_http">The provider answered HTTP %1$d</string>
 <string name="livetv_rec_problem_provider_disconnected">The provider stream disconnected</string>
+<string name="livetv_rec_problem_no_answer">The channel hasn't answered yet (%1$s)</string>
 <string name="livetv_rec_problem_connection_dropped">The connection dropped (%1$s)</string>
 <string name="livetv_rec_problem_reconnected">; it reconnected where it could</string>
 <string name="livetv_rec_problem_stalker_unrecordable">The Stalker stream could not be recorded. Check the source and VPN settings.</string>
@@ -193,6 +195,7 @@
 <string name="livetv_status_sign_in_declined">Sign-in was declined.</string>
 <string name="livetv_status_sign_in_code_expired">The code expired. Try again.</string>
 <string name="livetv_status_google_no_sign_in">Google didn't return a sign-in. Try again.</string>
+    <string name="livetv_status_drive_no_local_backup">Couldn't save a backup of this phone's setup, so nothing was restored. Sign in again to retry.</string>
 <string name="livetv_status_drive_disconnected">Signed out. Your backup stays in your Google Drive.</string>
 <string name="livetv_status_backing_up">Backing up…</string>
 <string name="livetv_status_backup_failed">Backup failed: %1$s</string>
@@ -294,6 +297,7 @@
 <string name="livetv_rec_dir_not_owned">Recording directory is not owned by this device</string>
 <string name="livetv_rec_prepare_before_playback">Prepare this recording before playback</string>
 <string name="livetv_manage_your_group">Your group</string>
+<string name="livetv_delete_group_message">Only the group is removed. Its channels, favorites and recordings stay.</string>
 <string name="livetv_sports_playoff_line">Playoff line</string>
 <string name="livetv_sports_playoffs">Playoffs</string>
 <string name="livetv_sports_play_in">Play-In</string>
@@ -666,4 +670,10 @@
 <string name="livetv_calendar_a_channel_gone">a channel no longer in your playlist</string>
     <string name="livetv_sort_a_z">Sort by name (A–Z)</string>
     <string name="livetv_fix_match_guide_scope">Used everywhere this title airs, on every channel, and for its recordings</string>
+<string name="livetv_player_sleep_timer">Sleep timer</string>
+<string name="livetv_player_sleep_off">Off</string>
+<string name="livetv_player_sleep_minutes">%1$d minutes</string>
+    <string name="livetv_action_rename_group">Rename group</string>
+    <string name="livetv_rename_group_hint">Group name</string>
+    <string name="livetv_sports_on_because">On because you follow %1$s</string>
 </resources>

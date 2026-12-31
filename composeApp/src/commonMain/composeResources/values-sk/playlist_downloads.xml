@@ -20,4 +20,5 @@
     <string name="playlist_download_name_conflict">Súbor s týmto názvom už v priečinku na sťahovanie existuje.</string>
     <string name="playlist_download_no_video">Táto položka playlistu nevrátila video súbor, ktorý by sa dal stiahnuť.</string>
     <string name="playlist_download_could_not_start">Android nemohol spustiť sťahovanie. Otvorte aplikáciu a skúste to znova.</string>
+    <string name="playlist_download_remove_not_connected">Tento disk nie je pripojený. Titul sa odstráni z vášho zoznamu. Ak je súbor stále na disku, zostane tam.</string>
 </resources>

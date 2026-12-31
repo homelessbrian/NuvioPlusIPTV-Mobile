@@ -2649,11 +2649,11 @@
     <string name="livetv_guide_check_unchecked">Não verificado</string>
     <string name="livetv_pause_rewind">Pausar e voltar a TV ao vivo</string>
     <string name="livetv_pause_rewind_description">Salva a TV ao vivo neste telefone ao pausar. Só player integrado do Android; sinais compatíveis precisam de espaço livre.</string>
-    <string name="livetv_rewind_anytime">Voltar desde que comecei a assistir</string>
+    <string name="livetv_rewind_anytime">Voltar a qualquer momento</string>
     <string name="livetv_rewind_anytime_description">Mantém uma cópia local contínua enquanto você assiste, para voltar sem pausar antes.</string>
-    <string name="livetv_rewind_minutes">Tempo a manter</string>
+    <string name="livetv_rewind_minutes">Guardar até</string>
     <string name="livetv_rewind_minutes_description">O tempo disponível para voltar também depende do espaço livre e do tamanho do sinal.</string>
-    <string name="livetv_catchup_cache_local">Guardar catch-up neste telefone</string>
+    <string name="livetv_catchup_cache_local">Avanço mais rápido no catch-up</string>
     <string name="livetv_catchup_cache_local_description">Mantém uma cópia local temporária ao reproduzir catch-up compatível no player integrado do Android.</string>
     <string name="livetv_player_go_live">Ir para o ao vivo</string>
     <string name="livetv_player_buffer_starting">Preparando o buffer ao vivo…</string>
@@ -2662,11 +2662,11 @@
     <string name="livetv_recording_commercial_cancel">Cancelar busca de comerciais</string>
     <string name="livetv_recording_commercial_progress">Encontrando comerciais: %1$d%%</string>
     <string name="livetv_recording_commercial_waiting">Aguardando o app estar aberto, carregando, frio e ocioso</string>
-    <string name="livetv_recording_commercial_show_title">Mostrar «Pular comercial» (BETA)</string>
+    <string name="livetv_recording_commercial_show_title">Mostrar o botão Pular comerciais (BETA)</string>
     <string name="livetv_recording_commercial_show_description">Mostra «Pular comercial» nos comerciais marcados.</string>
     <string name="livetv_recording_commercial_auto_title">Pular comerciais automaticamente (BETA)</string>
     <string name="livetv_recording_commercial_auto_description">Pula cada intervalo marcado uma vez por exibição. Volte para assistir.</string>
-    <string name="livetv_recording_commercial_detect_title">Encontrar comerciais em novas gravações (BETA)</string>
+    <string name="livetv_recording_commercial_detect_title">Detectar comerciais neste aparelho (BETA)</string>
     <string name="livetv_recording_commercial_detect_description">Para gravações iniciadas neste dispositivo. Funciona com o app aberto, carregando, frio e ocioso. O vídeo salvo não é alterado.</string>
     <string name="livetv_recording_open_failed">Não foi possível abrir esta gravação. Verifique o armazenamento e tente de novo.</string>
     <string name="livetv_rec_document_choose">Escolher uma pasta</string>
@@ -2682,11 +2682,11 @@
     <string name="livetv_search_options">Opções de busca</string>
     <string name="livetv_search_options_description">Escolha as fontes de busca do guia e a ordem dos resultados. Se todas estiverem desligadas, a busca usa as disponíveis.</string>
     <string name="livetv_search_result_order">Ordem dos resultados na busca</string>
-    <string name="livetv_vod_options">Opções de On Demand</string>
+    <string name="livetv_vod_options">Opções de A pedido</string>
     <string name="livetv_vod_play_direct">Reproduzir direto do meu provedor</string>
     <string name="livetv_vod_play_direct_description">Desligado: escolha entre as fontes disponíveis ao tocar em Reproduzir.</string>
     <string name="livetv_vod_search_catalog">Add-ons instalados e servidores de mídia</string>
-    <string name="livetv_vod_search_disabled">Escolha onde buscar nas opções de On Demand.</string>
+    <string name="livetv_vod_search_disabled">Escolha onde buscar nas opções de A pedido.</string>
     <string name="livetv_vod_search_live">Canais de TV ao vivo e guia</string>
     <string name="livetv_vod_search_providers">Filmes e séries do meu provedor</string>
     <string name="livetv_vod_search_sources">Escolher onde buscar</string>
@@ -2790,8 +2790,8 @@
     <string name="livetv_calendar_phone_plans_waiting">Aguardando o guia</string>
     <string name="livetv_calendar_phone_plans_write_failed">Não foi possível salvar a tarefa; plano mantido</string>
     <string name="livetv_playlist_rename_error">Não foi possível renomear esta playlist. Tente de novo.</string>
-    <string name="streams_notice_addons_retrying">Os add-ons não responderam, por isso só é mostrado On Demand. A tentar novamente…</string>
-    <string name="streams_notice_addons_failed">Os add-ons não responderam, por isso só é mostrado On Demand. Prima Atualizar para tentar novamente.</string>
+    <string name="streams_notice_addons_retrying">Os add-ons não responderam, por isso só é mostrado A pedido. A tentar novamente…</string>
+    <string name="streams_notice_addons_failed">Os add-ons não responderam, por isso só é mostrado A pedido. Prima Atualizar para tentar novamente.</string>
     <string name="livetv_xtream_backup_hosts">Servidores de reserva (opcional, separados por vírgulas)</string>
     <string name="livetv_xtream_backup_hosts_error">Introduza até cinco endereços de servidor HTTP ou HTTPS sem credenciais nem parâmetros de consulta.</string>
     <string name="livetv_xtream_lineup_title">Lista de canais</string>
@@ -2800,4 +2800,10 @@
     <string name="livetv_xtream_lineup_url">URL da playlist M3U (opcional)</string>
     <string name="livetv_xtream_lineup_description">Usa os nomes, grupos e ordem dos canais da M3U enquanto a reprodução passa por este início de sessão Xtream. Entradas sem correspondência são ignoradas. Deixe em branco para usar a lista Xtream. Adicione o link XMLTV separadamente em Guias.</string>
     <string name="livetv_xtream_lineup_invalid_url">Introduza um URL de playlist HTTP ou HTTPS válido.</string>
+    <string name="livetv_sports_follow_league">Seguir %1$s</string>
+    <string name="livetv_sports_following_league">A seguir %1$s</string>
+    <string name="livetv_rec_min_left">Faltam %1$d min</string>
+    <string name="livetv_rec_watched">Visto</string>
+    <string name="livetv_rec_mark_watched">Marcar como visto</string>
+    <string name="livetv_rec_mark_unwatched">Marcar como não visto</string>
 </resources>

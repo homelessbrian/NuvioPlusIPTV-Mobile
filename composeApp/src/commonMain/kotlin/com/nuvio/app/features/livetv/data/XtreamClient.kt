@@ -41,6 +41,9 @@ import nuvio.composeapp.generated.resources.livetv_xtream_unnamed_channel
 import org.jetbrains.compose.resources.getString
 import kotlin.coroutines.cancellation.CancellationException
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val YEAR_IN_TEXT = Regex("""(19|20)\d{2}""")
+
 /** What player_api.php says about an account (user_info and server_info). */
 internal data class XtreamAccountInfo(
     /** The account's details worth showing; null when the login was refused. */
@@ -337,7 +340,7 @@ internal class XtreamClient(
         if (categoryId != null) url += "&category_id=" + categoryId.encodeURLParameter()
         // Read a piece at a time: big catalogs ran phones out of memory when read whole.
         val out = ArrayList<XtreamVodItem>()
-        streamFlatObjects(url, pl.userAgent) { f ->
+        try { streamFlatObjects(url, pl.userAgent) { f ->
             val id = (if (series) f["series_id"] else f["stream_id"]) ?: return@streamFlatObjects
             val name = f["name"]?.trim().orEmpty().ifBlank { f["title"].orEmpty() }
             if (name.isBlank()) return@streamFlatObjects
@@ -354,9 +357,17 @@ internal class XtreamClient(
                 addedSec = (f["added"] ?: f["last_modified"])?.toLongOrNull() ?: 0L,
                 genre = f["genre"]?.trim()?.takeIf { it.isNotBlank() }
             )
+        } } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (out.isEmpty()) throw e
+            throw XtreamListCutOff(out, e)
         }
         return out
     }
+
+    /** A list that stopped part-way through, after [received] had come. */
+    class XtreamListCutOff(val received: List<XtreamVodItem>, cause: Exception) : Exception(cause.message, cause)
 
     /** get_vod_info / get_series_info for one title, as the panel sends it. */
     suspend fun vodInfo(pl: PlaylistSource, series: Boolean, id: String): JsonObject? {
@@ -418,7 +429,7 @@ internal class XtreamClient(
     private fun yearOf(raw: String?): Int? {
         val t = raw?.trim().orEmpty()
         if (t.isEmpty()) return null
-        return Regex("""(19|20)\d{2}""").find(t)?.value?.toIntOrNull()
+        return YEAR_IN_TEXT.find(t)?.value?.toIntOrNull()
     }
 
     /** GETs [url] with the playlist's user agent (or the default one) and returns the body. */

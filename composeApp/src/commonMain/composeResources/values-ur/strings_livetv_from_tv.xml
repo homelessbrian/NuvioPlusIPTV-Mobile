@@ -1,0 +1,19 @@
+<resources>
+    <string name="livetv_rec_schedule_save_failed">ریکارڈنگ کا شیڈول محفوظ نہیں ہو سکا۔ اسٹوریج چیک کریں اور دوبارہ کوشش کریں۔</string>
+    <string name="livetv_epg_all_guides">تمام گائیڈز</string>
+    <string name="iptv_sports_source_filter_all">تمام</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_source_filter_addons">ایڈ آنز</string>
+    <string name="livetv_thumbs_msg_slow">تھمب نیلز آہستہ لوڈ ہو رہے ہیں</string>
+    <string name="iptv_seekr_key_phone_desc">app.seekr.tv سے مفت کلید حاصل کریں۔ یہ اسی فون پر رہتی ہے</string>
+    <string name="iptv_seekr_title">Seekr استعمال کریں</string>
+    <string name="iptv_seekr_subtitle">جہاں ابھی کوئی تصویر نہ ہو وہاں فلموں اور شوز پر Seekr کی تصاویر دکھاتا ہے۔ عنوان اور آپ کا مقام seekr.tv کو بھیجتا ہے</string>
+    <string name="iptv_seekr_key">Seekr API کلید</string>
+    <string name="iptv_seekr_key_bad">Seekr اس کلید کی تصدیق نہیں کر سکا</string>
+    <string name="iptv_seekr_page_invalid">یہ کلید نہیں لگتی</string>
+    <string name="playback_recognize_openings">آواز سے اوپننگ پہچانیں</string>
+    <string name="playback_recognize_openings_sub">آپ جو فائل چلاتے ہیں اس میں موسیقی سے اوپننگ تلاش کرتا ہے، سیزن کی اقساط کا آپس میں اور GitHub پر کھلے ڈیٹابیس nuvio-openings سے موازنہ کر کے۔ آواز کبھی اس ڈیوائس سے باہر نہیں جاتی۔</string>
+    <string name="playback_share_openings">ملی ہوئی اوپننگ شیئر کریں</string>
+    <string name="playback_share_openings_sub">اوقات اور اوپننگ کا فنگر پرنٹ اس عوامی ڈیٹابیس کو بھیجتا ہے، ساتھ میں قسط اور فائل کا سائز، دورانیہ اور ہیش شدہ نام۔ آپ یا آپ کے ایڈ آنز کے بارے میں کچھ نہیں۔</string>
+    <string name="msp_your_teams_live_today">لائیو اور آج</string>
+</resources>

@@ -20,4 +20,5 @@
     <string name="playlist_download_name_conflict">Файл с това име вече съществува в папката за изтегляне.</string>
     <string name="playlist_download_no_video">Този запис в плейлиста не върна видео файл за изтегляне.</string>
     <string name="playlist_download_could_not_start">Android не можа да започне изтеглянето. Отворете приложението и опитайте отново.</string>
+    <string name="playlist_download_remove_not_connected">Този диск не е свързан. Заглавието ще бъде премахнато от списъка ви. Ако файлът все още е на диска, той остава там.</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv.ui
 
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.offset
@@ -165,6 +166,7 @@ fun LiveTvScreen(
     onPlayChannel: (LiveChannel, nowTitle: String?) -> Unit,
     onOpenGuide: () -> Unit,
     onOpenSettings: () -> Unit,
+    onAddPlaylist: () -> Unit,
     /** Replay the show on now from its beginning (catch-up). */
     onPlayCatchup: (LiveChannel, EpgProgram) -> Unit = { _, _ -> },
     /** Opens On Demand (your providers' movies and series). */
@@ -248,6 +250,12 @@ fun LiveTvScreen(
         }
     }
 
+    // Start in Full Screen: the last channel, the first time Live TV opens after the app starts.
+    val latestPlay by rememberUpdatedState(onPlayChannel)
+    ScreenActivityEffect { active ->
+        if (active) LiveTvAutoPlay.channel()?.let { (channel, title) -> latestPlay(channel, title) }
+    }
+
     // Playlist dropdown: only playlists that have groups here; hidden with fewer than two.
     val playlistGroupCounts = remember(state.sections, playlists) {
         playlists.mapNotNull { p ->
@@ -263,9 +271,9 @@ fun LiveTvScreen(
         if (playlistId == null) state.sections
         else state.sections.filter { it.group.sourceId == null || it.group.sourceId == playlistId }
     }
-    val searchResults by remember(state.visible, query, playlistId) {
-        derivedStateOf { LiveTvViewState.search(state.visible.filter { playlistId == null || it.sourceId == playlistId }, query) }
-    }
+    val searchChannels = remember(state.visible, playlistId) { state.visible.filter { playlistId == null || it.sourceId == playlistId } }
+    val found = rememberChannelSearch(searchChannels, if (searching) query else "")
+    val searchResults = found.orEmpty()
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     // Where the sticky header ends, so the open group's name can sit pinned just under it.
@@ -379,12 +387,12 @@ fun LiveTvScreen(
             val guideSearchSources = liveTvSearchSources(settings, LiveTvSearchOrigin.GUIDE)
             val nonLiveSearch = searching && query.isNotBlank() && guideSearchSources.any { it != LiveTvSearchSource.LIVE }
             if (!state.hasSources && !nonLiveSearch) {
-                item { EmptyLiveTv(onOpenSettings) }
+                item { EmptyLiveTv(onAddPlaylist) }
             } else if (searching && query.isNotBlank()) {
                 guideSearchSources.forEach { source ->
                     when (source) {
                         LiveTvSearchSource.LIVE -> {
-                            if (searchResults.isEmpty()) item {
+                            if (found?.isEmpty() == true) item {
                                 Text(stringResource(Res.string.livetv_no_results), style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted, modifier = Modifier.padding(NuvioTokens.Space.s16))
                             }
                             items(searchResults.size, key = { "s:" + searchResults[it].key }) { i ->
@@ -512,7 +520,7 @@ fun LiveTvScreen(
 }
 
 @Composable
-private fun EmptyLiveTv(onOpenSettings: () -> Unit) {
+private fun EmptyLiveTv(onAddPlaylist: () -> Unit) {
     val tokens = MaterialTheme.nuvio
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = NuvioTokens.Space.s48, horizontal = NuvioTokens.Space.s16),
@@ -523,7 +531,7 @@ private fun EmptyLiveTv(onOpenSettings: () -> Unit) {
         Text(stringResource(Res.string.livetv_empty_title), style = MaterialTheme.typography.titleLarge, color = tokens.colors.textPrimary)
         Text(stringResource(Res.string.livetv_empty_body), style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted)
         Spacer(Modifier.height(NuvioTokens.Space.s8))
-        NuvioPrimaryButton(text = stringResource(Res.string.livetv_add_playlist), onClick = onOpenSettings)
+        NuvioPrimaryButton(text = stringResource(Res.string.livetv_add_playlist), onClick = onAddPlaylist)
     }
 }
 
@@ -558,7 +566,7 @@ private fun GroupCard(
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8)) {
                 Text(
-                    text = group.title,
+                    text = groupTitleWithFlag(group),
                     style = MaterialTheme.typography.titleMedium,
                     color = tokens.colors.textPrimary,
                     fontWeight = FontWeight.SemiBold,
@@ -639,7 +647,7 @@ private fun PinnedGroupBar(group: ChannelGroup, onClose: () -> Unit) {
         val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
         if (settings.groupIcons || group.locked) GroupIconBox(group, size = 28.dp)
         Text(
-            text = group.title,
+            text = groupTitleWithFlag(group),
             style = MaterialTheme.typography.titleSmall,
             color = tokens.colors.textPrimary,
             fontWeight = FontWeight.SemiBold,
@@ -668,6 +676,14 @@ internal fun GroupIconBox(group: ChannelGroup, size: androidx.compose.ui.unit.Dp
             modifier = Modifier.size(size * 0.55f),
         )
     }
+}
+
+/** The group's name, with a flag in front when it names a country (Settings › Live TV › Groups). */
+@Composable
+internal fun groupTitleWithFlag(group: ChannelGroup): String {
+    val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
+    val flag = remember(group.title) { GroupFlags.of(group.title) }
+    return if (settings.groupFlags && flag != null) "$flag ${group.title}" else group.title
 }
 
 /** An icon picked from the group's name (news, sports, kids…); a plain TV for anything else. */
@@ -713,7 +729,7 @@ internal fun ChannelRow(
     val current = nowNext?.now
     val liveGames by SportsLive.byChannel.collectAsStateWithLifecycle()
     val sportsSettings by SportsRepository.settings.collectAsStateWithLifecycle()
-    val game = liveGames[channel.key]?.takeIf { it.state == GameState.LIVE && !sportsSettings.hideScores && sportsSettings.scoreOnInfoBar }
+    val game = liveGames[channel.key]?.takeIf { it.state == GameState.LIVE && !sportsSettings.hideScores && sportsSettings.scoresOnChannels }
     Row(
         modifier = modifier
             .fillMaxWidth()

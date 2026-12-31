@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,7 +55,6 @@ import coil3.compose.AsyncImage
 import com.nuvio.mobilemedia.music.*
 import com.nuvio.mobilemedia.youtube.*
 import kotlinx.coroutines.*
-import kotlin.math.pow
 
 /**
  * A NuTube video, like the YouTube app: the picture with its own buttons on top, then the title, channel, a row of
@@ -66,7 +66,8 @@ internal fun Watch(video: YtPlayable, feed: YouTubeViewModel, details: YouTubePl
                    switch: (YtPlayable) -> Unit, download: Download, save: SaveClip,
                    docked: Boolean, dock: () -> Unit, expand: () -> Unit, close: () -> Unit) {
     WatchOrientation()
-    key(video) { WatchItem(video, feed, details, switch, download, save, docked, dock, expand, close) }
+    if (video.isShorts && !video.isLive) ShortsWatch(video, feed, details, switch, download, save, close)
+    else key(video) { WatchItem(video, feed, details, switch, download, save, docked, dock, expand, close) }
 }
 
 /**
@@ -162,9 +163,10 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
     fun enterFull() { WatchScreen.holdUpright = false; WatchScreen.asked = true }
     fun leaveFull() { WatchScreen.asked = false; if (sideways) WatchScreen.holdUpright = true }
     fun toggleFull() { if (full) leaveFull() else enterFull() }
-    val short = video.isShorts && !video.isLive
     val scope = rememberCoroutineScope()
-    val recovery = remember { HttpStreamRecovery("NuTube") }
+    val recovery = remember { HttpStreamRecovery("NuTube", tries = STREAM_REFRESH_TRIES, live = video.isLive) }
+    // The links playing now: the video's own, or the newest ones that replaced them.
+    var current by remember(video) { mutableStateOf(video) }
     var refreshing by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var chatOn by remember { mutableStateOf(false) }
@@ -173,17 +175,42 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
     var showPanel by remember { mutableStateOf(false) }
     var panelStart by remember { mutableStateOf("") }
     var looping by remember { mutableStateOf(false) }
+    /** An upright video: its quality limit counts the width. Known once its tracks are. */
+    var upright by remember { mutableStateOf(false) }
     var controls by remember { mutableStateOf(true) }
     var remaining by remember { mutableLongStateOf(0L) }
-    val autoplay = !short && !video.isLive && YouTubeSettings.autoplayNext(context)
+    val autoplay = !video.isLive && YouTubeSettings.autoplayNext(context)
     val player = remember {
         ExoPlayer.Builder(context)
             .setMediaSourceFactory(DefaultMediaSourceFactory(videoDataSource(video.headers)))
             .setAudioAttributes(AudioAttributes.DEFAULT, true).build()
     }
+    /** Puts the live stream on from the links playing now. */
+    fun openLiveStream() {
+        val item = MediaItem.Builder().setUri(current.url)
+            .apply { if (current.url.contains("m3u8")) setMimeType(MimeTypes.APPLICATION_M3U8) }.build()
+        player.setMediaSource(DefaultMediaSourceFactory(videoDataSource(current.headers)).createMediaSource(item))
+        player.prepare()
+    }
+    // Going back in a live stream, as far as YouTube keeps it.
+    val live = remember {
+        if (!video.isLive) null else LiveSeek(
+            player, scope,
+            // Its own pieces already reach as far back as YouTube keeps them.
+            loadRewind = { if (current.livePieces) null else feed.liveRewind(video.videoId) },
+            openLive = ::openLiveStream,
+            openRewind = { source, at -> player.setMediaItem(MediaItem.fromUri(source.url), at); player.prepare() },
+        )
+    }
+    /** New links for the live stream, from the same spot. */
+    fun reopenLive(fresh: YtPlayable) {
+        current = fresh
+        reportLiveLinks(fresh)
+        live?.reopen()
+    }
     val sponsor = remember { if (video.isLive) null else SponsorBlockSession(context, video.videoId) }
     fun record() {
-        if (!short && !video.isLive && player.duration > 0) YouTubeProgress.record(
+        if (!video.isLive && player.duration > 0) YouTubeProgress.record(
             context, video.videoId, player.currentPosition, player.duration, video.title, state.info?.author, video.poster)
     }
     fun playNext(playable: YtPlayable) {
@@ -193,15 +220,9 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
     fun advance(previous: Boolean) {
         if (waiting) return
         waiting = true
-        val none = {
-            waiting = false
-            if (active && short) {
-                val message = if (previous) "No previous Short" else "Couldn’t load another Short"
-                android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
-            }
-        }
-        if (previous) feed.playPrevious(video.videoId, ::playNext, none, shortsOnly = short)
-        else feed.playNext(video.videoId, ::playNext, none, shortsOnly = short)
+        val none = { waiting = false }
+        if (previous) feed.playPrevious(video.videoId, ::playNext, none)
+        else feed.playNext(video.videoId, ::playNext, none)
     }
     fun toggleLoop() {
         looping = !looping
@@ -219,20 +240,36 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
                     if (group.type != C.TRACK_TYPE_TEXT) null
                     else (0 until group.length).firstOrNull(group::isTrackSelected)?.let { group.getTrackFormat(it).language }
                 }?.takeIf { YouTubeMpdServer.hasTranslatedTrack(video.videoId, it) }
+                val nowUpright = tracks.hasUprightVideo()
+                if (active && !tracks.isEmpty && nowUpright != upright) {
+                    upright = nowUpright
+                    player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+                        .limitQuality(YouTubeSettings.effectivePreferredHeight(context), upright).build()
+                }
+            }
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) sponsor?.startOver()
             }
             override fun onPlayerError(e: PlaybackException) {
+                if (active && live?.onError(e) == true) return
                 val failed = {
                     refreshing = false
+                    // Opening it again must not get the links that just failed.
+                    feed.forgetLinks(video.videoId)
                     error = e.mediaHttpStatus()?.let { "HTTP $it" } ?: e.errorCodeName
                 }
                 refreshing = recovery.recoverVideo(
-                    scope, e, player, video, feed, current = { active },
-                    onPrepared = { refreshing = false }, failed = failed
+                    scope, e, player, current, feed, current = { active },
+                    onPrepared = { current = it; refreshing = false }, failed = failed, openLive = ::reopenLive
                 )
                 if (!refreshing) failed()
             }
             override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == Player.STATE_READY && active) live?.onReady()
                 if (playbackState == Player.STATE_ENDED) {
+                    if (active && live?.onEnded() == true) return
+                    // The stream is over: its LIVE card goes from the page too.
+                    if (video.isLive) feed.liveEnded(video.videoId)
                     record()
                     if (autoplay && !looping) advance(false)
                 }
@@ -248,18 +285,20 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
         val max = YouTubeSettings.effectivePreferredHeight(context)
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
             .setPreferredVideoMimeTypes(*order.toTypedArray())
-            .apply { if (max > 0) setMaxVideoSize(Int.MAX_VALUE, max) }
+            .limitQuality(max, upright)
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !YouTubeSettings.autoSubtitles(context)).build()
-        player.volume = 10.0.pow(YouTubeSettings.volumeOffsetDb(context) / 20.0).coerceAtMost(1.0).toFloat()
-        if (!video.isLive) player.setPlaybackSpeed(YouTubeSettings.playbackSpeed(context).coerceIn(.25f, 2f))
+        val boost = applyNuTubeVolume(context, player, YouTubeSettings.volumeOffsetDb(context))
+        if (!video.isLive) player.setPlaybackSpeed(YouTubeSettings.playbackSpeed(context).coerceIn(SPEEDS.first(), SPEEDS.last()))
         player.addListener(listener)
-        val item = MediaItem.Builder().setUri(video.url)
-        if (video.isLive && video.url.contains("m3u8")) item.setMimeType(MimeTypes.APPLICATION_M3U8)
-        if (short) player.repeatMode = Player.REPEAT_MODE_ONE
-        if (video.isLive || short) player.setMediaItem(item.build())
-        else player.setMediaItem(item.build(), YouTubeProgress.resumeMs(context, video.videoId))
-        if (!short) player.prepare()
+        if (video.isLive) {
+            reportLiveLinks(current)
+            openLiveStream()
+        } else {
+            player.setMediaItem(MediaItem.fromUri(video.url), YouTubeProgress.resumeMs(context, video.videoId))
+            player.prepare()
+        }
         player.play()
+        live?.start()
         details.load(video.videoId)
         onDispose {
             active = false
@@ -273,6 +312,7 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
             report.finish()
             details.stopChat()
             SponsorBlockUi.clear()
+            boost?.release()
             player.release()
         }
     }
@@ -290,24 +330,38 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
             }
         }
     }
+    /** The links that failed are no use: get new ones first. */
+    fun retry() {
+        if (refreshing) return
+        error = null
+        refreshing = true
+        val position = player.currentPosition.coerceAtLeast(0L)
+        scope.launch {
+            val fresh = feed.refreshForRetry(current)
+            if (!active) return@launch
+            refreshing = false
+            when {
+                // Nothing newer: the old way, which is enough when only the connection was gone.
+                fresh == null -> player.prepare()
+                fresh.isLive -> reopenLive(fresh)
+                else -> {
+                    current = fresh
+                    player.setMediaSource(
+                        DefaultMediaSourceFactory(videoDataSource(fresh.headers)).createMediaSource(MediaItem.fromUri(fresh.url)), position,
+                    )
+                    player.prepare()
+                }
+            }
+            player.play()
+        }
+    }
     @Composable fun BoxScope.playbackStatus() {
         if (refreshing || waiting) CircularProgressIndicator(Modifier.align(Alignment.Center))
         error?.let { message ->
-            Button({ player.prepare(); player.play(); error = null }, Modifier.align(Alignment.Center)) {
+            Button({ retry() }, Modifier.align(Alignment.Center)) {
                 Text(stringResource(R.string.watch_retry, message))
             }
         }
-    }
-    if (short) {
-        BackHandler { close() }
-        // Shorts are upright: never keep a sideways full screen from the video before.
-        LaunchedEffect(Unit) { WatchScreen.asked = false; WatchScreen.holdUpright = false }
-        LaunchedEffect(video.videoId) { feed.prepareNext(video.videoId, shortsOnly = true) }
-        ShortsScreen(video, player, details, feed, ::advance, save, download, close) {
-            playbackStatus()
-            prompt?.let { Button({ SponsorBlockUi.accept() }, Modifier.align(Alignment.CenterStart)) { Text(stringResource(R.string.touch_media_skip_segment, it)) } }
-        }
-        return
     }
     // Back: out of full screen first, then the video shrinks to the bar above the menu bar, like YouTube.
     BackHandler(enabled = !docked) { if (full) leaveFull() else dock() }
@@ -319,11 +373,24 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
     var buffering by remember { mutableStateOf(false) }
     var ended by remember { mutableStateOf(false) }
     var scrubMs by remember { mutableStateOf<Long?>(null) }
+    // A live stream: how far behind live it plays, and whether there's something to go back to.
+    var behindLive by remember { mutableLongStateOf(0L) }
+    var liveSeekable by remember { mutableStateOf(false) }
+    // The suggestions over the full-screen video (swipe up).
+    var showMore by remember { mutableStateOf(false) }
     var captionsOn by remember { mutableStateOf(YouTubeSettings.autoSubtitles(context)) }
     LaunchedEffect(player) {
         while (true) {
-            position = player.currentPosition.coerceAtLeast(0L)
-            duration = player.duration.takeIf { it > 0 } ?: 0L
+            if (live != null) {
+                val spot = live.spot()
+                position = spot.position
+                duration = spot.total
+                liveSeekable = spot.seekable
+                behindLive = if (spot.seekable && !spot.atLive) spot.behind else 0L
+            } else {
+                position = player.currentPosition.coerceAtLeast(0L)
+                duration = player.duration.takeIf { it > 0 } ?: 0L
+            }
             playingNow = player.playWhenReady && player.playbackState != Player.STATE_ENDED
             buffering = player.playbackState == Player.STATE_BUFFERING
             ended = player.playbackState == Player.STATE_ENDED
@@ -359,8 +426,11 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
     fun skip(forward: Boolean) {
         if (!player.isCurrentMediaItemSeekable) return
         val step = if (forward) 10_000L else -10_000L
-        val end = player.duration.takeIf { it > 0 } ?: Long.MAX_VALUE
-        player.seekTo((player.currentPosition + step).coerceIn(0L, end))
+        if (live != null) live.jump(step)
+        else {
+            val end = player.duration.takeIf { it > 0 } ?: Long.MAX_VALUE
+            player.seekTo((player.currentPosition + step).coerceIn(0L, end))
+        }
         val seconds = (step / 1000).toInt()
         skipped = if (skipped != 0 && (skipped > 0) == forward) skipped + seconds else seconds
         skipTap++
@@ -368,6 +438,8 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
     val info = state.info
     val chatAvailable = video.isLive && info?.liveChatKey != null
     val chapterMarks = remember(info?.chapters) { info?.chapters.orEmpty().map { it.second }.filter { it > 0L } }
+
+    val screenOn by rememberKeepScreenOn(player)
 
     // The picture. Drawn in the page itself (not a separate layer), so nothing of the page can ever show over it.
     @Composable fun surface(mod: Modifier, withControls: Boolean) {
@@ -377,6 +449,8 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
                     (android.view.LayoutInflater.from(ctx).inflate(R.layout.view_music_video_player, null) as PlayerView)
                         .apply { this.player = player }
                 },
+                // Also while new links are fetched or the next video is looked up.
+                update = { it.keepScreenOn = screenOn || refreshing || waiting },
                 modifier = Modifier.fillMaxSize(),
                 onRelease = { it.player = null },
             )
@@ -404,7 +478,11 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
                                 onDragEnd = {
                                     when {
                                         dragged > 120f -> if (full) leaveFull() else dock()
-                                        dragged < -120f && !full -> enterFull()
+                                        dragged < -120f && full -> {
+                                            controls = false
+                                            showMore = true
+                                        }
+                                        dragged < -120f -> enterFull()
                                     }
                                 },
                                 onVerticalDrag = { change, dy -> dragged += dy; change.consume() },
@@ -444,7 +522,9 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
                         horizontalArrangement = Arrangement.spacedBy(if (full) 56.dp else 28.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        OverlayButton(Icons.Filled.SkipPrevious, stringResource(R.string.touch_action_previous), size = 48.dp, round = true) { advance(true) }
+                        // A live stream you can go back in: 10 seconds back and forward here, as there's no previous video.
+                        if (liveSeekable) OverlayButton(Icons.Filled.Replay10, stringResource(R.string.nutube_back_10), size = 48.dp, round = true) { skip(false); controls = true }
+                        else OverlayButton(Icons.Filled.SkipPrevious, stringResource(R.string.touch_action_previous), size = 48.dp, round = true) { advance(true) }
                         val icon = when { ended -> Icons.Filled.Replay; playingNow -> Icons.Filled.Pause; else -> Icons.Filled.PlayArrow }
                         val label = when { ended -> R.string.watch_replay; playingNow -> R.string.media_pause; else -> R.string.media_play }
                         OverlayButton(icon, stringResource(label), size = 64.dp, iconSize = 38.dp, round = true) {
@@ -455,23 +535,44 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
                             }
                             controls = true
                         }
-                        OverlayButton(Icons.Filled.SkipNext, stringResource(R.string.touch_action_next), size = 48.dp, round = true) { advance(false) }
+                        if (liveSeekable) OverlayButton(Icons.Filled.Forward10, stringResource(R.string.nutube_forward_10), size = 48.dp, round = true) { skip(true); controls = true }
+                        else OverlayButton(Icons.Filled.SkipNext, stringResource(R.string.touch_action_next), size = 48.dp, round = true) { advance(false) }
                     }
                     Column(
                         Modifier.align(Alignment.BottomStart).fillMaxWidth()
                             .then(if (full) Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 6.dp) else Modifier)
                     ) {
                         Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            if (video.isLive) LiveBadge()
-                            else Text("${seekTime(scrubMs ?: position)} / ${seekTime(duration)}", color = Color.White,
+                            if (video.isLive) {
+                                val behind = scrubMs?.let { (duration - it).coerceAtLeast(0L) } ?: behindLive
+                                if (behind < 1_000L) LiveBadge()
+                                else {
+                                    Text(stringResource(R.string.nutube_behind_live, seekTime(behind)), color = Color.White,
+                                        fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                    Spacer(Modifier.width(12.dp))
+                                    Row(
+                                        Modifier.heightIn(min = 40.dp).clip(CircleShape).background(LiveRed)
+                                            .clickable { live?.goLive(); controls = true }.padding(horizontal = 14.dp),
+                                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    ) {
+                                        Icon(Icons.Filled.Sensors, null, Modifier.size(18.dp), tint = Color.White)
+                                        Text(stringResource(R.string.nutube_go_live), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            } else Text("${seekTime(scrubMs ?: position)} / ${seekTime(duration)}", color = Color.White,
                                 fontSize = 12.sp, fontWeight = FontWeight.Medium)
                             Spacer(Modifier.weight(1f))
                             OverlayButton(if (full) Icons.Filled.FullscreenExit else Icons.Filled.Fullscreen,
                                 stringResource(if (full) R.string.watch_exit_full_screen else R.string.watch_full_screen)) { toggleFull() }
                         }
-                        if (!video.isLive) SeekBar(position, duration, chapterMarks,
+                        if (!video.isLive || liveSeekable) SeekBar(position, duration, if (video.isLive) emptyList() else chapterMarks,
                             onScrub = { scrubMs = it },
-                            onSeek = { player.seekTo(it); scrubMs = null })
+                            onSeek = { if (live != null) live.goTo(duration - it) else player.seekTo(it); scrubMs = null })
+                        if (liveSeekable) Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 4.dp)) {
+                            Text(stringResource(R.string.nutube_live_start), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Spacer(Modifier.weight(1f))
+                            Text(stringResource(R.string.nutube_tab_live), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        }
                     }
                 } else {
                     if (buffering && !refreshing && !waiting) CircularProgressIndicator(Modifier.align(Alignment.Center), color = Color.White)
@@ -484,12 +585,17 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
                     Text(stringResource(R.string.touch_media_skip_segment, it))
                 } }
                 playbackStatus()
+                if (full && showMore) SuggestionsOverlay(
+                    remember(state.related) { state.related.filter { it.kind == YtKind.VIDEO } }, state.relatedLoading,
+                    onClose = { showMore = false },
+                    onPlay = { row -> showMore = false; feed.activate(row, state.related, ::playNext) },
+                )
             }
         }
     }
     @Composable fun panel() {
         YouTubePlayerPanel(video.videoId, details, player,
-            commentsFirst = panelStart == "comments", playlistsFirst = panelStart == "playlists") { showPanel = false }
+            commentsFirst = panelStart == "comments", playlistsFirst = panelStart == "playlists", live = video.isLive) { showPanel = false }
     }
 
     if (docked) {
@@ -522,7 +628,7 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
         return
     }
 
-    if (full) Dialog({ if (showPanel) showPanel = false else leaveFull() }, properties = DialogProperties(
+    if (full) Dialog({ if (showPanel) showPanel = false else if (showMore) showMore = false else leaveFull() }, properties = DialogProperties(
         usePlatformDefaultWidth = false, decorFitsSystemWindows = false, dismissOnClickOutside = false)) {
         FullScreenWindow()
         surface(Modifier.fillMaxSize(), withControls = true)
@@ -549,13 +655,24 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(info?.title ?: video.title, fontSize = 18.sp, lineHeight = 23.sp, fontWeight = FontWeight.Bold,
                         maxLines = 3, overflow = TextOverflow.Ellipsis)
-                    val meta = listOfNotNull(info?.viewCount, info?.publishedDate).joinToString(" · ")
+                    val about = info?.description
+                    // With a description, the views and date are the first line of its card.
+                    val meta = if (about != null) "" else listOfNotNull(info?.viewCount, info?.publishedDate).joinToString(" · ")
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (video.isLive) LiveBadge()
                         if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     state.message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
                     if (state.loading || waiting) LinearProgressIndicator(Modifier.fillMaxWidth())
+                }
+            }
+            info?.description?.let { about ->
+                item(key = "description") {
+                    DescriptionCard(
+                        listOfNotNull(info?.viewCount, info?.publishedDate).joinToString(" · "), about,
+                        durationMs = if (video.isLive) 0L else duration,
+                        onSeek = { player.seekTo(it); controls = true },
+                    )
                 }
             }
             item {
@@ -617,6 +734,11 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
                     ActionPill(Icons.Filled.Repeat, stringResource(R.string.touch_music_ui_repeat), selected = looping) { toggleLoop() }
                     if (chatAvailable) ActionPill(Icons.Outlined.Forum, stringResource(R.string.mopt_live_chat), selected = chatOn) { toggleChat() }
                     if (info?.channelId != null) ActionPill(Icons.Outlined.Block, stringResource(R.string.touch_youtube_ui_hide_this_channel)) { details.hideChannel() }
+                    val done = stringResource(R.string.nutube_not_interested_done)
+                    ActionPill(Icons.Outlined.VisibilityOff, stringResource(R.string.mcode_not_interested)) {
+                        feed.notInterested(video.videoId)
+                        details.say(done)
+                    }
                 }
             }
             if (info?.commentsKey != null || info?.newestCommentsKey != null) item {
@@ -705,33 +827,37 @@ private fun ActionPill(icon: ImageVector, label: String, selected: Boolean = fal
 @Composable
 private fun SeekBar(position: Long, duration: Long, marks: List<Long>, onScrub: (Long?) -> Unit, onSeek: (Long) -> Unit) {
     var dragging by remember { mutableStateOf<Float?>(null) }
+    // A live stream gets longer while a finger is on the bar; that mustn't start the drag over.
+    val length by rememberUpdatedState(duration)
+    val scrub by rememberUpdatedState(onScrub)
+    val seek by rememberUpdatedState(onSeek)
     val fraction = dragging ?: if (duration > 0) (position.toFloat() / duration).coerceIn(0f, 1f) else 0f
     val accent = MaterialTheme.colorScheme.primary
     BoxWithConstraints(
         Modifier.fillMaxWidth().height(28.dp)
-            .pointerInput(duration) {
+            .pointerInput(Unit) {
                 detectTapGestures { o ->
-                    if (duration > 0) onSeek(((o.x / size.width).coerceIn(0f, 1f) * duration).toLong())
+                    if (length > 0) seek(((o.x / size.width).coerceIn(0f, 1f) * length).toLong())
                 }
             }
-            .pointerInput(duration) {
+            .pointerInput(Unit) {
                 detectHorizontalDragGestures(
                     onDragStart = { o ->
                         val at = (o.x / size.width).coerceIn(0f, 1f)
                         dragging = at
-                        onScrub((at * duration).toLong())
+                        scrub((at * length).toLong())
                     },
                     onDragEnd = {
                         val at = dragging
                         dragging = null
-                        if (at != null && duration > 0) onSeek((at * duration).toLong()) else onScrub(null)
+                        if (at != null && length > 0) seek((at * length).toLong()) else scrub(null)
                     },
-                    onDragCancel = { dragging = null; onScrub(null) },
+                    onDragCancel = { dragging = null; scrub(null) },
                     onHorizontalDrag = { change, _ ->
                         change.consume()
                         val at = (change.position.x / size.width).coerceIn(0f, 1f)
                         dragging = at
-                        onScrub((at * duration).toLong())
+                        scrub((at * length).toLong())
                     },
                 )
             }
@@ -745,6 +871,102 @@ private fun SeekBar(position: Long, duration: Long, marks: List<Long>, onScrub: 
         }
         val knob = if (dragging != null) 16.dp else 12.dp
         Box(Modifier.align(Alignment.CenterStart).offset(x = width * fraction - knob / 2).size(knob).clip(CircleShape).background(accent))
+    }
+}
+
+/** The description under the title: views and date, then what the channel wrote; "more" opens the whole text. */
+@Composable
+private fun DescriptionCard(meta: String, text: String, durationMs: Long, onSeek: (Long) -> Unit) {
+    var open by rememberSaveable(text) { mutableStateOf(false) }
+    var cut by remember(text) { mutableStateOf(false) }
+    val link = MaterialTheme.colorScheme.primary
+    val seek by rememberUpdatedState(onSeek)
+    val known = durationMs > 0L
+    val body = remember(text, link, known) { describe(text, link, if (known) durationMs else 0L) { seek(it) } }
+    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.then(if (!open && cut) Modifier.clickable { open = true } else Modifier).padding(14.dp)) {
+            if (meta.isNotEmpty()) Text(meta, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 6.dp))
+            Text(body, fontSize = 14.sp, lineHeight = 21.sp, maxLines = if (open) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis,
+                onTextLayout = { if (!open) cut = it.hasVisualOverflow })
+            if (open || cut) Text(
+                stringResource(if (open) R.string.nutube_show_less else R.string.nutube_show_more), fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { open = !open }.padding(top = 10.dp, bottom = 4.dp, end = 16.dp),
+            )
+        }
+    }
+}
+
+private val DescriptionLink = Regex("""https?://[^\s<>"]+|(?<![\d:/])(?:(\d{1,2}):)?(\d{1,3}):(\d{2})(?![\d:])""")
+
+/** [text] with its web links, and the times inside the video ([durationMs], 0: none), made tappable. */
+private fun describe(text: String, color: Color, durationMs: Long, onSeek: (Long) -> Unit) = androidx.compose.ui.text.buildAnnotatedString {
+    val styles = androidx.compose.ui.text.TextLinkStyles(androidx.compose.ui.text.SpanStyle(color = color))
+    var from = 0
+    DescriptionLink.findAll(text).forEach { m ->
+        val web = m.value.startsWith("http")
+        val shown = if (web) m.value.trimEnd('.', ',', ')', ']', '!', '?', ';', ':', '\'') else m.value
+        val (h, min, s) = m.destructured
+        val at = if (web) -1L else ((h.toLongOrNull() ?: 0L) * 3600L + min.toLong() * 60L + s.toLong()) * 1000L
+        if (!web && at >= durationMs) return@forEach
+        append(text.substring(from, m.range.first))
+        val target = if (web) androidx.compose.ui.text.LinkAnnotation.Url(shown, styles)
+        else androidx.compose.ui.text.LinkAnnotation.Clickable("time", styles) { onSeek(at) }
+        pushLink(target)
+        append(shown)
+        pop()
+        from = m.range.first + shown.length
+    }
+    append(text.substring(from))
+}
+
+/** "Up next and suggestions" over the full-screen video: swipe up opens it, swipe down, ✕ or a tap beside it closes it. */
+@Composable
+private fun SuggestionsOverlay(items: List<YtItem>, loading: Boolean, onClose: () -> Unit, onPlay: (YtItem) -> Unit) {
+    val close by rememberUpdatedState(onClose)
+    Box(
+        Modifier.fillMaxSize()
+            .background(androidx.compose.ui.graphics.Brush.verticalGradient(0.08f to Color.Transparent, 0.62f to Color.Black.copy(alpha = .93f)))
+            .pointerInput(Unit) { detectTapGestures { close() } }
+            .pointerInput(Unit) {
+                var dragged = 0f
+                detectVerticalDragGestures(
+                    onDragStart = { dragged = 0f },
+                    onDragEnd = { if (dragged > 80f) close() },
+                    onVerticalDrag = { change, dy -> dragged += dy; change.consume() },
+                )
+            }
+    ) {
+        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().navigationBarsPadding().padding(bottom = 14.dp)) {
+            Row(Modifier.fillMaxWidth().padding(start = 28.dp, end = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.nutube_more_title), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                OverlayButton(Icons.Filled.Close, stringResource(R.string.nutube_more_close), round = true) { close() }
+            }
+            Spacer(Modifier.height(12.dp))
+            if (items.isEmpty()) Box(Modifier.fillMaxWidth().height(150.dp), contentAlignment = Alignment.Center) {
+                if (loading) CircularProgressIndicator(color = Color.White)
+                else Text(stringResource(R.string.nutube_more_none), color = Color.White.copy(alpha = .8f), fontSize = 14.sp)
+            } else LazyRow(contentPadding = PaddingValues(horizontal = 28.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                items(items) { item ->
+                    Column(Modifier.width(216.dp).clip(RoundedCornerShape(14.dp)).clickable { onPlay(item) }) {
+                        Box {
+                            AsyncImage(item.thumbnail, null, Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp))
+                                .background(Color.White.copy(alpha = .1f)), contentScale = ContentScale.Crop)
+                            item.badge?.takeIf { it.isNotBlank() }?.let {
+                                Text(it, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.align(Alignment.BottomEnd).padding(7.dp)
+                                        .background(if (item.isLive) LiveRed else Color.Black.copy(alpha = .8f), RoundedCornerShape(5.dp))
+                                        .padding(horizontal = 6.dp, vertical = 2.dp))
+                            }
+                        }
+                        Text(item.title, color = Color.White, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold,
+                            maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
+                        item.author?.let { Text(it, color = Color.White.copy(alpha = .75f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    }
+                }
+            }
+            Text(stringResource(R.string.nutube_more_hint), color = Color.White.copy(alpha = .75f), fontSize = 13.sp,
+                modifier = Modifier.padding(start = 28.dp, top = 10.dp))
+        }
     }
 }
 
@@ -764,8 +986,10 @@ private fun RelatedRow(item: YtItem, onClick: () -> Unit) {
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(item.title, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            item.author?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
-            item.meta?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
+            val info = remember(item.author, item.meta, item.postTime) { youtubeCardInfo(item.author, item.meta, item.postTime) }
+            listOf(info.channel, info.details).filter { it.isNotBlank() }.forEach {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
     }
 }

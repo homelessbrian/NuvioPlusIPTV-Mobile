@@ -87,8 +87,6 @@ internal object LiveTvPlayback {
     /** Channels by their "backup name", so a failed channel's stand-ins are found quickly. */
     private var displayChannelsByKey: Map<String, LiveChannel> = emptyMap()
     private var indexedDisplayChannels: List<LiveChannel> = emptyList()
-    private var backupIndex: Map<String, List<LiveChannel>> = emptyMap()
-    private var backupIndexFor: List<LiveChannel> = emptyList()
 
     /** A catch-up replay the player was handed: the show, and the other links still to try. */
     private class CatchupContext(
@@ -164,6 +162,15 @@ internal object LiveTvPlayback {
      */
     var gameFailover: ((failedKey: String, tried: Set<String>) -> LiveChannel?)? = null
 
+    /** Sports: a game's stream from an add-on failed: the same stream with a new link from its add-on, or null. */
+    var renewGameStream: (suspend (LiveChannel) -> LiveChannel?)? = null
+    /** When each game stream's add-on was last asked for a new link. */
+    private val renewedAt = HashMap<String, Long>()
+    /** How long a sports add-on gets to give a new link. */
+    private const val RENEW_WAIT_MS = 5_000L
+    /** A new link that fails this soon isn't asked for again: another channel takes over. */
+    private const val RENEW_AGAIN_MS = 2 * 60_000L
+
     /** The key of the channel last handed to the player (for the Sports hub's score on the info bar). */
     @kotlin.concurrent.Volatile
     var currentKey: String? = null
@@ -233,6 +240,7 @@ internal object LiveTvPlayback {
         return when {
             base.endsWith(".m3u8") -> "hls"
             base.endsWith(".mpd") || channel.drm?.manifestType == "mpd" -> "dash"
+            channel.drm?.manifestType == "hls" -> "hls"
             else -> null
         }
     }
@@ -417,6 +425,13 @@ internal object LiveTvPlayback {
      * replay starts at the right time. Once found it's saved with the playlist; until then it's
      * asked again on later replays.
      */
+    /** The picture of a replay: the guide's own, but the channel's logo for a game, whose card shows while it loads. */
+    private suspend fun replayPoster(channel: LiveChannel, program: EpgProgram): String? {
+        val game = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { com.nuvio.app.features.livetv.record.RecordingGames.find(channel.key, program) }
+        com.nuvio.app.features.livetv.sports.SportsLive.replaying.value = game?.let { channel.key to it }
+        return if (game != null || com.nuvio.app.features.livetv.sports.GameOfShow.looksLikeGame(program)) channel.logo else program.icon ?: channel.logo
+    }
+
     suspend fun prepareCatchup(channel: LiveChannel, program: EpgProgram, profileId: Int, offsetMs: Long = 0L, carried: Int = 0): Long? =
         withSportsPlaybackHandoff { prepareArchive(channel, program, profileId, offsetMs, carried) }
 
@@ -435,7 +450,7 @@ internal object LiveTvPlayback {
             prefsRecordWatched(channel)
             return PlayerLaunchStore.put(PlayerLaunch(
                 profileId = profileId, title = localizedGuideTitleSuspend(program.title), sourceUrl = req.url, sourceHeaders = req.headers, stalkerMediaPolicy = req.mediaPolicy,
-                streamType = req.streamType, logo = channel.logo, poster = program.icon ?: channel.logo,
+                streamType = req.streamType, logo = channel.logo, poster = replayPoster(channel, program),
                 streamTitle = com.nuvio.app.features.livetv.model.guideTitleWithSub(localizedGuideTitleSuspend(program.title), program.subTitle), streamSubtitle = channel.name, pauseDescription = program.descriptionText,
                 providerName = channel.sourceName, providerAddonId = PROVIDER_ID, contentType = CONTENT_TYPE,
                 videoId = channel.key, parentMetaId = channel.key, parentMetaType = CONTENT_TYPE,
@@ -484,7 +499,7 @@ internal object LiveTvPlayback {
             sourceHeaders = req.headers,
             streamType = req.streamType,
             logo = channel.logo,
-            poster = program.icon ?: channel.logo,
+            poster = replayPoster(channel, program),
             streamTitle = com.nuvio.app.features.livetv.model.guideTitleWithSub(localizedGuideTitleSuspend(program.title), program.subTitle),
             streamSubtitle = channel.name,
             pauseDescription = program.descriptionText,
@@ -570,7 +585,7 @@ internal object LiveTvPlayback {
     }
 
     /** The next form of a catch-up request to try after [failedUrl], or null when none is left. */
-    private fun catchupFallback(failedUrl: String, ctx: CatchupContext): LiveFallback? {
+    private fun catchupFallback(failedUrl: String, ctx: CatchupContext, hadPlayed: Boolean): LiveFallback? {
         val next = synchronized(lock) { ctx.remaining.removeFirstOrNull() }
         if (next == null) {
             com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Catch-up failed on ${ctx.channel.name}; no other links left to try")
@@ -581,7 +596,8 @@ internal object LiveTvPlayback {
         synchronized(lock) {
             playing[req.url] = ctx.channel
             catchups[req.url] = ctx
-            if (LiveTvCatchup.isHlsTimeshift(failedUrl) && LiveTvCatchup.isTsTimeshift(req.url)) hlsFailedOn[req.url] = ctx.channel.sourceId
+            // A link that had been playing and dropped says nothing about whether HLS works.
+            if (!hadPlayed && LiveTvCatchup.isHlsTimeshift(failedUrl) && LiveTvCatchup.isTsTimeshift(req.url)) hlsFailedOn[req.url] = ctx.channel.sourceId
         }
         return LiveFallback(ctx.channel, req)
     }
@@ -591,9 +607,9 @@ internal object LiveTvPlayback {
      * request; for a live channel, the TS link for an HLS one, then a backup channel; or null
      * when nothing is left (the player shows the error).
      */
-    suspend fun fallbackFor(failedUrl: String): LiveFallback? {
+    suspend fun fallbackFor(failedUrl: String, hadPlayed: Boolean = false): LiveFallback? {
         synchronized(lock) { catchups[failedUrl] }?.let { ctx ->
-            if (ctx.portal == null) return catchupFallback(failedUrl, ctx)
+            if (ctx.portal == null) return catchupFallback(failedUrl, ctx, hadPlayed)
             if (!synchronized(lock) { portalRetried.add("archive:${ctx.channel.key}:${ctx.program.startMs}") }) {
                 com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Catch-up failed on ${ctx.channel.name} (portal), also after asking the portal again")
                 return null
@@ -625,6 +641,21 @@ internal object LiveTvPlayback {
                 }
             }
         }
+        // A game's stream from a sports add-on: its link may have run out, so the add-on is asked
+        // once for a new one before another channel takes over.
+        if (channel.sourceId == com.nuvio.app.features.livetv.sports.SportsAddonSource.SOURCE_ID) {
+            val now = LiveTvClock.nowMs()
+            val ask = synchronized(lock) {
+                (now - (renewedAt[channel.key] ?: 0L) >= RENEW_AGAIN_MS).also { if (it) renewedAt[channel.key] = now }
+            }
+            val fresh = if (ask) kotlinx.coroutines.withTimeoutOrNull(RENEW_WAIT_MS) { renewGameStream?.invoke(channel) } else null
+            if (fresh != null && fresh.url != failedUrl) {
+                com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Channel ${channel.name}: trying a new link from its add-on")
+                val req = requestFor(fresh)
+                synchronized(lock) { playing[req.url] = fresh }
+                return LiveFallback(fresh, req)
+            }
+        }
         val original = originalAfterFailedTs(channel, failedUrl)
         val transport = synchronized(lock) {
             val ts = directTsAlternate(channel)
@@ -651,6 +682,10 @@ internal object LiveTvPlayback {
             return null
         }
         com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Channel ${channel.name} won't play: switched to ${next.name} (${next.group})" + if (sameName == null) ", same game" else "")
+        // A channel with the same name stands in for the one you picked a game on.
+        com.nuvio.app.features.livetv.sports.SportsLive.picked.value?.takeIf { it.first == channel.key }?.let {
+            com.nuvio.app.features.livetv.sports.SportsLive.picked.value = next.key to it.second
+        }
         val req = requestFor(next)
         synchronized(lock) { playing[req.url] = next; backupTried += next.key }
         currentKey = next.key
@@ -690,7 +725,10 @@ internal object LiveTvPlayback {
         val tried = synchronized(lock) { backupTried.toSet() }
         val copies = copiesAmong(from, tried).filter(::isLiveChannelSource).toList()
         val playlists = LiveTvPreferences.currentPlaylists().associate { it.id to it.name }
+        val stations = stationIndex()
+        // Channel order inside each country; this channel's own country is tried first.
         val ordered = BackupOrder.organize(copies, settings, playlists) { it }.flatMap { it.channels }
+            .sortedBy { stations.automaticRank(from.key, it.key) }
         val attempted = HashSet<String>()
         for (candidate in ordered) {
             if (!eligible()) return null
@@ -741,37 +779,37 @@ internal object LiveTvPlayback {
         return backupAmong(failed, tried)
     }
 
-    private fun backupAmong(failed: LiveChannel, tried: Set<String>): LiveChannel? = copiesAmong(failed, tried).firstOrNull()
+    private fun backupAmong(failed: LiveChannel, tried: Set<String>): LiveChannel? {
+        val copies = copiesAmong(failed, tried).toList()
+        if (copies.isEmpty()) return null
+        val stations = stationIndex()
+        return copies.minByOrNull { stations.automaticRank(failed.key, it.key) }
+    }
 
     /**
      * Every other stream of [channel] (same station, other playlists first), for the
      * player's Backups list. Not tied to the "Backup channel" setting: picked by hand.
      */
     fun copiesOf(channel: LiveChannel): List<LiveChannel> {
-        val settings = LiveTvPreferences.currentSettings()
-        val copies = copiesAmong(channel, emptySet(), settings)
-        return (if (settings.groupDuplicateChannels) copies else copies.take(30)).toList()
+        val copies = copiesAmong(channel, emptySet()).toList()
+        if (copies.isEmpty()) return copies
+        val stations = stationIndex()
+        return copies.sortedBy { stations.listRank(channel.key, it.key) }
     }
 
-    private fun copiesAmong(
-        failed: LiveChannel,
-        tried: Set<String>,
-        settings: LiveTvSettings = LiveTvPreferences.currentSettings(),
-    ): Sequence<LiveChannel> {
-        val candidates = if (settings.groupDuplicateChannels) {
-            val copies = LiveStationIndex.forChannels(LiveTvRepository.channels.value).copiesFor(failed.key)
-            if (copies.isEmpty()) return emptySequence()
-            val index = displayIndex()
-            copies.asSequence().mapNotNull(index::get)
-        } else {
-            val name = backupName(failed.name)
-            if (name.length < 2) return emptySequence()
-            val note = stationNote(failed.name)
-            backupIndex().get(name).orEmpty().asSequence().filter { candidate ->
-                val other = stationNote(candidate.name)
-                note == null || other == null || note == other
-            }
-        }
+    /** The country of each of [keys], for heading a Backups list; "" when it can't be told. */
+    fun countriesOf(keys: List<String>): Map<String, String> {
+        if (keys.isEmpty()) return emptyMap()
+        val stations = stationIndex()
+        return keys.associateWith(stations::country)
+    }
+
+    private fun copiesAmong(failed: LiveChannel, tried: Set<String>): Sequence<LiveChannel> {
+        val settings = LiveTvPreferences.currentSettings()
+        val copies = stationIndex().copiesFor(failed.key)
+        if (copies.isEmpty()) return emptySequence()
+        val index = displayIndex()
+        val candidates = copies.asSequence().mapNotNull(index::get)
         val hidden = LiveTvPreferences.currentUserState()
         val failedFeed = ChannelPlacement.baseKeyOf(failed.key)
         val triedFeeds = if (tried.any(ChannelPlacement::isPlacement)) tried.mapTo(HashSet(), ChannelPlacement::baseKeyOf) else tried
@@ -808,16 +846,8 @@ internal object LiveTvPlayback {
         }
     }
 
-    private fun backupIndex(): Map<String, List<LiveChannel>> {
-        val list = LiveTvRepository.displayChannels.value
-        return synchronized(lock) {
-            if (backupIndexFor !== list) {
-                backupIndex = list.groupBy { backupName(it.name) }
-                backupIndexFor = list
-            }
-            backupIndex
-        }
-    }
+    /** Copies are told apart by the channels' own names, so renaming one keeps its backups. */
+    private fun stationIndex(): LiveStationIndex = LiveStationIndex.forChannels(LiveTvRepository.channels.value)
 
     /**
      * A plain reason for the player's error text, the TV app's wording where it fits. On screen in the phone's language; the Start-Up Report keeps English so it reads the same for everyone.
@@ -873,34 +903,4 @@ internal object LiveTvPlayback {
         if (XTREAM_BARE.containsMatchIn(base)) return base + ".ts" + url.substring(base.length)
         return null
     }
-
-    private val BACKUP_PREFIX = Regex("""^\s*[a-z]{2,4}\s*[:|]\s*""")
-    private val BACKUP_PREFIX_DASH = Regex("""^\s*[a-z]{2,3}\s+-\s+""")
-    private val BACKUP_BRACKETS = Regex("""[\[(][^\])]*[\])]""")
-    // Sound layout written in the name ("5.1", "7.1", "2.0"): left in, it would read as part of the name.
-    private val BACKUP_AUDIO = Regex("""\b[257]\.[01]\b""")
-    private val BACKUP_NOISE = Regex("""\b(hd|fhd|uhd|sd|4k|8k|hevc|h\.?26[45]|1080[pi]?|720p?|2160p?|\d{2}\s?fps|backup|bkp|bk|alt|alternate|raw|ᴴᴰ)\b""")
-
-    /**
-     * A channel's name without what differs between copies of the same channel: a country or
-     * provider prefix ("US: ", "UK | "), bracketed notes and quality or backup words. "US: ESPN
-     * HD" and "ESPN (Backup)" both give "espn".
-     */
-    internal fun backupName(name: String): String {
-        var s = name.lowercase()
-        s = s.replace(BACKUP_PREFIX, "")
-        s = s.replace(BACKUP_PREFIX_DASH, "")
-        s = s.replace(BACKUP_BRACKETS, " ")
-        s = s.replace(BACKUP_AUDIO, " ")
-        s = s.replace(BACKUP_NOISE, " ")
-        // Spaces left out, so providers that write it "itv1" and "itv 1" still count as the same channel.
-        return s.filter { it.isLetterOrDigit() }
-    }
-
-    private val STATION_NOTE = Regex("""[\[(]([^\])]*)[\])]""")
-
-    /** The call sign or region in brackets ("FOX (WNYW)" -> "wnyw"), not quality notes like "(HD)". */
-    internal fun stationNote(name: String): String? =
-        STATION_NOTE.findAll(name.lowercase()).map { it.groupValues[1].trim() }
-            .firstOrNull { it.isNotBlank() && backupName(it).isNotBlank() }
 }

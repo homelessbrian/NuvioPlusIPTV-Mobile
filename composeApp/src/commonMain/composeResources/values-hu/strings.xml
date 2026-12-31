@@ -2750,11 +2750,11 @@
     <string name="livetv_guide_check_unchecked">Nincs ellenőrizve</string>
     <string name="livetv_pause_rewind">Élő TV szüneteltetése és visszatekerése</string>
     <string name="livetv_pause_rewind_description">Szüneteltetéskor ezen a telefonon menti az élő adást. Csak a beépített Android-lejátszóval; a támogatott adásokhoz szabad hely kell.</string>
-    <string name="livetv_rewind_anytime">Visszatekerés a bekapcsolástól</string>
+    <string name="livetv_rewind_anytime">Visszatekerés bármikor</string>
     <string name="livetv_rewind_anytime_description">Nézés közben folyamatos helyi másolatot tart, így szüneteltetés nélkül is visszatekerhet.</string>
-    <string name="livetv_rewind_minutes">Megőrzési idő</string>
+    <string name="livetv_rewind_minutes">Megtartás legfeljebb</string>
     <string name="livetv_rewind_minutes_description">A visszatekerhető idő a szabad helytől és az adás méretétől is függ.</string>
-    <string name="livetv_catchup_cache_local">Visszajátszás gyorsítótárazása ezen a telefonon</string>
+    <string name="livetv_catchup_cache_local">Gyorsabb catch-up ugrás</string>
     <string name="livetv_catchup_cache_local_description">Ideiglenes helyi másolatot tart a támogatott visszajátszás beépített Android-lejátszóval történő lejátszásakor.</string>
     <string name="livetv_player_go_live">Élő adásra</string>
     <string name="livetv_player_buffer_starting">Élő puffer előkészítése…</string>
@@ -2763,11 +2763,11 @@
     <string name="livetv_recording_commercial_cancel">Reklámkeresés megszakítása</string>
     <string name="livetv_recording_commercial_progress">Reklámok keresése: %1$d%%</string>
     <string name="livetv_recording_commercial_waiting">Várakozás, hogy az app nyitva legyen, töltődjön, hűvös és tétlen legyen</string>
-    <string name="livetv_recording_commercial_show_title">„Reklám átugrása” megjelenítése (BETA)</string>
+    <string name="livetv_recording_commercial_show_title">Reklám átugrása gomb megjelenítése (BETA)</string>
     <string name="livetv_recording_commercial_show_description">Megjeleníti a „Reklám átugrása” gombot a mentett reklámjelölőknél.</string>
     <string name="livetv_recording_commercial_auto_title">Reklámok automatikus átugrása (BETA)</string>
     <string name="livetv_recording_commercial_auto_description">Minden megjelölt szünetet megtekintésenként egyszer ugrik át. Tekerjen vissza a megnézéséhez.</string>
-    <string name="livetv_recording_commercial_detect_title">Reklámok keresése az új felvételekben (BETA)</string>
+    <string name="livetv_recording_commercial_detect_title">Reklámok felismerése ezen az eszközön (BETA)</string>
     <string name="livetv_recording_commercial_detect_description">Az ezen az eszközön indított felvételekhez. Akkor fut, amikor az app nyitva van, töltődik, hűvös és tétlen. A mentett videó változatlan marad.</string>
     <string name="livetv_recording_open_failed">A felvétel nem nyitható meg. Ellenőrizze a tárhelyét, és próbálja újra.</string>
     <string name="livetv_rec_document_choose">Mappa kiválasztása</string>
@@ -2891,8 +2891,8 @@
     <string name="livetv_calendar_phone_plans_waiting">Várakozás a műsorújságra</string>
     <string name="livetv_calendar_phone_plans_write_failed">A feladat nem menthető; terv megtartva</string>
     <string name="livetv_playlist_rename_error">A lejátszási lista nem nevezhető át. Próbálja újra.</string>
-    <string name="streams_notice_addons_retrying">A kiegészítők nem válaszoltak, ezért csak az On Demand látható. Újrapróbálkozás…</string>
-    <string name="streams_notice_addons_failed">A kiegészítők nem válaszoltak, ezért csak az On Demand látható. Nyomd meg a Frissítést az újrapróbáláshoz.</string>
+    <string name="streams_notice_addons_retrying">A kiegészítők nem válaszoltak, ezért csak az Igény szerint látható. Újrapróbálkozás…</string>
+    <string name="streams_notice_addons_failed">A kiegészítők nem válaszoltak, ezért csak az Igény szerint látható. Nyomd meg a Frissítést az újrapróbáláshoz.</string>
     <string name="livetv_xtream_backup_hosts">Tartalék szerverek (nem kötelező, vesszővel elválasztva)</string>
     <string name="livetv_xtream_backup_hosts_error">Adj meg legfeljebb öt HTTP vagy HTTPS szervercímet bejelentkezési adatok és lekérdezési paraméterek nélkül.</string>
     <string name="livetv_xtream_lineup_title">Csatornalista</string>
@@ -2901,4 +2901,10 @@
     <string name="livetv_xtream_lineup_url">M3U lejátszási lista URL (nem kötelező)</string>
     <string name="livetv_xtream_lineup_description">Az M3U csatornaneveit, csoportjait és sorrendjét használja, miközben a lejátszás ezen az Xtream bejelentkezésen keresztül történik. A nem egyező elemek kimaradnak. Hagyd üresen az Xtream lista használatához. Az XMLTV linket külön add hozzá a Műsorújságoknál.</string>
     <string name="livetv_xtream_lineup_invalid_url">Adj meg érvényes HTTP vagy HTTPS lejátszási lista URL-t.</string>
+    <string name="livetv_sports_follow_league">%1$s követése</string>
+    <string name="livetv_sports_following_league">Követed: %1$s</string>
+    <string name="livetv_rec_min_left">%1$d perc van hátra</string>
+    <string name="livetv_rec_watched">Megtekintett</string>
+    <string name="livetv_rec_mark_watched">Megjelölés megtekintettként</string>
+    <string name="livetv_rec_mark_unwatched">Megjelölés nem megtekintettként</string>
 </resources>

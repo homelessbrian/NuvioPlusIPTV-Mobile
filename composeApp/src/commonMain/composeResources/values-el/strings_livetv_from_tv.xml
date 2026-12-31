@@ -1,0 +1,19 @@
+<resources>
+    <string name="livetv_rec_schedule_save_failed">Αδύνατη η αποθήκευση του προγράμματος εγγραφών. Ελέγξτε τον αποθηκευτικό χώρο και δοκιμάστε ξανά.</string>
+    <string name="livetv_epg_all_guides">Όλοι οι οδηγοί</string>
+    <string name="iptv_sports_source_filter_all">Όλα</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_source_filter_addons">Πρόσθετα</string>
+    <string name="livetv_thumbs_msg_slow">Οι μικρογραφίες φορτώνουν αργά</string>
+    <string name="iptv_seekr_title">Χρήση του Seekr</string>
+    <string name="iptv_seekr_subtitle">Δείχνει εικόνες του Seekr όπου δεν υπάρχει ακόμη εικόνα, σε ταινίες και σειρές. Στέλνει τον τίτλο και τη θέση σας στο seekr.tv</string>
+    <string name="iptv_seekr_key">Κλειδί API Seekr</string>
+    <string name="iptv_seekr_key_bad">Το Seekr δεν μπόρεσε να επιβεβαιώσει το κλειδί</string>
+    <string name="iptv_seekr_page_invalid">Αυτό δεν μοιάζει με κλειδί</string>
+    <string name="iptv_seekr_key_phone_desc">Δωρεάν κλειδί στο app.seekr.tv. Μένει σε αυτό το τηλέφωνο</string>
+    <string name="playback_recognize_openings">Αναγνώριση εισαγωγών από τον ήχο</string>
+    <string name="playback_recognize_openings_sub">Βρίσκει την εισαγωγή από τη μουσική της στο αρχείο που παίζετε, συγκρίνοντας τα επεισόδια της σεζόν μεταξύ τους και με την ανοιχτή βάση nuvio-openings στο GitHub. Ο ήχος δεν φεύγει ποτέ από αυτή τη συσκευή.</string>
+    <string name="playback_share_openings">Κοινή χρήση εισαγωγών που βρέθηκαν</string>
+    <string name="playback_share_openings_sub">Στέλνει τους χρόνους και το αποτύπωμα της εισαγωγής σε αυτή τη δημόσια βάση, μαζί με το επεισόδιο και το μέγεθος, τη διάρκεια και το κατακερματισμένο όνομα του αρχείου. Τίποτα για εσάς ή τα πρόσθετά σας.</string>
+    <string name="msp_your_teams_live_today">Ζωντανά και σήμερα</string>
+</resources>

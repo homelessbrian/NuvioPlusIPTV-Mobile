@@ -1,0 +1,19 @@
+<resources>
+    <string name="livetv_rec_schedule_save_failed">Kunne ikke lagre opptaksplanen. Sjekk lagringsplassen og prøv igjen.</string>
+    <string name="livetv_epg_all_guides">Alle guider</string>
+    <string name="iptv_sports_source_filter_all">Alle</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_source_filter_addons">Tillegg</string>
+    <string name="livetv_thumbs_msg_slow">Miniatyrene lastes sakte</string>
+    <string name="iptv_seekr_title">Bruk Seekr</string>
+    <string name="iptv_seekr_subtitle">Viser bilder fra Seekr der det ikke finnes et bilde ennå, på filmer og serier. Sender tittelen og posisjonen din til seekr.tv</string>
+    <string name="iptv_seekr_key">Seekr API-nøkkel</string>
+    <string name="iptv_seekr_key_bad">Seekr kunne ikke bekrefte denne nøkkelen</string>
+    <string name="iptv_seekr_page_invalid">Det ser ikke ut som en nøkkel</string>
+    <string name="iptv_seekr_key_phone_desc">Få en gratis nøkkel på app.seekr.tv. Den blir på denne telefonen</string>
+    <string name="playback_recognize_openings">Gjenkjenn introer på lyden</string>
+    <string name="playback_recognize_openings_sub">Finner introen på musikken i filen du spiller av, ved å sammenligne sesongens episoder med hverandre og med den åpne databasen nuvio-openings på GitHub. Lyden forlater aldri denne enheten.</string>
+    <string name="playback_share_openings">Del introer som er funnet</string>
+    <string name="playback_share_openings_sub">Sender tidene og introens fingeravtrykk til den offentlige databasen, sammen med episoden og filens størrelse, lengde og hashede navn. Ingenting om deg eller tilleggene dine.</string>
+    <string name="msp_your_teams_live_today">Direkte og i dag</string>
+</resources>

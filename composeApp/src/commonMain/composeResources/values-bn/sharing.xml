@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV ও চ্যানেল</string>
     <string name="sharing_cat_guide">গাইড ও ক্যাচ আপ</string>
     <string name="sharing_cat_sports">স্পোর্টস</string>
-    <string name="sharing_cat_on_demand">On Demand</string>
+    <string name="sharing_cat_on_demand">অন ডিমান্ড</string>
     <string name="sharing_cat_home">হোম, মেনু ও ক্যালেন্ডার</string>
     <string name="sharing_cat_playback">প্লেব্যাক</string>
     <string name="sharing_cat_appearance">চেহারা ও অ্যাক্সেসিবিলিটি</string>
@@ -82,7 +82,7 @@
     <string name="sharing_cat_short_channels">চ্যানেলগুলি</string>
     <string name="sharing_cat_short_guide">গাইড</string>
     <string name="sharing_cat_short_sports">স্পোর্টস</string>
-    <string name="sharing_cat_short_on_demand">On Demand</string>
+    <string name="sharing_cat_short_on_demand">অন ডিমান্ড</string>
     <string name="sharing_cat_short_home">হোম ও মেনু</string>
     <string name="sharing_cat_short_playback">প্লেব্যাক</string>
     <string name="sharing_cat_short_appearance">অ্যাপিয়ারেন্স</string>
@@ -228,7 +228,7 @@
     <string name="sharing_f_live_show_preview">প্রিভিউ দেখান</string>
     <string name="sharing_f_live_show_program_details">প্রোগ্রামের বিবরণ দেখান</string>
     <string name="sharing_f_live_show_program_times">প্রোগ্রামের সময় দেখান</string>
-    <string name="sharing_f_live_show_quality_badges">মান ব্যাজ দেখান</string>
+    <string name="sharing_f_live_show_quality_badges">মানের ব্যাজ</string>
     <string name="sharing_f_live_show_recent_group">সম্প্রতি দেখা গ্রুপ দেখান</string>
     <string name="sharing_f_live_small_header">ছোট হেডার</string>
     <string name="sharing_f_live_solid_highlight">সলিড হাইলাইট</string>
@@ -516,4 +516,17 @@
     <string name="sharing_sec_video_hdr">ভিডিও ও HDR</string>
     <string name="sharing_sec_sources_autoplay">সোর্স, অটোপ্লে ও পরের পর্ব</string>
     <string name="sharing_sec_subtitle_look">সাবটাইটেলের চেহারা</string>
+    <string name="sharing_page_subtitle">প্রোফাইল, অন্য ডিভাইসে সিঙ্ক ও ব্যাকআপ, সব এক জায়গায়।</string>
+    <string name="sharing_section_profiles">প্রোফাইল</string>
+    <string name="sharing_section_profiles_summary">প্রোফাইল বদলান ও এদের মধ্যে সেটিংস কপি করুন</string>
+    <string name="sharing_section_sync_summary">টিভি ও ফোনে প্লেলিস্ট ও সেটিংস একই রাখুন</string>
+    <string name="sharing_section_backups">ব্যাকআপ</string>
+    <string name="sharing_section_backups_summary">ব্যাকআপ ফাইল সেভ বা রিস্টোর করুন</string>
+    <string name="sharing_section_choices">প্রতিটি সেটিংয়ের পছন্দ</string>
+    <string name="sharing_section_choices_summary">প্রোফাইলগুলো কোন সেটিং শেয়ার করে আর কোনগুলো সিঙ্ক হয়</string>
+    <string name="sharing_copy_choose_label">কপি করার সেটিং</string>
+    <string name="live_sync_shortcut_title">সিঙ্ক ও ব্যাকআপ</string>
+    <string name="live_sync_shortcut_on">সিঙ্ক চালু</string>
+    <string name="live_sync_shortcut_off">সিঙ্ক বন্ধ</string>
+    <string name="live_sync_shortcut_opens">সেটিংস › প্রোফাইল ও সিঙ্ক খোলে</string>
 </resources>

@@ -1,0 +1,19 @@
+<resources>
+    <string name="livetv_rec_schedule_save_failed">无法保存录制计划。请检查存储空间后重试。</string>
+    <string name="livetv_epg_all_guides">全部节目单</string>
+    <string name="iptv_sports_source_filter_all">全部</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_source_filter_addons">扩展</string>
+    <string name="livetv_thumbs_msg_slow">预览图加载较慢</string>
+    <string name="iptv_seekr_title">使用 Seekr</string>
+    <string name="iptv_seekr_subtitle">在电影和剧集中尚无画面的位置显示 Seekr 的画面。会将片名和播放位置发送至 seekr.tv</string>
+    <string name="iptv_seekr_key">Seekr API 密钥</string>
+    <string name="iptv_seekr_key_bad">Seekr 无法确认此密钥</string>
+    <string name="iptv_seekr_page_invalid">这看起来不像密钥</string>
+    <string name="iptv_seekr_key_phone_desc">在 app.seekr.tv 免费获取密钥。仅保存在此手机上</string>
+    <string name="playback_recognize_openings">通过声音识别片头</string>
+    <string name="playback_recognize_openings_sub">在您播放的文件中根据音乐找到片头：将同一季的各集相互比较，并与 GitHub 上的开放数据库 nuvio-openings 比较。声音绝不会离开此设备。</string>
+    <string name="playback_share_openings">分享找到的片头</string>
+    <string name="playback_share_openings_sub">将时间和片头的指纹发送到该公共数据库，同时附上集数以及文件的大小、时长和哈希后的名称。不包含任何关于您或您的插件的信息。</string>
+    <string name="msp_your_teams_live_today">直播与今日</string>
+</resources>

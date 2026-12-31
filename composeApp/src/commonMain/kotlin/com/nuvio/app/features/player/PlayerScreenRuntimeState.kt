@@ -126,7 +126,9 @@ internal class PlayerScreenRuntime(
     var activeSourceUrl by mutableStateOf(sourceUrl)
     val playingSavedPlaylistDocument by derivedStateOf {
         isSavedPlaylistDocument(activeSourceUrl, DownloadsRepository.uiState.value.items) ||
-            com.nuvio.app.features.livetv.record.documents.RecordingDocumentPlayback.owns(activeSourceUrl)
+            com.nuvio.app.features.livetv.record.documents.RecordingDocumentPlayback.owns(activeSourceUrl) ||
+            (activeSourceUrl.startsWith("content://", ignoreCase = true) &&
+                com.nuvio.app.features.downloads.SavedVideoPlayback.owns(args.videoId))
     }
     var activeSourceAudioUrl by mutableStateOf(sourceAudioUrl)
     var activeSourceHeaders by mutableStateOf(sanitizePlaybackHeaders(sourceHeaders))
@@ -243,6 +245,8 @@ internal class PlayerScreenRuntime(
     var contentEndIntervals by mutableStateOf<List<SkipInterval>>(emptyList())
     var chapterSkipIntervals: List<SkipInterval> = emptyList()
     var apiSkipIntervals: List<SkipInterval> = emptyList()
+    /** Recognized by their sound, or shared for this very file (OpeningSoundPlatform). */
+    var soundSkipIntervals: List<SkipInterval> = emptyList()
     var skipDetectionChapters: List<PlayerChapter> = emptyList()
     var skipChaptersComputedForDuration: Long = 0L
     val autoSkippedIntervals = mutableSetOf<SkipInterval>()
@@ -298,6 +302,7 @@ internal class PlayerScreenRuntime(
     var partyPreviousKey: String? = null
     var partyAppInBackground = false
     var playbackSnapshotMark: TimeMark? = null
+    val reachedPosition = ReachedPlaybackPosition()
     var pendingSeekTarget: Pair<Long, TimeMark>? = null
     var streamMediaInfo by mutableStateOf(PlayerMediaInfo())
     var playbackEngineOverride by mutableStateOf<AndroidPlaybackEngine?>(null)

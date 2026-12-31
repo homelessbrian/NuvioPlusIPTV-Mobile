@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -61,6 +63,7 @@ import com.nuvio.app.features.livetv.ondemand.OnDemandRepository
 import com.nuvio.app.features.livetv.ondemand.OnDemandPlayback
 import com.nuvio.app.features.livetv.ondemand.OnDemandTidy
 import com.nuvio.app.features.livetv.ondemand.OnDemandTidyCard
+import com.nuvio.app.features.livetv.ondemand.OnDemandTidyDirector
 import com.nuvio.app.features.livetv.ondemand.OnDemandTidyList
 import com.nuvio.app.features.livetv.ondemand.OnDemandTidyPage
 import com.nuvio.app.features.livetv.ondemand.OnDemandTidyParts
@@ -111,6 +114,12 @@ internal fun OnDemandTidyOptionsContent() {
 internal fun OnDemandTidyContent(
     kind: VodKind, playlist: String?, onItem: (VodItem) -> Unit,
     folder: String?, onFolder: (String?) -> Unit, modifier: Modifier = Modifier,
+    listState: LazyListState = rememberLazyListState(),
+    /** Home's banner above the rows (null: none), and the titles it can show (null while they're read). */
+    banner: (@Composable () -> Unit)? = null,
+    onBannerPicks: (List<OnDemandBannerPick>?) -> Unit = {},
+    /** One folder opened from a row on Home: works with Tidy View off, and [title] is the row's or tile's name. */
+    home: Boolean = false, title: String = "",
 ) {
     val user by LiveTvPreferences.userState.collectAsStateWithLifecycle()
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
@@ -120,7 +129,7 @@ internal fun OnDemandTidyContent(
     val version by OnDemandRepository.version.collectAsStateWithLifecycle()
     val scope by produceState<OnDemandTidyScope?>(null, kind, playlist, profile, version, user, settings, providers, unlocked) {
         value = null
-        value = OnDemandRepository.tidyScope(kind, playlist)
+        value = OnDemandRepository.tidyScope(kind, playlist, home)
     }
     // produceState can retain its old value until the new producer starts. Do not render it.
     val current = scope?.takeIf { OnDemandRepository.tidyCatalog.isCurrent(it) }
@@ -131,14 +140,16 @@ internal fun OnDemandTidyContent(
         if (open != null) {
             PlatformBackHandler(enabled = true) { onFolder(null) }
             Column(modifier) {
-                TidyFolderHeader(tidyFolderTitle(open, null), onBack = { onFolder(null) })
+                if (!home) TidyFolderHeader(tidyFolderTitle(open, null), onBack = { onFolder(null) })
                 Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { NuvioLoadingIndicator() }
             }
-        } else LazyColumn(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        } else LazyColumn(modifier = modifier, state = listState, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            if (banner != null) item(key = "tidy:banner") { banner() }
             item { TidyMessage(Res.string.livetv_vod_tidy_loading) }
         }
     } else key(current) {
-        OnDemandTidySession(current, onItem, modifier, folder = folder, onFolder = onFolder)
+        OnDemandTidySession(current, onItem, modifier, folder = folder, onFolder = onFolder,
+            listState = listState, banner = banner, onBannerPicks = onBannerPicks, title = title)
     }
 }
 
@@ -154,15 +165,20 @@ private fun TidyFolderHeader(title: String, onBack: () -> Unit) {
  * Which of Movies/Series an open Tidy folder has, so the screen only offers the switch when
  * both exist: directors are movies only; a genre needs titles of that kind in the picked playlists.
  */
-internal suspend fun tidyFolderKinds(folder: String, playlist: String?): Set<VodKind> = when {
+internal suspend fun tidyFolderKinds(folder: String, playlist: String?, home: Boolean = false): Set<VodKind> = when {
     folder.startsWith("dir") -> setOf(VodKind.MOVIE)
     folder.startsWith("genre:") -> folder.removePrefix("genre:").let { key ->
         VodKind.entries.filterTo(HashSet()) { k ->
-            runCatching { key in OnDemandRepository.tidyCatalog.genres(OnDemandRepository.tidyScope(k, playlist)) }.getOrDefault(false)
+            runCatching { key in OnDemandRepository.tidyCatalog.genres(OnDemandRepository.tidyScope(k, playlist, home)) }.getOrDefault(false)
         }
     }
     else -> VodKind.entries.toSet()
 }
+
+/** What a single folder's page doesn't need, so opening it from Home looks up nothing else. */
+internal fun tidyHiddenBesides(folder: String): Set<String> =
+    (OnDemandTidyList.entries.map { OnDemandTidyParts.of(it) } + OnDemandTidyParts.GENRES + OnDemandTidyParts.DIRECTORS)
+        .filterTo(HashSet()) { it != "part:${folder.removePrefix("list:")}" }
 
 /** Folder page title; [directorName] is only known once the page has loaded. */
 @Composable
@@ -179,6 +195,8 @@ private fun tidyFolderTitle(id: String, directorName: String?): String {
 private fun OnDemandTidySession(
     scope: OnDemandTidyScope, onItem: (VodItem) -> Unit, modifier: Modifier,
     folder: String?, onFolder: (String?) -> Unit,
+    listState: LazyListState, banner: (@Composable () -> Unit)?, onBannerPicks: (List<OnDemandBannerPick>?) -> Unit,
+    title: String = "",
 ) {
     var page by remember { mutableStateOf(OnDemandTidyPage(loading = true)) }
     val indexedGenres = rememberOnDemandGenreIndex(scope, page.genres)
@@ -202,29 +220,45 @@ private fun OnDemandTidySession(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(scope, lifecycle, indexedGenres.revision) {
         collectOnDemandTidyWhileStarted(lifecycle, OnDemandTidy.source, scope,
-            onPage = { page = it }, onFailure = { page = page.copy(loading = false) })
+            onPage = { page = it }, onFailure = { page = page.copy(loading = false) },
+            hidden = if (scope.home && folder != null) tidyHiddenBesides(folder) else scope.user.vodTidyHidden)
+    }
+    // Trending first; Popular or Top Rated when it's switched off or has nothing of yours.
+    LaunchedEffect(page) {
+        val titles = OnDemandTidyList.entries.firstNotNullOfOrNull { page.rows[it]?.takeIf(List<OnDemandTidyCard>::isNotEmpty) }
+        onBannerPicks(if (titles == null && page.loading) null else titles.orEmpty().take(20).map { OnDemandBannerPick(it.item, it.pick?.tmdbId) })
     }
     val openItem: (VodItem) -> Unit = { if (OnDemandRepository.tidyCatalog.isCurrent(scope)) onItem(it) }
     val id = folder?.takeIf { !(adultLocked && it == "genre:${OnDemandRepository.TIDY_ADULT}") }
     PlatformBackHandler(enabled = id != null) { onFolder(null) }
     if (id != null) {
         val list = OnDemandTidyList.entries.firstOrNull { "list:${it.id}" == id }
-        val director = page.directors.firstOrNull { "dir${it.id}" == id }
+        // A director opened from Home needn't be one of the page's: their films are looked up on their own.
+        var alone by remember(scope, id) { mutableStateOf<OnDemandTidyDirector?>(null) }
+        var finding by remember(scope, id) { mutableStateOf(scope.home && id.startsWith("dir")) }
+        if (finding) LaunchedEffect(scope, id) {
+            try { alone = OnDemandTidy.source.director(scope, id.removePrefix("dir").toIntOrNull() ?: 0, title) }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { /* Shown as nothing found. */ }
+            finding = false
+        }
+        val director = alone ?: page.directors.firstOrNull { "dir${it.id}" == id }
         val genre = id.takeIf { it.startsWith("genre:") }?.removePrefix("genre:")
         Column(modifier) {
-            TidyFolderHeader(tidyFolderTitle(id, director?.name), onBack = { onFolder(null) })
+            if (!scope.home) TidyFolderHeader(tidyFolderTitle(id, director?.name), onBack = { onFolder(null) })
             when {
                 genre != null -> key(scope, genre, indexedGenres.revision) { TidyGenreGrid(scope, genre, openItem, Modifier.weight(1f)) }
                 list != null -> page.rows[list].orEmpty().let { TidyGrid(it, openItem, Modifier.weight(1f), loading = page.loading && it.isEmpty()) }
                 director != null -> TidyGrid(director.items, openItem, Modifier.weight(1f))
                 // A director's folder waits for the page that knows their films.
-                else -> TidyGrid(emptyList(), openItem, Modifier.weight(1f), loading = page.loading)
+                else -> TidyGrid(emptyList(), openItem, Modifier.weight(1f), loading = page.loading || finding)
             }
         }
         return
     }
-    LazyColumn(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp),
-        contentPadding = PaddingValues(top = 8.dp, bottom = nuvioSafeBottomPadding(16.dp))) {
+    LazyColumn(modifier = modifier, state = listState, verticalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(top = if (banner != null) 0.dp else 8.dp, bottom = nuvioSafeBottomPadding(16.dp))) {
+        if (banner != null) item(key = "tidy:banner") { banner() }
         if (page.loading) item(key = "tidy:loading") { TidyMessage(Res.string.livetv_vod_tidy_loading) }
         if (page.saved) item(key = "tidy:cached") { TidyMessage(Res.string.livetv_vod_tidy_cached) }
         // Nothing to tidy (no network or no matches): say so and offer the normal group rows.
@@ -275,7 +309,7 @@ private fun TidyMessage(resource: StringResource) {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun TidyFolder(
+internal fun TidyFolder(
     title: String, image: String?, onClick: () -> Unit, onHide: () -> Unit, locked: Boolean = false,
     /** How many titles you have in it (a director's films you have), shown in the corner. */
     count: Int? = null,
@@ -368,7 +402,7 @@ private fun tidyListLabel(which: OnDemandTidyList): StringResource = when (which
     OnDemandTidyList.TOP_RATED -> Res.string.livetv_vod_tidy_top_rated
 }
 
-private fun tidyGenreLabel(key: String): StringResource = when (key) {
+internal fun tidyGenreLabel(key: String): StringResource = when (key) {
     "action" -> Res.string.livetv_vod_tidy_genre_action
     "animation" -> Res.string.livetv_vod_tidy_genre_animation
     "comedy" -> Res.string.livetv_vod_tidy_genre_comedy

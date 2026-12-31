@@ -20,4 +20,5 @@
     <string name="playlist_download_name_conflict">קובץ בשם הזה כבר קיים בתיקיית ההורדות.</string>
     <string name="playlist_download_no_video">פריט רשימת ההשמעה הזה לא החזיר קובץ וידאו שניתן להוריד.</string>
     <string name="playlist_download_could_not_start">Android לא הצליח להתחיל את ההורדה. פתחו את האפליקציה ונסו שוב.</string>
+    <string name="playlist_download_remove_not_connected">הכונן הזה לא מחובר. הכותר יוסר מהרשימה שלכם. אם הקובץ עדיין נמצא בכונן, הוא יישאר שם.</string>
 </resources>

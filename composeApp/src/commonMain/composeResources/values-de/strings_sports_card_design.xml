@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_design_gradient">Farbverlauf</string>
+    <string name="livetv_sports_design_split">Geteilt</string>
+    <string name="livetv_sports_design_stacked">Gestapelt</string>
+    <string name="livetv_sports_design_tiles">Kacheln</string>
+    <string name="livetv_sports_style_pick_title">Wähle den Stil deiner Spielkarten</string>
+    <string name="livetv_sports_style_pick_hint">Du kannst das jederzeit in den Sport-Einstellungen ändern.</string>
+</resources>

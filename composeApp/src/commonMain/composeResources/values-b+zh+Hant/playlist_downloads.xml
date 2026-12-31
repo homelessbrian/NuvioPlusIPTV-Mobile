@@ -20,4 +20,5 @@
     <string name="playlist_download_name_conflict">下載資料夾中已有同名檔案。</string>
     <string name="playlist_download_no_video">此播放清單條目未返回可下載的影片檔案。</string>
     <string name="playlist_download_could_not_start">Android 無法開始下載。請開啟應用程式再試一次。</string>
+    <string name="playlist_download_remove_not_connected">此磁碟未連接。該項目將從您的清單中移除。如果檔案仍在磁碟上，則會保留在那裡。</string>
 </resources>

@@ -123,6 +123,11 @@ private suspend fun playerDownloadLinks(
 /** Settings › NuTube / Settings › Music show the page's own ⚙ list; the Music ⚙ shows the app's Music switches. */
 internal fun installMediaOptions() {
     com.nuvio.app.features.livetv.ui.MediaPages.options = { videos, profile -> MobileMedia.Options(profile, videos) }
+    com.nuvio.app.features.livetv.ui.MediaPages.signIn = { videos, profile -> MobileMedia.SignIn(profile, videos) }
+    com.nuvio.app.features.livetv.ui.MediaPages.homeRowChanged = com.nuvio.mobilemedia.youtube.YouTubeSettings::homeRowChanged
     NuTubeDownloads.links = ::playerDownloadLinks
+    MobileMedia.appliesTo = { title, settings ->
+        com.nuvio.app.features.settings.AppliesToLine(title, settings, isTablet = false, sidePadding = 0.dp)
+    }
     MobileMedia.musicSwitches = { com.nuvio.app.features.livetv.ui.MusicPageSwitches() }
 }

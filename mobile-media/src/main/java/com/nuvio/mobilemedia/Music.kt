@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.DriveFileMove
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Folder
@@ -138,9 +139,9 @@ private fun MusicPage(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: 
         item {
             Strip {
                 Text(title, style = MaterialTheme.typography.titleMedium)
-                Choice("Play all") { play(tracks, 0) }
-                Choice("Shuffle") { play(tracks.shuffled(), 0) }
-                Choice("Download all") { MusicDownloads.downloadAll(tracks) }
+                Choice(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.music_dl_play_all)) { play(tracks, 0) }
+                Choice(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.music_dl_shuffle)) { play(tracks.shuffled(), 0) }
+                Choice(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.music_lib_download_all)) { MusicDownloads.downloadAll(tracks) }
             }
         }
         itemsIndexed(tracks) { index, track ->
@@ -395,9 +396,8 @@ private fun MusicPage(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: 
                                 },
                                 onFilterChange = vm::setSearchFilter,
                                 onTrackClick = { song ->
-                                    val songs = state.search.songs
-                                    val index = songs.indexOfFirst { it.videoId == song.videoId }
-                                        .coerceAtLeast(0)
+                                    // While still typing, the songs shown for that; never another one than the one tapped.
+                                    val (songs, index) = state.search.queueFrom(song)
                                     play(songs, index)
                                 },
                                 onBrowseClick = { item ->
@@ -487,8 +487,9 @@ private fun MusicPage(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: 
         val liked = likedTracks.any { it.videoId == song.videoId }
         val downloads by MusicDownloads.state.collectAsState()
         val entry = downloads.entry(song.videoId)
-        if (saveTo) {
-            SongFolderSheet(FolderSheetMode.SaveTo) { saveTo = false; selected = null }
+        var moveTo by remember(song) { mutableStateOf(false) }
+        if (saveTo || moveTo) {
+            SongFolderSheet(if (moveTo) FolderSheetMode.Move(listOf(song.videoId)) else FolderSheetMode.SaveTo) { selected = null }
             return@let
         }
         // Long-press a song anywhere in Music: Play, Add to queue, Download (or Cancel/Try again/Remove), Save songs to, then the rest.
@@ -497,13 +498,17 @@ private fun MusicPage(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: 
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 SheetRow(Icons.Default.PlayArrow, stringResource(R.string.music_dl_play)) { play(listOf(song), 0); selected = null }
                 SheetRow(Icons.AutoMirrored.Filled.PlaylistAdd, stringResource(R.string.music_dl_add_queue)) { MusicPlayer.enqueue(song); selected = null }
+                PodcastSheetRows(song, ::play) { selected = null }
                 if (song.localUri.isNullOrBlank()) when (entry?.status) {
                     null -> SheetRow(Icons.Default.Download, stringResource(R.string.music_dl_download),
                         if (MusicDownloads.songFiles.folder.value == SongFolder.PhoneMusic) stringResource(R.string.music_dl_folder_music_short) else null) {
                         MusicDownloads.download(song); selected = null
                     }
-                    MusicDownloadStatus.COMPLETE -> SheetRow(Icons.Default.Delete, stringResource(R.string.music_dl_remove_download), danger = true) {
+                    MusicDownloadStatus.COMPLETE -> {
+                    if (entry?.file == true) SheetRow(Icons.Default.DriveFileMove, stringResource(R.string.music_dl_move_to)) { moveTo = true }
+                    SheetRow(Icons.Default.Delete, stringResource(R.string.music_dl_remove_download), danger = true) {
                         MusicDownloads.remove(song.videoId); selected = null
+                    }
                     }
                     MusicDownloadStatus.FAILED -> SheetRow(Icons.Default.Refresh, stringResource(R.string.music_dl_try_again), entry?.error) {
                         entry?.let { MusicDownloads.retry(it) }; selected = null
@@ -513,26 +518,26 @@ private fun MusicPage(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: 
                     }
                 }
                 SheetRow(Icons.Default.Folder, stringResource(R.string.music_dl_save_songs_to)) { saveTo = true }
-                SheetRow(if (liked) Icons.Default.Favorite else Icons.Default.FavoriteBorder, if (liked) "Unlike" else "Like") {
+                SheetRow(if (liked) Icons.Default.Favorite else Icons.Default.FavoriteBorder, if (liked) androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_unlike) else androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.touch_music_ui_like)) {
                     val value = MusicLibrary.toggleLike(song)
                     if (account.signedIn) {
                         val accountRepo = MusicAccountRepository
                         scope.launch(Dispatchers.IO) { accountRepo.syncLike(song, value) }
                     }
                 }
-                SheetRow(Icons.Default.Radio, "Start radio") { MusicPlayer.startRadio(song); selected = null }
-                SheetRow(Icons.Default.Person, "Artist") { panel = ""; vm.openArtist(song); selected = null }
-                SheetRow(Icons.Default.Album, "Album") { panel = ""; vm.openAlbum(song); selected = null }
-                SheetRow(Icons.Default.Timer, "Manage queue & sleep timer") { showNowPlaying = false; panel = "Queue"; selected = null }
+                SheetRow(Icons.Default.Radio, androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_start_radio)) { MusicPlayer.startRadio(song); selected = null }
+                SheetRow(Icons.Default.Person, androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.music_lib_by_artist)) { panel = ""; vm.openArtist(song); selected = null }
+                SheetRow(Icons.Default.Album, androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.music_lib_kind_album)) { panel = ""; vm.openAlbum(song); selected = null }
+                SheetRow(Icons.Default.Timer, androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_manage_queue_sleep_timer)) { showNowPlaying = false; panel = "Queue"; selected = null }
                 Column(Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) {
-                    SearchBox(newName, "New playlist", { newName = it }, "Add") {
+                    SearchBox(newName, androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.touch_music_ui_new_playlist), { newName = it }, androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mopt_add)) {
                         if (newName.isNotBlank()) {
                             MusicLibrary.addToPlaylist(MusicLibrary.createPlaylist(newName).id, song)
                             selected = null
                         }
                     }
                 }
-                playlists.forEach { SheetRow(Icons.AutoMirrored.Filled.PlaylistAdd, "Add to ${it.name}") { MusicLibrary.addToPlaylist(it.id, song); selected = null } }
+                playlists.forEach { SheetRow(Icons.AutoMirrored.Filled.PlaylistAdd, androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_add_to_x, it.name)) { MusicLibrary.addToPlaylist(it.id, song); selected = null } }
             }
         }
     }
@@ -543,7 +548,7 @@ internal fun Confirm(label: String, run: () -> Unit) {
     var confirm by remember { mutableStateOf(false) }
     Choice(label) { confirm = true }
     if (confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text("$label?") },
-        confirmButton = { TextButton({ confirm = false; run() }) { Text("Confirm") } },
+        confirmButton = { TextButton({ confirm = false; run() }) { Text(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_confirm)) } },
         dismissButton = { TextButton({ confirm = false }) { Text(androidx.compose.ui.res.stringResource(R.string.touch_action_cancel)) } })
 }
 
@@ -552,7 +557,7 @@ private fun Playlist(item: StoredPlaylist, back: () -> Unit, play: (Int) -> Unit
     var name by remember(item.id) { mutableStateOf(item.name) }
     var confirm by remember(item.id) { mutableStateOf(false) }
     Column {
-        SearchBox(name, "Playlist name", { name = it }, "Rename") {
+        SearchBox(name, androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_playlist_name), { name = it }, androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_rename)) {
             if (name.isNotBlank()) MusicLibrary.renamePlaylist(item.id, name.trim())
         }
         MusicLocalPlaylistScreen(item, back, play, { confirm = true })

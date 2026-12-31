@@ -340,8 +340,10 @@ object DownloadsRepository {
 
         val completedInFolder = item.folder != null && item.status == DownloadStatus.Completed
         if (completedInFolder) {
-            // Keep the entry and its document URI until the removable drive confirms deletion.
-            if (!DownloadsPlatformDownloader.removeFile(item.localFileUri)) return false
+            // Keep the entry when its file is there but couldn't be deleted. A file that's gone, or on a
+            // drive that isn't connected (it may never be again), only leaves the list.
+            if (!DownloadsPlatformDownloader.removeFile(item.localFileUri) &&
+                !DownloadsPlatformDownloader.folderFileMissing(item.localFileUri)) return false
         }
         activeHandles.remove(downloadId)?.cancel()
         if (!completedInFolder) DownloadsPlatformDownloader.removeFile(playableLocalFileUri(item) ?: item.localFileUri)

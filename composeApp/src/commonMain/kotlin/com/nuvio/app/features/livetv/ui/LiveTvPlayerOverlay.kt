@@ -1,5 +1,9 @@
 package com.nuvio.app.features.livetv.ui
 
+import androidx.compose.material.icons.filled.Bedtime
+import nuvio.composeapp.generated.resources.livetv_player_sleep_timer
+import nuvio.composeapp.generated.resources.livetv_player_sleep_minutes
+import com.nuvio.app.features.livetv.player.LiveSleepTimer
 import androidx.compose.foundation.layout.widthIn
 import com.nuvio.app.features.livetv.sports.GameState
 import com.nuvio.app.features.livetv.sports.MatchReason
@@ -12,6 +16,7 @@ import nuvio.composeapp.generated.resources.livetv_goal_title
 import nuvio.composeapp.generated.resources.livetv_score_title
 import nuvio.composeapp.generated.resources.livetv_goal_table_place
 import nuvio.composeapp.generated.resources.livetv_goal_tap
+import com.nuvio.app.features.livetv.model.stationCountryName
 import com.nuvio.app.features.livetv.model.BackupOrder
 import com.nuvio.app.features.livetv.model.panelShortcuts
 import com.nuvio.app.features.livetv.model.openingShortcut
@@ -110,6 +115,7 @@ import nuvio.composeapp.generated.resources.livetv_ui_also_showing
 import nuvio.composeapp.generated.resources.livetv_ui_backups
 import nuvio.composeapp.generated.resources.livetv_ui_multiview
 import nuvio.composeapp.generated.resources.livetv_backups_addon_tag
+import nuvio.composeapp.generated.resources.livetv_backups_country_unknown
 import nuvio.composeapp.generated.resources.livetv_backups_quality_other
 import nuvio.composeapp.generated.resources.livetv_backups_same_channel
 import nuvio.composeapp.generated.resources.livetv_ui_this_game
@@ -137,7 +143,8 @@ internal fun LiveTvPlayerOverlay(
     controlsVisible: Boolean,
     enabled: Boolean,
     onPanelOpened: () -> Unit,
-    onSwitch: (LiveChannel, nowTitle: String?) -> Unit,
+    /** False when the channel didn't change (yet): the player is asking first. */
+    onSwitch: (LiveChannel, nowTitle: String?) -> Boolean,
     onOpenMultiview: (() -> Unit)? = null,
     matchCenterEnabled: Boolean = false,
     bufferStarting: Boolean = false,
@@ -165,6 +172,14 @@ internal fun LiveTvPlayerOverlay(
     val owner by LiveTvPreferences.activeProfileGenerationFlow.collectAsStateWithLifecycle()
     var groupId by rememberSaveable(owner) { mutableStateOf<String?>(null) }
     var editGroups by remember(owner) { mutableStateOf(false) }
+    var pickingSleep by remember { mutableStateOf(false) }
+    if (pickingSleep) {
+        SleepTimerDialog(
+            on = LiveSleepTimer.minutesLeft(LiveTvClock.nowMs()) != null,
+            onPick = { LiveSleepTimer.set(it, LiveTvClock.nowMs()); pickingSleep = false },
+            onDismiss = { pickingSleep = false },
+        )
+    }
     var showGuide by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var banner by remember { mutableStateOf<LiveChannel?>(null) }
     // The group you're in: the one picked in the panel, else the first that has the channel.
@@ -230,10 +245,14 @@ internal fun LiveTvPlayerOverlay(
     // Live TV › Watching › Channel Order; headings only when there are two or more.
     val otherQuality = stringResource(Res.string.livetv_backups_quality_other)
     val playlistNames = remember(playlists) { playlists.associate { it.id to it.name } }
-    val backupSections = remember(backups, liveSettings.backupGroupBy, liveSettings.backupSourceOrder, liveSettings.backupQualityOrder, liveSettings.backupGroupOrder, playlistNames, otherQuality) {
+    val unknownCountry = stringResource(Res.string.livetv_backups_country_unknown)
+    val backupSections = remember(currentKey, unknownCountry, backups, liveSettings.backupGroupBy, liveSettings.backupSourceOrder, liveSettings.backupQualityOrder, liveSettings.backupGroupOrder, playlistNames, otherQuality) {
         val all = (backups.gameChannels.map { it.first } + backups.copies).distinctBy { it.key }
-        val sections = BackupOrder.organize(all, liveSettings, playlistNames) { q -> BackupOrder.qualityHeading(q, otherQuality) }
-        if (sections.size < 2) listOf(BackupSection("all", "", false, sections.firstOrNull()?.channels ?: all)) else sections
+        val countries = LiveTvPlayback.countriesOf(listOfNotNull(currentKey) + backups.copies.map { it.key })
+        backupsByCountry(
+            all, backups.copies, countries, currentKey?.let(countries::get).orEmpty(),
+            { code -> if (code.isEmpty()) unknownCountry else stationCountryName(code) },
+        ) { list -> BackupOrder.organize(list, liveSettings, playlistNames) { q -> BackupOrder.qualityHeading(q, otherQuality) } }
     }
     // While a game plays: ask your sports addons for its streams now and then (the repository
     // limits how often), so they turn up in the list.
@@ -267,7 +286,7 @@ internal fun LiveTvPlayerOverlay(
         // The first look at a game (just tuned in) is no goal.
         if (before == null || before.first != g.id || scores.size != 2) return@LaunchedEffect
         val scorer = g.sides.firstOrNull { (scores[it.team.id] ?: 0.0) > (before.second[it.team.id] ?: Double.MAX_VALUE) } ?: return@LaunchedEffect
-        if (!sportsSettings.goalPopups || sportsSettings.hideScores || g.state != GameState.LIVE || !enabled || panelOpen) return@LaunchedEffect
+        if (!sportsSettings.goalsWhileWatching || sportsSettings.hideScores || g.state != GameState.LIVE || !enabled || panelOpen) return@LaunchedEffect
         // Only sports where a score is an event: in basketball it would pop up every few seconds.
         if (SportsCatalog.league(g.leagueId)?.sport?.fewScores != true) return@LaunchedEffect
         goalNote = GoalNote(g, scorer.team, null)
@@ -293,8 +312,7 @@ internal fun LiveTvPlayerOverlay(
                 next -> list[(i + 1) % list.size]
                 else -> list[(i - 1 + list.size) % list.size]
             }
-            swipeSwitch(target, nowTitle(target))
-            banner = target
+            if (swipeSwitch(target, nowTitle(target))) banner = target
         }
         if (enabled && !matchCenterOpen) LiveTvPlayback.channelSwipe = handler
         onDispose { if (LiveTvPlayback.channelSwipe === handler) LiveTvPlayback.channelSwipe = null }
@@ -311,7 +329,7 @@ internal fun LiveTvPlayerOverlay(
         val guide = showGuide ?: tablet
 
         if (enabled && controlsVisible && !panelOpen && goalNote == null &&
-            sportsSettings.showInSidebar && sportsSettings.scoreOnInfoBar && sportsSettings.cornerCard != false) {
+            sportsSettings.showInSidebar && sportsSettings.scoresOnChannels && sportsSettings.cornerCard != false) {
             val picked by SportsLive.picked.collectAsStateWithLifecycle()
             // Backup candidates can include a likely network or a fixture about to start.
             // Only identify the currently playing game from a pick or unambiguous evidence.
@@ -384,6 +402,13 @@ internal fun LiveTvPlayerOverlay(
                         onPanelOpened()
                     }
                 }
+                val sleepAt by LiveSleepTimer.sleepAtMs.collectAsStateWithLifecycle()
+                val sleepLeft = remember(sleepAt, now) { LiveSleepTimer.minutesLeft(LiveTvClock.nowMs()) }
+                OverlayAction(
+                    Icons.Filled.Bedtime,
+                    sleepLeft?.let { stringResource(Res.string.livetv_player_sleep_minutes, it) }
+                        ?: stringResource(Res.string.livetv_player_sleep_timer),
+                ) { pickingSleep = true }
                 if (onOpenMultiview != null) {
                     OverlayAction(Icons.Filled.GridView, stringResource(Res.string.livetv_ui_multiview)) {
                         onPanelOpened()

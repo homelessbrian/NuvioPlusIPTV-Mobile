@@ -35,7 +35,7 @@ internal actual object SharingPlatform {
             var lastAttempt:Pair<Int,Int>?=null
             combine(ProfileRepository.state.map {it.profiles.map {p -> p.profileIndex to p.id}}.distinctUntilChanged(),SharingTransactions.changes) {roster,epoch -> roster to epoch}.collect { (roster,epoch) ->
                 if(epoch%2L!=0L) return@collect
-                val pending=LiveTvPreferences.rawData.value.filterKeys {it.startsWith(SharingTransfer.PREFIX+"mobile_")}
+                val pending=LiveTvPreferences.rawData.value.filterKeys {SharingTransfer.bridge(it)!=null}
                 val attempt=pending.hashCode() to roster.hashCode()
                 if(pending.isEmpty() || attempt==lastAttempt) return@collect
                 val token=runCatching {SharingTransactions.begin()}.getOrNull() ?: return@collect
@@ -67,7 +67,12 @@ internal actual object SharingPlatform {
     private fun prefs(owner: String)=checkNotNull(context).getSharedPreferences(owner.removePrefix("native:"),Context.MODE_PRIVATE)
     private fun key(field: SharingField,profile: Int,shared:Boolean=false)=if(field.profiled) "${field.key}_${if(shared) "all" else profile.toString()}" else field.key
     actual fun read(profile:Int,fields:List<SharingField>):Map<String,JsonElement> = buildMap {
-        for((slot,group) in fields.groupBy {it.owner to (it.profiled && SharingPolicy.current.scope(it,profile)==SharingScope.ALL_PROFILES)}) {
+        val (media,others)=fields.partition {it.isMedia}
+        for((owner,group) in media.groupBy {it.owner}) {
+            val saved=MediaSettingsBridge.store(checkNotNull(context),owner,profile).all
+            for(field in group) saved[field.key]?.let {put(field.id,SharingValue.encode(it))}
+        }
+        for((slot,group) in others.groupBy {it.owner to (it.profiled && SharingPolicy.current.scope(it,profile)==SharingScope.ALL_PROFILES)}) {
             val roots=prefs(slot.first).all
             for((name,leaves) in group.groupBy {key(it,profile,slot.second)})
                 putAll(SharingSnapshot.readMany(roots[name]?.let(SharingValue::encode),leaves))
@@ -75,8 +80,20 @@ internal actual object SharingPlatform {
     }
     actual fun write(profile: Int,fields: List<SharingField>,values: Map<String,JsonElement>,guard:()->Unit,shared:Boolean) {
         if(fields.isEmpty()) return
-        require(fields.all { it.owner.startsWith("native:") && !it.ownerManaged && SharingCatalog.byId[it.id]==it })
-        for((owner,group) in fields.groupBy { it.owner }) {
+        require(fields.all { (it.owner.startsWith("native:") || it.isMedia) && !it.ownerManaged && SharingCatalog.byId[it.id]==it })
+        val (media,others)=fields.partition {it.isMedia}
+        for((owner,group) in media.groupBy {it.owner}) {
+            // For all profiles: every profile that doesn't keep its own gets the value too.
+            val everyone=if(shared) ProfileRepository.state.value.profiles.map {it.profileIndex} else emptyList()
+            for(target in (everyone+profile).distinct()) {
+                guard()
+                val edit=MediaSettingsBridge.store(checkNotNull(context),owner,target).edit()
+                for(field in group) if(target==profile || "${field.id}@$target" !in SharingPolicy.current.individual) put(edit,field.key,values[field.id])
+                check(edit.commit()) { "Settings could not be saved." }
+            }
+            revision.update {it+1}
+        }
+        for((owner,group) in others.groupBy { it.owner }) {
             guard()
             val prefs=prefs(owner); val edit=prefs.edit()
             var changed=false
@@ -92,15 +109,16 @@ internal actual object SharingPlatform {
         if (!available) return@buildJsonObject
         for(profile in ProfileRepository.state.value.profiles.map { it.profileIndex }.ifEmpty { listOf(1) }) {
             val fields=SharingCatalog.fields.filter { (it.profiled || profile==1) && (if(backup) !it.ownerManaged && (it.owner!="live" || it.profiled) else it.canBridge) && (backup || SharingPolicy.current.canSync(it,profile)) &&
+                (backup || !SharingPolicy.current.handledByNuvio(it,profile)) &&
                 (backup || SharingPolicy.current.isManaged(it,profile) || (it.owner.startsWith("native:") && it.coreFeature in setOf("home_catalog_settings","library_display_settings","torrent_settings","discover_selection","sentry","profile_preferences"))) }
             val values=read(profile,fields.filter { it.owner!="live" })+LiveTvPreferences.sharingRead(profile,fields.filter { it.owner=="live" })
-            for(field in fields) put(SharingTransfer.wire(field,profile),SharingTransfer.entry(field,profile,values[field.id],if(field.profiled && SharingPolicy.current.scope(field,profile)!=SharingScope.ALL_PROFILES) ProfileRepository.state.value.profiles.firstOrNull {it.profileIndex==profile}?.id else null))
+            for(field in fields) put(SharingTransfer.wire(field,profile),SharingTransfer.entry(field,profile,values[field.id],if(!SharingTransfer.withTv(field) && field.profiled && SharingPolicy.current.scope(field,profile)!=SharingScope.ALL_PROFILES) ProfileRepository.state.value.profiles.firstOrNull {it.profileIndex==profile}?.id else null))
         }
     }
     actual fun restore(data: JsonObject,backup:Boolean) {
         val entries=data.mapNotNull { (k,v) -> SharingTransfer.incoming(k,v,backup) }
         val profiles=ProfileRepository.state.value.profiles.map { it.profileIndex }.ifEmpty { listOf(1) }.toSet()
-        val existing=entries.filter { e -> e.profile in profiles && (!e.field.profiled || e.shared || e.identity!=null && ProfileRepository.state.value.profiles.any {it.profileIndex==e.profile && it.id==e.identity}) }
+        val existing=entries.filter { e -> e.profile in profiles && (!e.field.profiled || e.shared || e.identity==null && SharingTransfer.withTv(e.field) || e.identity!=null && ProfileRepository.state.value.profiles.any {it.profileIndex==e.profile && it.id==e.identity}) }
         if(existing.isEmpty()) return
         // Only reload the open profile when something it uses actually changed (not on every sync).
         val active=ProfileRepository.activeProfileId
@@ -148,7 +166,7 @@ internal actual object SharingPlatform {
             else -> com.nuvio.app.features.livetv.data.afterMobileSetupPresentationRestore(file)
         }
     }
-    private fun put(edit: SharedPreferences.Editor,key: String,value: JsonElement?) {
+    internal fun put(edit: SharedPreferences.Editor,key: String,value: JsonElement?) {
         if(value==null) { edit.remove(key); return }
         require(SharingSnapshot.valid(value)); val obj=value.jsonObject; val v=obj.getValue("v")
         when(obj.getValue("t").jsonPrimitive.content) {

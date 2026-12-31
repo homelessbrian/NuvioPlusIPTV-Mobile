@@ -75,6 +75,7 @@ import com.nuvio.app.features.livetv.calendar.CalendarGuideHit
 import com.nuvio.app.features.livetv.calendar.CalendarKind
 import com.nuvio.app.features.livetv.calendar.CalendarTag
 import com.nuvio.app.features.livetv.calendar.CalendarRepository
+import com.nuvio.app.features.livetv.calendar.airingNotHidden
 import com.nuvio.app.features.livetv.calendar.rememberCalendarEntriesByDay
 import com.nuvio.app.features.livetv.calendar.rememberCalendarUpcomingDays
 import com.nuvio.app.features.livetv.data.CivilTime
@@ -167,6 +168,8 @@ internal fun CalendarScreen(
     CalendarGuideConsumer()
     val state by CalendarRepository.state.collectAsStateWithLifecycle()
     val airing by CalendarRepository.airing.collectAsStateWithLifecycle()
+    val hidden by remember { CalendarRepository.ensureLoaded(); CalendarRepository.hidden }.collectAsStateWithLifecycle()
+    val airingShown = remember(airing.entries, hidden) { airingNotHidden(airing.entries, hidden) }
     val follows by CalendarRepository.follows.collectAsStateWithLifecycle()
     val following by CalendarRepository.following.collectAsStateWithLifecycle()
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
@@ -317,7 +320,7 @@ internal fun CalendarScreen(
                     DayAgenda(byDay[selectedDay].orEmpty(), selectedDay, today, now, open, hold)
                 }
             }
-            CalTab.AIRING -> AiringTab(airing.entries, airing.loading, airing.problem, settings.calendarSkipNewsTalk, open, hold) { skip ->
+            CalTab.AIRING -> AiringTab(airingShown, airing.loading, airing.problem, settings.calendarSkipNewsTalk, open, hold) { skip ->
                 LiveTvPreferences.updateSettings { it.copy(calendarSkipNewsTalk = skip) }
                 CalendarRepository.loadAiring(force = true)
             }
@@ -504,8 +507,10 @@ private fun DayCell(day: Long, list: List<CalendarEntry>, today: Long, selected:
             .then(if (day == selected) Modifier.border(2.dp, colors.accent, shape) else Modifier)
             .clickable { onPick(day) },
     ) {
-        if (art != null) {
-            AsyncImage(model = art, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        val game = top?.takeIf { it.kind == CalendarKind.GAME }?.eventId?.let { SportsRepository.eventById(it) }
+        if (game != null) com.nuvio.app.features.livetv.ui.sports.GamePosterCard(game, Modifier.fillMaxSize(), heading = false)
+        if (art != null || game != null) {
+            if (game == null) AsyncImage(model = art, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             Box(modifier = Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.65f), 0.55f to Color.Transparent)))
         }
         val isToday = day == today
@@ -567,6 +572,16 @@ private fun AiringTab(
     }
 }
 
+/** A title's poster by the rest of the app's rule (see AddonPosters), looked up while it's on screen; its own until then. */
+@Composable
+private fun calendarPoster(own: String?, id: String?, type: String): String? {
+    if (own == null || id == null || !(id.startsWith("tt") || id.startsWith("tmdb:"))) return own
+    val found by androidx.compose.runtime.produceState<Pair<String, String?>?>(null, own, id, type) {
+        value = own to com.nuvio.app.features.livetv.data.AddonPosters.inOrder(own, id, type)
+    }
+    return found?.takeIf { it.first == own }?.second ?: own
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PosterTile(e: CalendarEntry, modifier: Modifier, open: (CalendarEntry) -> Unit, hold: (CalendarEntry) -> Unit) {
@@ -575,7 +590,9 @@ private fun PosterTile(e: CalendarEntry, modifier: Modifier, open: (CalendarEntr
     val streaming = stringResource(Res.string.livetv_calendar_streaming)
     Column(modifier = modifier.combinedClickable(onClick = { open(e) }, onLongClick = { hold(e) })) {
         Box(modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(RoundedCornerShape(NuvioTokens.Radius.md)).background(tokens.colors.surfaceCard)) {
-            (e.poster ?: e.background)?.let { AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+            val game = e.eventId?.takeIf { e.kind == CalendarKind.GAME }?.let { SportsRepository.eventById(it) }
+            if (game != null) com.nuvio.app.features.livetv.ui.sports.GamePosterCard(game, Modifier.fillMaxSize())
+            else (calendarPoster(e.poster, e.contentId.takeIf { e.kind != CalendarKind.GAME }, e.type) ?: e.background)?.let { AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
         }
         Text(e.title, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = tokens.colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = NuvioTokens.Space.s4))
         Text(timeText ?: streaming, style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1)
@@ -638,7 +655,7 @@ private fun FollowingTab(
                                     .then(if (f.id == selected?.id) Modifier.border(2.dp, tokens.colors.accent, RoundedCornerShape(NuvioTokens.Radius.md)) else Modifier)
                                     .combinedClickable(onClick = { selectedId = f.id }, onLongClick = { onHold(f) }),
                             ) {
-                                (f.poster ?: f.background)?.let { AsyncImage(model = it, contentDescription = f.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+                                (calendarPoster(f.poster, f.imdbId ?: f.id, if (f.type == "series") "series" else "movie") ?: f.background)?.let { AsyncImage(model = it, contentDescription = f.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
                                 // Followed for you: why ("Watching", "Library", "Your lists"); a bell otherwise.
                                 Text(
                                     whyOf[f.id]?.let { stringResource(it) } ?: "🔔",
@@ -851,7 +868,7 @@ private fun EntrySheet(e: CalendarEntry, ownerProfile: Int, followed: Boolean, h
                 NuvioBottomSheetActionRow(
                     title = stringResource(if (recording) Res.string.livetv_calendar_cancel_recording else Res.string.livetv_calendar_record) + " · " + upcoming.channelName,
                     icon = Icons.Filled.FiberManualRecord,
-                    onClick = { notice = CalendarGuide.record(e, upcoming, channelGoneText = recordChannelGoneText, recordingCancelledText = recordingCancelledText) },
+                    onClick = { CalendarGuide.record(e, upcoming, channelGoneText = recordChannelGoneText, recordingCancelledText = recordingCancelledText) { notice = it } },
                 )
                 if (upcoming.startMs > now) {
                     val reminded = remember(tick, upcoming) { CalendarGuide.isReminder(upcoming) }
@@ -880,7 +897,7 @@ private fun EntrySheet(e: CalendarEntry, ownerProfile: Int, followed: Boolean, h
                             selected = CalendarGuide.isRecording(h),
                             onClick = {
                                 if (live) close { LiveTvDeepLinks.handle(LiveTvDeepLinks.channelUrl(h.channelKey)) }
-                                else notice = CalendarGuide.record(e, h, channelGoneText = recordChannelGoneText, recordingCancelledText = recordingCancelledText)
+                                else CalendarGuide.record(e, h, channelGoneText = recordChannelGoneText, recordingCancelledText = recordingCancelledText) { notice = it }
                             },
                         )
                     }

@@ -81,6 +81,25 @@ internal actual object DownloadsPlatformDownloader {
         return runCatching { file.delete() }.getOrDefault(false)
     }
 
+    actual fun folderMissing(treeUri: String): Boolean {
+        val root = runCatching {
+            val tree = Uri.parse(treeUri)
+            DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+        }.getOrNull() ?: return true
+        return documentMissing(root)
+    }
+
+    actual fun folderFileMissing(localFileUri: String?): Boolean =
+        localFileUri.isNullOrBlank() || documentMissing(Uri.parse(localFileUri))
+
+    private fun documentMissing(document: Uri): Boolean {
+        val resolver = appContext?.contentResolver ?: return false
+        return runCatching {
+            resolver.query(document, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID), null, null, null)
+                ?.use { it.moveToFirst() }
+        }.getOrNull() != true
+    }
+
     actual fun removePartialFile(destinationFileName: String): Boolean {
         val scheduler = downloadScheduler ?: return false
         scheduler.remove(destinationFileName)

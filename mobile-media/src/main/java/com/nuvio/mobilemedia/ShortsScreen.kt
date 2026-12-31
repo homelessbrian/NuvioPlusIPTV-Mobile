@@ -57,9 +57,9 @@ internal fun ShortsScreen(
     val info = state.info
     val context = LocalContext.current
     val move by rememberUpdatedState(advance)
-    var panel by remember { mutableStateOf(false) }
-    var comments by remember { mutableStateOf(false) }
-    var menu by remember { mutableStateOf(false) }
+    var panel by remember(video.videoId) { mutableStateOf(false) }
+    var comments by remember(video.videoId) { mutableStateOf(false) }
+    var menu by remember(video.videoId) { mutableStateOf(false) }
     var paused by remember { mutableStateOf(!player.playWhenReady) }
     DisposableEffect(player) {
         val listener = object : Player.Listener {
@@ -78,10 +78,14 @@ internal fun ShortsScreen(
         if (player.playbackState == Player.STATE_IDLE && player.playerError == null) player.prepare()
     }
     fun toggle() { if (player.playWhenReady) player.pause() else player.play() }
+    val screenOn by rememberKeepScreenOn(player)
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         AndroidView(
             factory = { PlayerView(it).apply { useController = false } },
-            update = { it.player = player },
+            update = {
+                it.player = player
+                it.keepScreenOn = screenOn
+            },
             modifier = Modifier.fillMaxSize(),
             onRelease = { it.player = null }
         )
@@ -97,27 +101,27 @@ internal fun ShortsScreen(
             }
             .pointerInput(player) { detectTapGestures { toggle() } })
         Row(Modifier.statusBarsPadding().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            ShortAction(Icons.AutoMirrored.Filled.ArrowBack, "Close Shorts", action = close)
+            ShortAction(Icons.AutoMirrored.Filled.ArrowBack, androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_close_shorts), action = close)
             Text(androidx.compose.ui.res.stringResource(R.string.nutube_tab_shorts), color = Color.White, style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp).weight(1f))
             ShortAction(if (paused) Icons.Default.PlayArrow else Icons.Default.Pause,
-                if (paused) "Play" else "Pause", action = ::toggle)
+                if (paused) androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.music_dl_play) else androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.music_dl_pause), action = ::toggle)
         }
-        if (paused) ShortAction(Icons.Default.PlayArrow, "Resume", Modifier.align(Alignment.Center), action = ::toggle)
+        if (paused) ShortAction(Icons.Default.PlayArrow, androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.music_dl_resume), Modifier.align(Alignment.Center), action = ::toggle)
         Column(Modifier.align(Alignment.CenterEnd).systemBarsPadding().padding(top = 64.dp, end = 8.dp, bottom = 8.dp)
             .verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            ShortAction(Icons.Default.KeyboardArrowUp, "Previous Short") { move(true) }
-            ShortAction(Icons.Default.KeyboardArrowDown, "Next Short") { move(false) }
+            ShortAction(Icons.Default.KeyboardArrowUp, androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_previous_short)) { move(true) }
+            ShortAction(Icons.Default.KeyboardArrowDown, androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_next_short)) { move(false) }
             if (state.signedIn && info != null) {
-                ShortAction(Icons.Default.ThumbUp, if (info.liked) "Remove like" else "Like", selected = info.liked) { details.toggleLike() }
-                ShortAction(Icons.Default.ThumbDown, if (info.disliked) "Remove dislike" else "Dislike", selected = info.disliked) { details.toggleDislike() }
+                ShortAction(Icons.Default.ThumbUp, if (info.liked) androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_remove_like) else androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.touch_music_ui_like), selected = info.liked) { details.toggleLike() }
+                ShortAction(Icons.Default.ThumbDown, if (info.disliked) androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_remove_dislike) else androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.touch_youtube_ui_dislike), selected = info.disliked) { details.toggleDislike() }
             }
-            ShortAction(Icons.Default.ChatBubbleOutline, "Comments") { comments = true; panel = true }
-            ShortAction(Icons.Default.Share, "Share") {
+            ShortAction(Icons.Default.ChatBubbleOutline, androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.touch_detail_comments_title)) { comments = true; panel = true }
+            ShortAction(Icons.Default.Share, androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.touch_music_ui_share)) {
                 sharePlainText(context, "Share Short", "https://www.youtube.com/shorts/${video.videoId}")
             }
             Box {
-                ShortAction(Icons.Default.MoreVert, "More actions") { menu = true }
+                ShortAction(Icons.Default.MoreVert, androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_more_actions)) { menu = true }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem({ Text(androidx.compose.ui.res.stringResource(R.string.touch_media_more_and_quality)) }, { menu = false; comments = false; panel = true })
                     DropdownMenuItem({ Text(androidx.compose.ui.res.stringResource(R.string.touch_media_save)) }, { menu = false; save("saved", video.videoId, video.title, info?.author.orEmpty()) })
@@ -136,7 +140,7 @@ internal fun ShortsScreen(
                             .clickable { close(); feed.openChannel(id, info.author) }.padding(vertical = 12.dp))
                 }
                 if (state.signedIn && info != null) TextButton({ details.toggleSubscribe() }) {
-                    Text(if (info.subscribed) "Unsubscribe" else "Subscribe", color = Color.White)
+                    Text(if (info.subscribed) androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_unsubscribe) else androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.touch_youtube_ui_subscribe), color = Color.White)
                 }
             }
             Text(video.title, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis,

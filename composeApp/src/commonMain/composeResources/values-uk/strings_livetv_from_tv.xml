@@ -1,0 +1,19 @@
+<resources>
+    <string name="livetv_rec_schedule_save_failed">Не вдалося зберегти розклад записів. Перевірте вільне місце та спробуйте ще раз.</string>
+    <string name="livetv_epg_all_guides">Усі гіди</string>
+    <string name="iptv_sports_source_filter_all">Всі</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_source_filter_addons">Адони</string>
+    <string name="livetv_thumbs_msg_slow">Мініатюри завантажуються повільно</string>
+    <string name="iptv_seekr_title">Використовувати Seekr</string>
+    <string name="iptv_seekr_subtitle">Показує кадри Seekr там, де їх ще немає, у фільмах і серіалах. Надсилає назву та позицію перегляду на seekr.tv</string>
+    <string name="iptv_seekr_key">API-ключ Seekr</string>
+    <string name="iptv_seekr_key_bad">Seekr не зміг підтвердити цей ключ</string>
+    <string name="iptv_seekr_page_invalid">Це не схоже на ключ</string>
+    <string name="iptv_seekr_key_phone_desc">Безкоштовний ключ на app.seekr.tv. Зберігається лише на цьому телефоні</string>
+    <string name="playback_recognize_openings">Розпізнавати заставки за звуком</string>
+    <string name="playback_recognize_openings_sub">Знаходить заставку за музикою у файлі, який ви відтворюєте, порівнюючи серії сезону між собою та з відкритою базою nuvio-openings на GitHub. Звук ніколи не залишає цей пристрій.</string>
+    <string name="playback_share_openings">Ділитися знайденими заставками</string>
+    <string name="playback_share_openings_sub">Надсилає час і відбиток заставки до цієї публічної бази разом із серією, розміром, тривалістю та хешованою назвою файлу. Нічого про вас чи ваші доповнення.</string>
+    <string name="msp_your_teams_live_today">Наживо й сьогодні</string>
+</resources>

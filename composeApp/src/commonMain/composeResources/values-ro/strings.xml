@@ -1997,11 +1997,11 @@
     <string name="livetv_guide_check_unchecked">Neverificat</string>
     <string name="livetv_pause_rewind">Pauză și derulare înapoi la TV live</string>
     <string name="livetv_pause_rewind_description">Salvează TV-ul live pe acest telefon la pauză. Doar playerul Android integrat; fluxurile acceptate necesită spațiu liber.</string>
-    <string name="livetv_rewind_anytime">Derulare înapoi de când am pornit</string>
+    <string name="livetv_rewind_anytime">Derulează înapoi oricând</string>
     <string name="livetv_rewind_anytime_description">Păstrează o copie locală continuă în timp ce privești, ca să derulezi înapoi fără pauză.</string>
-    <string name="livetv_rewind_minutes">Timp de păstrare</string>
+    <string name="livetv_rewind_minutes">Păstrează până la</string>
     <string name="livetv_rewind_minutes_description">Timpul de derulare disponibil depinde și de spațiul liber și de mărimea fluxului.</string>
-    <string name="livetv_catchup_cache_local">Memorează reluările în cache pe acest telefon</string>
+    <string name="livetv_catchup_cache_local">Salturi mai rapide în catch-up</string>
     <string name="livetv_catchup_cache_local_description">Păstrează o copie locală temporară la redarea reluărilor acceptate cu playerul Android integrat.</string>
     <string name="livetv_player_go_live">La live</string>
     <string name="livetv_player_buffer_starting">Se pregătește bufferul live…</string>
@@ -2010,11 +2010,11 @@
     <string name="livetv_recording_commercial_cancel">Anulează căutarea reclamelor</string>
     <string name="livetv_recording_commercial_progress">Se caută reclame: %1$d%%</string>
     <string name="livetv_recording_commercial_waiting">Se așteaptă ca aplicația să fie deschisă, la încărcat, rece și inactivă</string>
-    <string name="livetv_recording_commercial_show_title">Afișează „Sari peste reclamă” (BETA)</string>
+    <string name="livetv_recording_commercial_show_title">Arată butonul Sari peste reclame (BETA)</string>
     <string name="livetv_recording_commercial_show_description">Afișează „Sari peste reclamă” pentru marcajele de reclame salvate.</string>
     <string name="livetv_recording_commercial_auto_title">Sari automat peste reclame (BETA)</string>
     <string name="livetv_recording_commercial_auto_description">Sare peste fiecare pauză marcată o dată pe vizionare. Derulează înapoi ca s-o vezi.</string>
-    <string name="livetv_recording_commercial_detect_title">Găsește reclame în înregistrările noi (BETA)</string>
+    <string name="livetv_recording_commercial_detect_title">Detectează reclamele pe acest dispozitiv (BETA)</string>
     <string name="livetv_recording_commercial_detect_description">Pentru înregistrările pornite pe acest dispozitiv. Rulează când aplicația e deschisă, la încărcat, rece și inactivă. Videoclipul salvat rămâne neschimbat.</string>
     <string name="livetv_recording_open_failed">Înregistrarea nu poate fi deschisă. Verifică stocarea și încearcă din nou.</string>
     <string name="livetv_rec_document_choose">Alege un folder</string>
@@ -2138,8 +2138,8 @@
     <string name="livetv_calendar_phone_plans_waiting">Se așteaptă ghidul</string>
     <string name="livetv_calendar_phone_plans_write_failed">Sarcina nu a putut fi salvată; plan păstrat</string>
     <string name="livetv_playlist_rename_error">Playlistul nu a putut fi redenumit. Încearcă din nou.</string>
-    <string name="streams_notice_addons_retrying">Suplimentele nu au răspuns, așa că apare doar On Demand. Se reîncearcă…</string>
-    <string name="streams_notice_addons_failed">Suplimentele nu au răspuns, așa că apare doar On Demand. Apasă Reîmprospătează pentru a încerca din nou.</string>
+    <string name="streams_notice_addons_retrying">Suplimentele nu au răspuns, așa că apare doar La cerere. Se reîncearcă…</string>
+    <string name="streams_notice_addons_failed">Suplimentele nu au răspuns, așa că apare doar La cerere. Apasă Reîmprospătează pentru a încerca din nou.</string>
     <string name="livetv_xtream_backup_hosts">Servere de rezervă (opțional, separate prin virgulă)</string>
     <string name="livetv_xtream_backup_hosts_error">Introdu până la cinci adrese de server HTTP sau HTTPS fără date de autentificare sau parametri de interogare.</string>
     <string name="livetv_xtream_lineup_title">Listă de canale</string>
@@ -2148,4 +2148,10 @@
     <string name="livetv_xtream_lineup_url">URL playlist M3U (opțional)</string>
     <string name="livetv_xtream_lineup_description">Folosește numele, grupurile și ordinea canalelor din M3U în timp ce redarea trece prin această autentificare Xtream. Intrările fără corespondență sunt omise. Lasă gol pentru lista Xtream. Adaugă linkul XMLTV separat la Ghiduri.</string>
     <string name="livetv_xtream_lineup_invalid_url">Introdu un URL valid de playlist HTTP sau HTTPS.</string>
+    <string name="livetv_sports_follow_league">Urmărește %1$s</string>
+    <string name="livetv_sports_following_league">Urmărești %1$s</string>
+    <string name="livetv_rec_min_left">%1$d min rămase</string>
+    <string name="livetv_rec_watched">Vizionat</string>
+    <string name="livetv_rec_mark_watched">Marchează ca vizionat</string>
+    <string name="livetv_rec_mark_unwatched">Marchează ca nevizionat</string>
 </resources>

@@ -21,13 +21,13 @@
     <string name="livetv_ui_zone_us_central">美国中部（芝加哥）</string>
     <string name="livetv_ui_zone_us_mountain">美国山地（丹佛）</string>
     <string name="livetv_ui_zone_us_pacific">美国太平洋（洛杉矶）</string>
-    <string name="livetv_ui_cal_upcoming_row">主页上的即将播出行</string>
+    <string name="livetv_ui_cal_upcoming_row">即将播出行的你的节目</string>
     <string name="livetv_ui_cal_upcoming_row_desc">在主页的“即将播出”行中显示你所关注节目的下一集。</string>
-    <string name="livetv_ui_cal_new_cards">主页上的新集卡片</string>
+    <string name="livetv_ui_cal_new_cards">新剧集卡片</string>
     <string name="livetv_ui_cal_new_cards_desc">当你关注的节目有新一集上线时，在“继续观看”中显示一张卡片。</string>
     <string name="livetv_ui_cal_hide_spoilers">隐藏剧透</string>
     <string name="livetv_ui_cal_hide_spoilers_desc">隐藏你尚未看到的剧集的标题和图片。</string>
-    <string name="livetv_ui_cal_games">日历上的比赛</string>
+    <string name="livetv_ui_cal_games">你关注球队的比赛</string>
     <string name="livetv_ui_cal_games_desc">你在体育中关注的球队的比赛。</string>
     <string name="livetv_ui_cal_saved_channels">日历中保存的频道</string>
     <string name="livetv_ui_cal_nothing_saved">尚未保存任何内容</string>
@@ -35,6 +35,7 @@
     <string name="livetv_ui_calendar">日历</string>
     <string name="livetv_ui_cal_saved_show">%1$s（此节目）- 点按以忘记</string>
     <string name="livetv_ui_cal_saved_network">%1$s（此电视网）- 点按以忘记</string>
+    <string name="livetv_ui_cal_hidden_unhide">点按即可取消隐藏</string>
     <string name="livetv_ui_off">关闭</string>
     <string name="livetv_ui_channel_count">%1$d 个频道</string>
     <string name="livetv_ui_expired">已过期</string>
@@ -137,7 +138,7 @@
     <string name="livetv_ui_tap_to_manage">点按以管理</string>
     <string name="livetv_ui_add_multiview">添加到多画面</string>
     <string name="livetv_ui_backups">备份</string>
-    <string name="livetv_ui_also_showing">"也在播放 %1$s"</string>
+    <string name="livetv_ui_also_showing">也在播放 %1$s</string>
     <string name="livetv_ui_this_game">这场比赛</string>
     <string name="livetv_ui_addon_stream">扩展信号源 · %1$s</string>
     <string name="livetv_ui_same_channel_other">同一频道，其他信号源</string>
@@ -199,7 +200,7 @@
     <string name="livetv_offset_hours">%1$s%2$d 小时</string>
     <string name="livetv_offset_hours_minutes">%1$s%2$d 小时 %3$d 分钟</string>
     <string name="livetv_delete_source_title">%1$s“%2$s”？</string>
-    <string name="livetv_stream_format_auto">"自动"</string>
+    <string name="livetv_stream_format_auto">自动</string>
     <string name="livetv_playlist_default_name">播放列表</string>
     <string name="livetv_ui_mv_audio_selected">已选择音频</string>
     <string name="livetv_ui_mv_change_pane">更换窗格 %1$d</string>

@@ -64,7 +64,6 @@ class LiveStationIndexTest {
             feed("time-note", "ESPN (West)"),
             feed("time-id", "ESPN HD", "ESPNWest.us"),
             feed("time-shift", "ESPN +1"),
-            feed("other-country", "UK: ESPN", "ESPN.uk", group = "UK| Sports"),
             feed("country-conflict", "UK: ESPN", group = "UK| Sports"),
             feed("undecorated-sling", "US: ESPN 1 HD (S)"),
             feed("undecorated-sp", "SP - ESPN 1 HD"),
@@ -94,11 +93,83 @@ class LiveStationIndexTest {
         val ambiguousCbs = feed("cbs-bare", "CBS Sports", "US-CBS Sports Network USA")
         val spanishFox = feed("fox-other", "Fox Sports 1", "FOX.MX", group = "MX| Deportes")
         val stations = LiveStationIndex.build(groups.flatten() + listOf(ambiguousCbs, spanishFox))
+        // Mexico's Fox Sports 1 is another country's copy: listed, but never the same guide row.
         groups.forEach { feeds ->
-            assertEquals(feeds.map { it.key }.toSet(), stations.copiesFor(feeds.first().key).toSet())
+            val own = stations.copiesFor(feeds.first().key).filter { stations.country(it) != "mx" }
+            assertEquals(feeds.map { it.key }.toSet(), own.toSet())
         }
         assertNull(stations.stationFor(ambiguousCbs.key))
         assertNull(stations.stationFor(spanishFox.key))
+    }
+
+    @Test
+    fun everyWayOfWritingACountryTagIsOneChannel() {
+        val channels = listOf("CA| Northstar", "CA - Northstar", "CA: Northstar", "[CA] Northstar", "(CA) Northstar",
+            "|CA| Northstar", "CAN| Northstar", "CANADA: Northstar", "CA VIP: Northstar", "4K| CA: Northstar")
+            .mapIndexed { i, name -> feed("k$i", name, null, group = "General") } +
+            feed("group", "Northstar", null, group = "CA| NEWS")
+        val index = LiveStationIndex.build(channels)
+        assertEquals(channels.map { it.key }.toSet(), index.copiesFor("k0").toSet())
+        channels.forEach { assertEquals("ca", index.country(it.key), it.name) }
+    }
+
+    @Test
+    fun everyCopyListsTheOthersWhateverTheGuideIdsAndSpelling() {
+        val ctv = listOf("CA: CTV Comedy East", "CA: CTV Comedy", "CA - CTV COMEDY EAST HD", "CTV Comedy Channel",
+            "CA| CTV COMEDY CHANNEL HD", "CA - CTV COMEDY CHANNEL HD")
+        val ids = listOf("ctvcomedyeast.ca", "CTVComedy.ca", null, "ctvcomedychannel.ca", "I123.guide.ca", null)
+        val ecran = listOf("QC: SUPER \u00c9CRAN 1", "CA: SUPER \u00c9CRAN 1", "PRIME| SUPER \u00c9CRAN 1 (RAW)",
+            "Super Ecran 1", "CA| SUPER ECRAN 1 HD", "CAFR - SUPER ECRAN 1 HEVC", "CAFR - SUPER ECRAN 1 HD")
+        val channels = ctv.mapIndexed { i, name -> feed("c$i", name, ids[i], group = "General") } +
+            ecran.mapIndexed { i, name -> feed("e$i", name, null, group = "General") }
+        val index = LiveStationIndex.build(channels)
+        ctv.indices.forEach { assertEquals(ctv.size, index.copiesFor("c$it").size, ctv[it]) }
+        ecran.indices.forEach { assertEquals(ecran.size, index.copiesFor("e$it").size, ecran[it]) }
+    }
+
+    @Test
+    fun aFrenchCanadianCopyIsTriedAfterEveryOtherCopy() {
+        fun peak(key: String, name: String, group: String = "General") = feed(key, name, null, group = group)
+        val index = LiveStationIndex.build(listOf(
+            peak("english", "CA: Peak"), peak("french", "CAFR - Peak"), peak("american", "US: Peak"),
+            peak("group", "Peak", "CA FR| SPORTS"),
+        ))
+        assertEquals(listOf("american", "group", "french").toSet(),
+            (index.copiesFor("english") - "english").toSet())
+        assertEquals("american", (index.copiesFor("english") - "english").minByOrNull { index.automaticRank("english", it) })
+        assertEquals(false, index.sameAirings("english", "french"))
+        assertEquals(true, index.sameAirings("french", "group"))
+        assertNull(index.stationFor("english"))
+        assertEquals(index.stationFor("french"), index.stationFor("group"))
+    }
+
+    @Test
+    fun otherCountriesAreCopiesButNotTheSameGuideRow() {
+        fun summit(key: String, name: String) = feed(key, name, null, group = "General")
+        val index = LiveStationIndex.build(listOf(
+            summit("own", "CA: Summit"), summit("other", "US: Summit"), summit("untagged", "Summit"),
+            summit("same", "CA| Summit HD"),
+        ))
+        assertEquals(listOf("own", "same", "other", "untagged"), index.copiesFor("own"))
+        assertEquals(listOf("same", "untagged", "other"),
+            listOf("other", "same", "untagged").sortedBy { index.automaticRank("own", it) })
+        assertEquals(index.stationFor("own"), index.stationFor("same"))
+        assertNull(index.stationFor("other"))
+    }
+
+    @Test
+    fun eastGoesWithUnmarkedAndALeagueTagIsNotPartOfAStation() {
+        val index = LiveStationIndex.build(listOf(
+            feed("action", "US: Summit Action (EAST)", null), feed("packaged", "AT&T: Summit Action", null),
+            feed("west", "US: Summit Action West", null), feed("network", "US: Summit Network", null),
+            feed("dashed", "NFL - Summit Network HD", null), feed("team", "NHL: Summit Hawks", null),
+            feed("hawks", "US: Summit Hawks", null), feed("event", "Summit Arena", null, group = "|NA| USA XCBA"),
+            feed("arena", "US: Summit Arena", null),
+        ))
+        assertEquals(setOf("action", "packaged"), index.copiesFor("action").toSet())
+        assertEquals(setOf("network", "dashed"), index.copiesFor("network").toSet())
+        assertNull(index.stationFor("team"))
+        assertEquals("us", index.country("event"))
     }
 
     @Test

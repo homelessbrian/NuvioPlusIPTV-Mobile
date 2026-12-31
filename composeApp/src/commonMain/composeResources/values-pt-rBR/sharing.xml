@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV e canais</string>
     <string name="sharing_cat_guide">Guia e catch-up</string>
     <string name="sharing_cat_sports">Esportes</string>
-    <string name="sharing_cat_on_demand">"On Demand"</string>
+    <string name="sharing_cat_on_demand">A pedido</string>
     <string name="sharing_cat_home">Início, menu e Calendário</string>
     <string name="sharing_cat_playback">Reprodução</string>
     <string name="sharing_cat_appearance">Aparência e acessibilidade</string>
@@ -80,9 +80,9 @@
     <string name="sharing_cat_advanced">Atualizações, privacidade e avançado</string>
     <string name="sharing_cat_short_profiles">Perfis</string>
     <string name="sharing_cat_short_channels">Canais</string>
-    <string name="sharing_cat_short_guide">"Guia"</string>
+    <string name="sharing_cat_short_guide">Guia</string>
     <string name="sharing_cat_short_sports">Esportes</string>
-    <string name="sharing_cat_short_on_demand">"On Demand"</string>
+    <string name="sharing_cat_short_on_demand">A pedido</string>
     <string name="sharing_cat_short_home">Início e menu</string>
     <string name="sharing_cat_short_playback">Reprodução</string>
     <string name="sharing_cat_short_appearance">Aparência</string>
@@ -199,7 +199,7 @@
     <string name="sharing_f_live_mark_playing_channel">Marcar o canal em reprodução</string>
     <string name="sharing_f_live_overlay_mode">Modo de sobreposição</string>
     <string name="sharing_f_live_panel_background">Fundo do painel</string>
-    <string name="sharing_f_live_panel_row">"Canais rápidos"</string>
+    <string name="sharing_f_live_panel_row">Canais rápidos</string>
     <string name="sharing_f_live_phone_channel_logos">Logos de canais personalizados</string>
     <string name="sharing_f_live_phone_channel_names">Canais renomeados</string>
     <string name="sharing_f_live_phone_channel_numbers">Números de canais personalizados</string>
@@ -228,7 +228,7 @@
     <string name="sharing_f_live_show_preview">Mostrar prévia</string>
     <string name="sharing_f_live_show_program_details">Mostrar detalhes do programa</string>
     <string name="sharing_f_live_show_program_times">Mostrar horários dos programas</string>
-    <string name="sharing_f_live_show_quality_badges">Mostrar selos de qualidade</string>
+    <string name="sharing_f_live_show_quality_badges">Selos de qualidade</string>
     <string name="sharing_f_live_show_recent_group">Mostrar grupo Assistidos recentemente</string>
     <string name="sharing_f_live_small_header">Cabeçalho pequeno</string>
     <string name="sharing_f_live_solid_highlight">Destaque sólido</string>
@@ -517,4 +517,17 @@
     <string name="sharing_sec_video_hdr">Vídeo e HDR</string>
     <string name="sharing_sec_sources_autoplay">Fontes, reprodução automática e próximo episódio</string>
     <string name="sharing_sec_subtitle_look">Aparência das legendas</string>
+    <string name="sharing_page_subtitle">Perfis, sincronização com seus outros aparelhos e backups, tudo em um só lugar.</string>
+    <string name="sharing_section_profiles">Perfis</string>
+    <string name="sharing_section_profiles_summary">Troque de perfil e copie configurações entre eles</string>
+    <string name="sharing_section_sync_summary">Mantenha listas e configurações iguais nas TVs e nos celulares</string>
+    <string name="sharing_section_backups">Alternativos</string>
+    <string name="sharing_section_backups_summary">Salvar ou restaurar um arquivo de backup</string>
+    <string name="sharing_section_choices">Opções de cada configuração</string>
+    <string name="sharing_section_choices_summary">Quais configurações os perfis compartilham e quais sincronizam</string>
+    <string name="sharing_copy_choose_label">Configurações para copiar</string>
+    <string name="live_sync_shortcut_title">Sincronização e backups</string>
+    <string name="live_sync_shortcut_on">A sincronização está ligada</string>
+    <string name="live_sync_shortcut_off">A sincronização está desligada</string>
+    <string name="live_sync_shortcut_opens">Abre Configurações › Perfis e sincronização</string>
 </resources>

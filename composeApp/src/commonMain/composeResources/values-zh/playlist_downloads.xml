@@ -20,4 +20,5 @@
     <string name="playlist_download_name_conflict">下载文件夹中已有同名文件。</string>
     <string name="playlist_download_no_video">此播放列表条目未返回可下载的视频文件。</string>
     <string name="playlist_download_could_not_start">Android 无法开始下载。请打开应用再试一次。</string>
+    <string name="playlist_download_remove_not_connected">此驱动器未连接。该项目将从您的列表中移除。如果文件仍在驱动器上，则会保留在那里。</string>
 </resources>

@@ -7,15 +7,26 @@ internal object SharingTransfer {
     const val PREFIX="settings_share_v1_"
     private val suffix=Regex("_p(\\d+)$")
     private const val PLATFORM="mobile"
-    fun isShared(key:String)=key.startsWith(PREFIX+PLATFORM+"_shared/")
-    fun bridge(key:String):Pair<SharingField,Int>? {
-        if(!key.startsWith(PREFIX+PLATFORM+"_")) return null
-        val profile=if(isShared(key)) 1 else key.substringAfter(PREFIX+PLATFORM+"_p","").substringBefore('/').toIntOrNull() ?: return null
-        return SharingCatalog.byId[key.substringAfter('/')]?.let {it to profile}
+    private const val TV="tv"
+    /**
+     * Live TV settings with one choice for phones and TVs: they go in the TV's own entries, so "all profiles" or
+     * "only this profile" reaches both. The rest (how it looks, this app's own settings) goes between phones only.
+     */
+    fun withTv(field:SharingField)=field.owner=="live" && field.canCopy && field.canBridge && field.path.none {it.startsWith("phone")} &&
+        com.nuvio.app.features.livetv.sync.SyncParts.sharedWithTv(field.key)
+    fun isTvWire(key:String)=key.startsWith(PREFIX+TV+"_") && key.substringAfter('/').startsWith("live/") && bridge(key)!=null
+    fun isShared(key:String)=key.startsWith(PREFIX+PLATFORM+"_shared/") || key.startsWith(PREFIX+TV+"_shared/")
+    /** [backup]: also read what an older version of this app saved between phones for a setting TVs now share. */
+    fun bridge(key:String,backup:Boolean=false):Pair<SharingField,Int>? {
+        val platform=listOf(PLATFORM,TV).firstOrNull {key.startsWith(PREFIX+it+"_")} ?: return null
+        val profile=if(isShared(key)) 1 else key.substringAfter(PREFIX+platform+"_p","").substringBefore('/').toIntOrNull() ?: return null
+        val field=SharingCatalog.byId[key.substringAfter('/')] ?: return null
+        if(withTv(field)!=(platform==TV) && !(backup && platform==PLATFORM)) return null
+        return field to profile
     }
     /** A group has one value; a detached main profile must not overwrite that value on sync. */
     fun wire(field:SharingField,profile:Int,scope:SharingScope=SharingPolicy.current.scope(field,profile)) =
-        PREFIX+PLATFORM+(if(field.profiled && scope==SharingScope.ALL_PROFILES) "_shared/" else "_p$profile/")+field.id
+        PREFIX+(if(withTv(field)) TV else PLATFORM)+(if(field.profiled && scope==SharingScope.ALL_PROFILES) "_shared/" else "_p$profile/")+field.id
     fun legacyWire(field:SharingField):String? {
         // These never used the old transport; an old category switch cannot opt them in.
         if(field.key in setOf("remote_buttons_v1","playback_brightness","include_4k") || field.owner in setOf("shared:image_performance","shared:livetv_network_folder_info")) return null
@@ -114,12 +125,35 @@ internal object SharingTransfer {
         if(sourceProfile!=null && (!field.canCopy || rules.isExplicit(field,profile) || rules.isExplicit(field,sourceProfile))) return false
         if(field.ownerManaged) return sourceProfile==null
         if(!respectDeviceSync) return true
+        // Choosing who a setting is for must not take it off the Nuvio account; only keeping it on this device does.
+        if(rules.handledByNuvio(field,profile)) return rules.canSync(field,profile)
         return !rules.isManaged(field,profile) && rules.canSync(field,profile)
     }
-    fun coreAllowed(feature:String,key:String,profile:Int,sourceProfile:Int?=null,respectDeviceSync:Boolean=true):Boolean =
-        SharingCatalog.fields.filter {it.coreFeature==feature && it.key==key}.all {allowed(it,profile,sourceProfile,respectDeviceSync)}
+    /**
+     * The settings a pull must not overwrite: held back until now (see [SharingRules.heldBefore]), or just shared
+     * from this device. One that was never changed here counts too, so its usual value isn't replaced by an old one.
+     */
+    fun keepOnce(profile:Int):Set<String> {
+        if(!SharingPolicy.initialized) return emptySet()
+        val rules=SharingPolicy.current
+        return SharingCatalog.fields.filter {it.nuvioSynced && (rules.mustSend(it,profile) || rules.heldBefore(it,profile))}.mapTo(HashSet()) {it.id}
+    }
+    /** After an ordinary push: what was shared from here went up with it. */
+    fun sent(ids:Set<String>) {
+        if(!SharingPolicy.initialized || ids.isEmpty()) return
+        runCatching { val rules=SharingPolicy.current; SharingPolicy.saveNow(rules.settled(ids),rules.revision) }
+    }
+    /** After a pull (and the push it may need) went through. [exchanged] is what was waiting when it began. */
+    fun handedBack(profile:Int,exchanged:Set<String>) {
+        if(!SharingPolicy.initialized) return
+        // A choice made at the same moment wins; the next pull tries again.
+        runCatching { val rules=SharingPolicy.current; SharingPolicy.saveNow(rules.handBack(profile).settled(exchanged),rules.revision) }
+    }
     /** Keep blocked fields and unknown future fields in the server blob during replacement pushes. */
-    fun core(view: JsonObject,from: JsonObject,profile: Int,preserveUnknown: Boolean=false,sourceProfile:Int?=null,respectDeviceSync:Boolean=true): JsonObject {
+    fun core(view: JsonObject,from: JsonObject,profile: Int,preserveUnknown: Boolean=false,sourceProfile:Int?=null,respectDeviceSync:Boolean=true,keep:Set<String> = emptySet()): JsonObject {
+        // Shared by another device and not fetched yet: a push from here leaves the account's value alone.
+        fun passes(field:SharingField)=field.id !in keep && !(preserveUnknown && SharingPolicy.initialized && SharingPolicy.current.mustFetch(field,profile)) &&
+            allowed(field,profile,sourceProfile,respectDeviceSync)
         val out=if(preserveUnknown) from.toMutableMap() else view.toMutableMap()
         for(feature in view.keys+from.keys) {
             val group=SharingCatalog.fields.filter { it.coreFeature==feature }
@@ -129,24 +163,24 @@ internal object SharingTransfer {
                 val vr=(v as? JsonPrimitive)?.content?.let(SharingValue::encode)
                 val fr=(f as? JsonPrimitive)?.content?.let(SharingValue::encode)
                 val values=group.mapNotNull { field ->
-                    val allowed=allowed(field,profile,sourceProfile,respectDeviceSync)
+                    val allowed=passes(field)
                     SharingSnapshot.read(if(allowed) vr else fr,field)?.let { field.id to it }
                 }.toMap()
                 val encoded=SharingSnapshot.patch(vr ?: fr,group,values)
                 out[feature]=JsonPrimitive(encoded?.jsonObject?.get("v")?.jsonPrimitive?.content.orEmpty())
             } else if(feature=="notifications_settings") {
-                val allowed=group.all { allowed(it,profile,sourceProfile,respectDeviceSync) }
+                val allowed=group.all(::passes)
                 (if(allowed) v else f)?.let { out[feature]=it }
             } else if(v is JsonObject || f is JsonObject) {
                 val incoming=(v as? JsonObject).orEmpty(); val previous=(f as? JsonObject).orEmpty()
                 val merged=if(preserveUnknown) previous.toMutableMap() else incoming.toMutableMap()
                 for(key in incoming.keys+previous.keys) {
-                    if(coreAllowed(feature,key,profile,sourceProfile,respectDeviceSync)) { if(key in incoming) merged[key]=incoming.getValue(key) else if(!preserveUnknown || group.any { it.key==key }) merged.remove(key) }
+                    if(group.filter {it.key==key}.all(::passes)) { if(key in incoming) merged[key]=incoming.getValue(key) else if(!preserveUnknown || group.any { it.key==key }) merged.remove(key) }
                     else { if(key in previous) merged[key]=previous.getValue(key) else merged.remove(key) }
                 }
                 out[feature]=JsonObject(merged)
             } else {
-                val allowed=group.all { allowed(it,profile,sourceProfile,respectDeviceSync) }
+                val allowed=group.all(::passes)
                 val value=if(allowed) v else f
                 if(value==null) out.remove(feature) else out[feature]=value
             }
@@ -159,7 +193,7 @@ internal object SharingTransfer {
     }
     data class Incoming(val field: SharingField,val profile: Int,val scope: SharingScope,val value: JsonElement?,val identity:String?=null,val shared:Boolean=false)
     fun incoming(key: String,entry: JsonElement,force:Boolean=false): Incoming? {
-        val (field,profile)=bridge(key) ?: return null
+        val (field,profile)=bridge(key,force) ?: return null
         if(profile !in 1..20 || (if(force) field.ownerManaged || (field.owner=="live" && !field.profiled) else !field.canBridge) || (!force && !(if(isShared(key)) SharingPolicy.current.canSyncShared(field) else SharingPolicy.current.canSync(field,profile)))) return null
         val outer=entry as? JsonObject ?: return null
         if(outer["t"]?.jsonPrimitive?.content!="str") return null
@@ -168,6 +202,8 @@ internal object SharingTransfer {
         val obj=Json.parseToJsonElement(text).jsonObject
         require(obj["version"]?.jsonPrimitive?.intOrNull==1)
         val scope=SharingScope.valueOf(obj.getValue("scope").jsonPrimitive.content)
+        // An older version on another device may still send what Nuvio's account now carries. Backups still restore it.
+        if(!force && !isShared(key) && SharingPolicy.current.handledByNuvio(field,profile)) return null
         val value=obj["value"].takeUnless { it==JsonNull }
         require(value==null || SharingSnapshot.valid(value))
         if(value!=null && field.valueType!=null && field.path.isEmpty()) require(value.jsonObject["t"]?.jsonPrimitive?.content==field.valueType) { "Invalid settings value type." }

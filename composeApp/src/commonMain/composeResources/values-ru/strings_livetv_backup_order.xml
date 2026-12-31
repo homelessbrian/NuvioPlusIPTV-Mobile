@@ -4,7 +4,7 @@
     <string name="livetv_backups_addon_tag">Дополнение</string>
     <string name="livetv_backups_playlist_tag">Плейлист</string>
     <string name="livetv_backups_quality_other">Другое качество</string>
-    <string name="livetv_backup_order_title">Порядок каналов</string>
+    <string name="livetv_backup_order_title">Порядок резервных каналов</string>
     <string name="livetv_backup_order_group_by">Группировать по</string>
     <string name="livetv_backup_order_by_source">Плейлист / дополнение</string>
     <string name="livetv_backup_order_by_quality">Качество</string>
@@ -18,7 +18,7 @@
     <string name="livetv_backup_order_row_subtitle">Группировать резервные каналы и задавать порядок плейлистов и дополнений для каналов матчей в Sports Hub</string>
     <string name="livetv_backup_order_group_by_hint">Внутри каждого заголовка каналы следуют другому порядку ниже</string>
     <string name="livetv_backup_order_qualities_hint">поставьте FHD выше 4K, если 4K работает плохо на этом устройстве</string>
-    <string name="livetv_game_sort_sources">"Сортировка источников"</string>
+    <string name="livetv_game_sort_sources">Сортировка источников</string>
     <string name="livetv_game_sort_sources_hint">Переместите нужный источник наверх. Сохранение этого порядка группирует каналы матчей и резервные каналы плеера по плейлисту или дополнению.</string>
     <string name="livetv_game_sort_apply">Использовать этот порядок</string>
     <string name="livetv_game_sort_reset">Сбросить порядок источников</string>

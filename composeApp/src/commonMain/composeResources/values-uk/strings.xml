@@ -2634,11 +2634,11 @@
     <string name="livetv_guide_check_unchecked">Не перевірено</string>
     <string name="livetv_pause_rewind">Пауза й перемотування прямого ефіру</string>
     <string name="livetv_pause_rewind_description">Зберігає ефір на цей телефон під час паузи. Лише вбудований плеєр Android; для підтримуваних потоків потрібне вільне місце.</string>
-    <string name="livetv_rewind_anytime">Перемотування з моменту ввімкнення</string>
+    <string name="livetv_rewind_anytime">Перемотування будь-коли</string>
     <string name="livetv_rewind_anytime_description">Веде безперервну локальну копію під час перегляду, щоб перемотувати назад без паузи.</string>
-    <string name="livetv_rewind_minutes">Скільки зберігати</string>
+    <string name="livetv_rewind_minutes">Зберігати до</string>
     <string name="livetv_rewind_minutes_description">Доступний час перемотування залежить також від вільного місця й розміру потоку.</string>
-    <string name="livetv_catchup_cache_local">Кешувати архів на цьому телефоні</string>
+    <string name="livetv_catchup_cache_local">Швидше перемотування архіву</string>
     <string name="livetv_catchup_cache_local_description">Зберігає тимчасову локальну копію під час відтворення підтримуваного архіву вбудованим плеєром Android.</string>
     <string name="livetv_player_go_live">До прямого ефіру</string>
     <string name="livetv_player_buffer_starting">Підготовка буфера ефіру…</string>
@@ -2647,11 +2647,11 @@
     <string name="livetv_recording_commercial_cancel">Скасувати пошук реклами</string>
     <string name="livetv_recording_commercial_progress">Пошук реклами: %1$d%%</string>
     <string name="livetv_recording_commercial_waiting">Очікування: застосунок відкритий, заряджається, не нагрітий і простоює</string>
-    <string name="livetv_recording_commercial_show_title">Показувати «Пропустити рекламу» (BETA)</string>
+    <string name="livetv_recording_commercial_show_title">Показувати кнопку «Пропустити рекламу» (BETA)</string>
     <string name="livetv_recording_commercial_show_description">Показує «Пропустити рекламу» для позначених блоків.</string>
     <string name="livetv_recording_commercial_auto_title">Пропускати рекламу автоматично (BETA)</string>
     <string name="livetv_recording_commercial_auto_description">Пропускає кожен позначений блок один раз за перегляд. Перемотайте назад, щоб переглянути.</string>
-    <string name="livetv_recording_commercial_detect_title">Шукати рекламу в нових записах (BETA)</string>
+    <string name="livetv_recording_commercial_detect_title">Знаходити рекламу на цьому пристрої (BETA)</string>
     <string name="livetv_recording_commercial_detect_description">Для записів, розпочатих на цьому пристрої. Працює, коли застосунок відкритий, заряджається, не нагрітий і простоює. Збережене відео не змінюється.</string>
     <string name="livetv_recording_open_failed">Не вдалося відкрити запис. Перевірте його сховище й повторіть.</string>
     <string name="livetv_rec_document_choose">Вибрати папку</string>
@@ -2775,8 +2775,8 @@
     <string name="livetv_calendar_phone_plans_waiting">Очікування телегіда</string>
     <string name="livetv_calendar_phone_plans_write_failed">Не вдалося зберегти завдання; план збережено</string>
     <string name="livetv_playlist_rename_error">Не вдалося перейменувати плейлист. Спробуйте ще раз.</string>
-    <string name="streams_notice_addons_retrying">Доповнення не відповіли, тому показано лише On Demand. Повторна спроба…</string>
-    <string name="streams_notice_addons_failed">Доповнення не відповіли, тому показано лише On Demand. Натисніть «Оновити», щоб спробувати ще раз.</string>
+    <string name="streams_notice_addons_retrying">Доповнення не відповіли, тому показано лише «На замовлення». Повторна спроба…</string>
+    <string name="streams_notice_addons_failed">Доповнення не відповіли, тому показано лише «На замовлення». Натисніть «Оновити», щоб спробувати ще раз.</string>
     <string name="livetv_xtream_backup_hosts">Резервні сервери (необов'язково, через кому)</string>
     <string name="livetv_xtream_backup_hosts_error">Введіть до п'яти адрес серверів HTTP або HTTPS без логіна та параметрів запиту.</string>
     <string name="livetv_xtream_lineup_title">Список каналів</string>
@@ -2785,4 +2785,10 @@
     <string name="livetv_xtream_lineup_url">URL плейлиста M3U (необов'язково)</string>
     <string name="livetv_xtream_lineup_description">Використовувати назви каналів, групи та порядок з M3U, поки відтворення йде через цей вхід Xtream. Записи без збігу пропускаються. Залиште порожнім, щоб використовувати список Xtream. Посилання XMLTV додайте окремо в розділі «Телегіди».</string>
     <string name="livetv_xtream_lineup_invalid_url">Введіть дійсний URL плейлиста HTTP або HTTPS.</string>
+    <string name="livetv_sports_follow_league">Стежити за %1$s</string>
+    <string name="livetv_sports_following_league">Ви стежите за %1$s</string>
+    <string name="livetv_rec_min_left">Лишилося %1$d хв</string>
+    <string name="livetv_rec_watched">Переглянуто</string>
+    <string name="livetv_rec_mark_watched">Позначити як переглянуте</string>
+    <string name="livetv_rec_mark_unwatched">Позначити як непереглянуте</string>
 </resources>

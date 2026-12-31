@@ -20,4 +20,5 @@
     <string name="playlist_download_name_conflict">Un fișier cu acest nume există deja în dosarul de descărcări.</string>
     <string name="playlist_download_no_video">Această intrare din playlist nu a returnat un fișier video descărcabil.</string>
     <string name="playlist_download_could_not_start">Android nu a putut porni descărcarea. Deschideți aplicația și încercați din nou.</string>
+    <string name="playlist_download_remove_not_connected">Această unitate nu este conectată. Titlul va fi eliminat din lista ta. Dacă fișierul este încă pe unitate, rămâne acolo.</string>
 </resources>

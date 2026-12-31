@@ -1,0 +1,19 @@
+<resources>
+    <string name="livetv_rec_schedule_save_failed">Aufnahmeplan konnte nicht gespeichert werden. Speicherplatz prüfen und erneut versuchen.</string>
+    <string name="livetv_epg_all_guides">Alle Guides</string>
+    <string name="iptv_sports_source_filter_all">Alle</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_source_filter_addons">Add-ons</string>
+    <string name="livetv_thumbs_msg_slow">Vorschaubilder laden langsam</string>
+    <string name="iptv_seekr_title">Seekr verwenden</string>
+    <string name="iptv_seekr_subtitle">Zeigt bei Filmen und Serien Bilder von Seekr, wo noch keins vorhanden ist. Sendet den Titel und deine Position an seekr.tv</string>
+    <string name="iptv_seekr_key">Seekr-API-Schlüssel</string>
+    <string name="iptv_seekr_key_bad">Seekr konnte diesen Schlüssel nicht bestätigen</string>
+    <string name="iptv_seekr_page_invalid">Das sieht nicht wie ein Schlüssel aus</string>
+    <string name="iptv_seekr_key_phone_desc">Kostenlosen Schlüssel auf app.seekr.tv holen. Er bleibt auf diesem Smartphone</string>
+    <string name="playback_recognize_openings">Intros am Klang erkennen</string>
+    <string name="playback_recognize_openings_sub">Findet das Intro an seiner Musik in der Datei, die du abspielst, indem die Folgen einer Staffel miteinander und mit der offenen Datenbank nuvio-openings auf GitHub verglichen werden. Der Ton verlässt dieses Gerät nie.</string>
+    <string name="playback_share_openings">Gefundene Intros teilen</string>
+    <string name="playback_share_openings_sub">Sendet die Zeiten und den Fingerabdruck des Intros an diese öffentliche Datenbank, dazu die Folge sowie Größe, Länge und gehashten Namen der Datei. Nichts über dich oder deine Add-ons.</string>
+    <string name="msp_your_teams_live_today">Live und heute</string>
+</resources>

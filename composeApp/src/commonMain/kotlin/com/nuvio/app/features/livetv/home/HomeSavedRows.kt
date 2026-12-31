@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv.home
 
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,6 +23,12 @@ import com.nuvio.app.features.downloads.customPosterUrl
 import com.nuvio.app.features.downloads.downloadedEntries
 import com.nuvio.app.features.downloads.posterArtwork
 import com.nuvio.app.features.downloads.rememberLibraryPosterPattern
+import com.nuvio.app.features.livetv.data.LiveTvRepository
+import com.nuvio.app.features.livetv.model.LiveChannel
+import com.nuvio.app.features.livetv.model.LiveTvSettings
+import com.nuvio.app.features.livetv.model.LiveUserState
+import com.nuvio.app.features.livetv.parental.ParentalControls
+import com.nuvio.app.features.livetv.record.openRecordings
 import com.nuvio.app.features.livetv.record.LiveTvRecorder
 import com.nuvio.app.features.livetv.record.LiveTvRecording
 import com.nuvio.app.features.livetv.record.LiveTvRecordingScheduler
@@ -110,6 +117,13 @@ internal object HomeSavedRowsData {
         if (!wanted) flowOf(emptyList()) else DownloadsRepository.shownState.map { it.items.downloadedEntries() }
     }.distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, emptyList())
 
+    /** What decides which recordings need the PIN. */
+    private val locks = combine(
+        LiveTvPreferences.settings, LiveTvPreferences.userState, ParentalControls.unlocked, LiveTvRepository.channels,
+    ) { settings, user, unlocked, channels -> Locks(settings, user, unlocked, channels) }
+
+    private class Locks(val settings: LiveTvSettings, val user: LiveUserState, val unlocked: Set<String>, val channels: List<LiveChannel>)
+
     /** The recordings Recordings lists (this phone's, the network folder's, copies saved here), finished ones only. */
     internal class Recorded(
         val entries: List<RecordedEntry> = emptyList(),
@@ -121,13 +135,14 @@ internal object HomeSavedRowsData {
     // Nothing about recordings is read (or started) until a Recordings row is on Home.
     val recordings: StateFlow<Recorded> = wantsRecordings.flatMapLatest { wanted ->
         if (!wanted) flowOf(Recorded()) else combine(
-            LiveTvRecorder.recordings, NetworkLibrary.state, OfflineRecordings.state,
-        ) { device, network, offline -> recorded(device, network, offline) }
+            LiveTvRecorder.recordings, NetworkLibrary.state, OfflineRecordings.state, locks,
+        ) { device, network, offline, locks -> recorded(device, network, offline, locks) }
     }.stateIn(scope, SharingStarted.Eagerly, Recorded())
 
-    private fun recorded(device: List<LiveTvRecording>, network: NetworkLibrary.State, offline: OfflineRecordingState): Recorded {
+    private fun recorded(device: List<LiveTvRecording>, network: NetworkLibrary.State, offline: OfflineRecordingState, locks: Locks): Recorded {
         val all = recordingEntries(device, network, offline.ready)
-        val done = all.filter { it.recording.status == RecordingStatus.DONE }
+        val open = openRecordings(all.map { it.recording }, locks.channels, locks.settings, locks.user, locks.unlocked).toHashSet()
+        val done = all.filter { it.recording.status == RecordingStatus.DONE && it.recording in open }
         return Recorded(
             entries = groupRecorded(done.map { it.recording }),
             byRecording = done.associateBy { it.recording },
@@ -209,6 +224,11 @@ internal fun DownloadsHomeRow(title: String, sectionPadding: Dp, modifier: Modif
     }
 }
 
+/** A recorded game's card, never with the score. */
+private fun gamePicture(game: com.nuvio.app.features.livetv.sports.SportsEvent?): (@Composable () -> Unit)? = game?.let { ev ->
+    { com.nuvio.app.features.livetv.ui.sports.GamePosterCard(ev, Modifier.fillMaxSize(), aired = true) }
+}
+
 @Composable
 internal fun RecordingsHomeRow(title: String, sectionPadding: Dp, modifier: Modifier) {
     val owner = rememberHomeSavedRowOwner()
@@ -227,9 +247,11 @@ internal fun RecordingsHomeRow(title: String, sectionPadding: Dp, modifier: Modi
         when (entry) {
             is RecordedShow -> {
                 val newest = entry.episodes.maxBy { recordingAiredMs(it) }
+                val game = com.nuvio.app.features.livetv.record.rememberRecordingGame(newest)
                 NuvioPosterCard(
+                    picture = gamePicture(game),
                     title = entry.title,
-                    imageUrl = rememberRecordingPoster(entry.title, newest.channelName) ?: newest.channelLogo,
+                    imageUrl = rememberRecordingPoster(entry.title, newest.channelName, newest.showLengthMs) ?: newest.channelLogo,
                     fallbackImageUrl = newest.channelLogo,
                     detailLine = pluralStringResource(Res.plurals.livetv_rec_episodes, entry.episodes.size, entry.episodes.size),
                     // A show opens its folder on Recordings.
@@ -239,9 +261,11 @@ internal fun RecordingsHomeRow(title: String, sectionPadding: Dp, modifier: Modi
             }
             is SingleRecording -> {
                 val r = entry.rec
+                val game = com.nuvio.app.features.livetv.record.rememberRecordingGame(r)
                 NuvioPosterCard(
+                    picture = gamePicture(game),
                     title = r.title,
-                    imageUrl = rememberRecordingPoster(r.title, r.channelName) ?: r.channelLogo,
+                    imageUrl = rememberRecordingPoster(r.title, r.channelName, r.showLengthMs) ?: r.channelLogo,
                     fallbackImageUrl = r.channelLogo,
                     detailLine = r.episode ?: r.channelName,
                     // Plays where you left off; hold opens Recordings (its options).

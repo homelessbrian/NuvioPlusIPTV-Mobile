@@ -170,6 +170,8 @@ import com.nuvio.app.features.livetv.sports.SportsWatchController
 import com.nuvio.app.features.livetv.multiview.isMultiviewSupported
 import com.nuvio.app.features.livetv.ui.LiveTvCloudSyncPrompts
 import com.nuvio.app.features.livetv.ui.LiveTvGuideScreen
+import com.nuvio.app.features.livetv.data.LiveTvPreferences
+import com.nuvio.app.features.livetv.ondemand.OnDemandPlayback
 import com.nuvio.app.features.livetv.ui.OnDemandActions
 import com.nuvio.app.features.livetv.ui.OnDemandScreen
 import com.nuvio.app.features.livetv.ui.OnDemandSeeAllScreen
@@ -452,7 +454,8 @@ internal fun MainAppContent(
     val detailsFallbackTitle = stringResource(Res.string.meta_section_details_title)
     val watchPartyTitle = stringResource(Res.string.party_title)
     val liveTvGuideTitle = stringResource(Res.string.livetv_guide)
-    val liveTvSettingsTitle = stringResource(Res.string.compose_settings_page_livetv)
+    val liveTvSettingsTitle = stringResource(Res.string.extras_title)
+    val channelsSettingsTitle = stringResource(Res.string.extras_channels)
     val liveTvCatchupUnavailable = stringResource(Res.string.livetv_catchup_unavailable)
     val liveTvOnDemandTitle = stringResource(Res.string.livetv_on_demand)
     val liveTvRecordingsTitle = stringResource(Res.string.livetv_recordings)
@@ -778,6 +781,7 @@ internal fun MainAppContent(
     }
     var resumePromptItem by remember { mutableStateOf<ContinueWatchingItem?>(null) }
     var lastExternalPlayerLaunch by remember { mutableStateOf<PlayerLaunch?>(null) }
+    var openingProviderTitle by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     val recordingExternalPlayback = remember {
         com.nuvio.app.features.livetv.record.documents.RecordingDocumentPlayback.externalOwner()
     }
@@ -1192,6 +1196,7 @@ internal fun MainAppContent(
 
         // Live TV hook: what Home's Live TV, Sports and On Demand rows open.
         androidx.compose.runtime.SideEffect {
+            com.nuvio.app.features.downloads.MediaDownloads.playVideo = ::openOnDemandLaunch
             com.nuvio.app.features.livetv.home.HomeLiveRowActions.apply {
                 playChannel = { channel, nowTitle -> openLiveChannel(channel, nowTitle) }
                 openGuide = { navController.navigate(LiveTvGuideRoute(liveTvGuideTitle)) }
@@ -1199,6 +1204,9 @@ internal fun MainAppContent(
                 openMultiview = if (isMultiviewSupported) { key -> openSportsMultiview(key) } else null
                 openVodSeeAll = { kind, categoryUid, title ->
                     navController.navigate(LiveTvOnDemandSeeAllRoute(kind = kind.key, categoryUid = categoryUid, title = title))
+                }
+                openTidyFolder = { folder, kind, title ->
+                    navController.navigate(LiveTvOnDemandFolderRoute(folder = folder, kind = kind.key, title = title))
                 }
                 // Downloaded and Recordings rows (Back comes back to Home).
                 openDownload = { item -> openDownloadedItem(item) }
@@ -1220,6 +1228,12 @@ internal fun MainAppContent(
         )
 
         // Live TV hook: a reminder or game notification was tapped.
+        var pinChannel by remember { mutableStateOf<LiveChannel?>(null) }
+        pinChannel?.let { channel ->
+            com.nuvio.app.features.livetv.ui.LockedChannelPrompt(channel, onDismiss = { pinChannel = null }) {
+                openLiveChannel(channel, null)
+            }
+        }
         LaunchedEffect(navController) {
             if (!ownsAppRuntime) return@LaunchedEffect
             LiveTvDeepLinks.pending.collectLatest { link ->
@@ -1229,7 +1243,10 @@ internal fun MainAppContent(
                         val channel = withTimeoutOrNull(15_000L) {
                             LiveTvRepository.displayChannels.first { list -> list.any { it.key == link.key } }
                         }?.firstOrNull { it.key == link.key }
-                        if (channel != null) openLiveChannel(channel, null) else NuvioToastController.show(liveTvChannelGone)
+                        // Another profile's reminder can be for a playlist this profile has switched off: its channels aren't played here.
+                        if (channel == null || LiveTvPreferences.currentUserState().hidesPlaylistOf(channel)) NuvioToastController.show(liveTvChannelGone)
+                        else if (com.nuvio.app.features.livetv.ui.needsPin(channel)) pinChannel = channel
+                        else openLiveChannel(channel, null)
                         LiveTvDeepLinks.consume(link)
                     }
                     is LiveTvLink.SportsGame -> {
@@ -1610,6 +1627,16 @@ internal fun MainAppContent(
             )
         }
 
+        /** A card saved under an On Demand id, with no finished download, that no source list was asked for (or none offers it). */
+        fun playsFromProvider(item: ContinueWatchingItem, manualSelection: Boolean): Boolean {
+            if (OnDemandPlayback.uidOf(item.videoId) == null) return false
+            if (manualSelection) return LiveTvPreferences.settings.value.let { !(it.onDemandInStreams && it.onDemandEnabled) }
+            return DownloadsRepository.findPlayableDownload(
+                parentMetaId = item.parentMetaId, seasonNumber = item.seasonNumber,
+                episodeNumber = item.episodeNumber, videoId = item.videoId,
+            )?.let(DownloadsRepository::playableLocalFileUri).isNullOrBlank()
+        }
+
         val openContinueWatching: (ContinueWatchingItem, Boolean, Boolean) -> Unit = { item, manualSelection, startFromBeginning ->
             resumePromptItem = null
             if (item.isCloudLibraryContinueWatchingItem()) {
@@ -1651,6 +1678,20 @@ internal fun MainAppContent(
                             NuvioToastController.show(cloudLibraryPlayFailedText)
                         }
                     }
+                }
+            } else if (playsFromProvider(item, manualSelection)) {
+                // Watched from your IPTV provider (On Demand): it plays straight from there.
+                if (openingProviderTitle?.isActive != true) openingProviderTitle = coroutineScope.launch {
+                    val playerLaunch = try {
+                        OnDemandPlayback.resume(item, activePlaybackProfileId, startFromBeginning)
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                        throw cancelled
+                    } catch (failure: Exception) {
+                        NuvioToastController.show(OnDemandPlayback.resolutionError(failure))
+                        return@launch
+                    }
+                    if (playerLaunch == null) NuvioToastController.show(getString(Res.string.livetv_vod_play_failed))
+                    else openOnDemandLaunch(playerLaunch)
                 }
             } else {
                 launchPlaybackWithDownloadPreference(
@@ -1992,7 +2033,7 @@ internal fun MainAppContent(
                                     }
                                 },
                                 onEditMenuClick = {
-                                    requestedSettingsPageName = "PhoneMenu"
+                                    requestedSettingsPageName = "ExtrasHome"
                                     activateTab(AppScreenTab.Settings)
                                 },
                                 onLiveTvSettingsClick = {
@@ -2001,6 +2042,15 @@ internal fun MainAppContent(
                                         navController.navigate(SettingsPageRoute(pageName = "LiveTv", title = liveTvSettingsTitle))
                                     } else {
                                         requestedSettingsPageName = "LiveTv"
+                                        activateTab(AppScreenTab.Settings)
+                                    }
+                                },
+                                onLiveTvAddPlaylistClick = {
+                                    if (useNativeNavigation && !isTabletLayout) {
+                                        activateTab(AppScreenTab.Settings)
+                                        navController.navigate(SettingsPageRoute(pageName = "ExtrasChannels", title = channelsSettingsTitle))
+                                    } else {
+                                        requestedSettingsPageName = "ExtrasChannels"
                                         activateTab(AppScreenTab.Settings)
                                     }
                                 },
@@ -2216,6 +2266,17 @@ internal fun MainAppContent(
                 entry<LiveTvSportsLeagueRoute> { route ->
                     val onBack = rememberGuardedPopBackStack(navController, route)
                     SportsLeagueScreen(leagueId = route.leagueId, onBack = onBack, actions = sportsActions, modifier = Modifier.fillMaxSize())
+                }
+                entry<LiveTvOnDemandFolderRoute> { route ->
+                    val onBack = rememberGuardedPopBackStack(navController, route)
+                    com.nuvio.app.features.livetv.ui.OnDemandTidyFolderScreen(
+                        folder = route.folder,
+                        kindKey = route.kind,
+                        title = route.title,
+                        onBack = onBack,
+                        actions = onDemandActions,
+                        modifier = Modifier.fillMaxSize(),
+                    )
                 }
                 entry<LiveTvOnDemandSeeAllRoute> { route ->
                     val onBack = rememberGuardedPopBackStack(navController, route)

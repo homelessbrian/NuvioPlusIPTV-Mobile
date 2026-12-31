@@ -40,6 +40,7 @@ import nuvio.composeapp.generated.resources.livetv_thumbs_msg_making
 import nuvio.composeapp.generated.resources.livetv_thumbs_msg_no_pictures
 import nuvio.composeapp.generated.resources.livetv_thumbs_msg_open_failed
 import nuvio.composeapp.generated.resources.livetv_thumbs_msg_protected
+import nuvio.composeapp.generated.resources.livetv_thumbs_msg_slow
 import nuvio.composeapp.generated.resources.livetv_thumbs_msg_stopped
 import nuvio.composeapp.generated.resources.livetv_thumbs_msg_torrent
 import org.jetbrains.compose.resources.stringResource
@@ -50,7 +51,7 @@ private val PreviewBack = Color(0xF20E1218)
 
 /**
  * The seek thumbnail above the seek bar while you drag it: the picture (or why there's none) and
- * the time. Takes no room, so nothing on screen moves. Shows nothing while seek thumbnails are off.
+ * the time. Takes no room, so nothing on screen moves. With seek thumbnails off, shows only Seekr's pictures.
  */
 @Composable
 internal fun SeekThumbAbove(
@@ -61,11 +62,25 @@ internal fun SeekThumbAbove(
 ) {
     if (!SeekThumbsPlatform.supported) return
     val settings by SeekThumbsPlatform.settings.collectAsState()
-    if (!settings.enabled || !visible) return
+    val seekr by SeekrThumbs.settings.collectAsState()
+    if ((!settings.enabled && !seekr.ready) || !visible) return
     val version by SeekThumbsPlatform.version.collectAsState()
     val message by SeekThumbsPlatform.message.collectAsState()
     LaunchedEffect(positionMs) { SeekThumbsPlatform.want(positionMs) }
-    val picture = remember(positionMs, version) { SeekThumbsPlatform.frame(positionMs) }
+    val seekrVersion by SeekrThumbs.version.collectAsState()
+    if (seekr.ready) {
+        // Seekr is only asked about a spot this phone has no picture of.
+        val missing = remember(positionMs, version) { !SeekThumbsPlatform.made(positionMs) }
+        LaunchedEffect(positionMs, missing) {
+            if (missing) SeekrThumbs.want(positionMs) else SeekrThumbs.notNeeded()
+        }
+    }
+    // This phone's own picture of the spot wins, then Seekr's, then a neighbouring one of its own.
+    val picture = remember(positionMs, version, seekr.ready, seekrVersion) {
+        if (!seekr.ready) SeekThumbsPlatform.frame(positionMs)
+        else SeekThumbsPlatform.frame(positionMs, reach = 0) ?: SeekrThumbs.frame(positionMs)
+            ?: SeekThumbsPlatform.frame(positionMs)
+    }
     if (picture == null && message == null) return
     Layout(
         content = {
@@ -76,7 +91,8 @@ internal fun SeekThumbAbove(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
-                Box(
+                // Just the time when there is no picture and nothing to say about it.
+                if (picture != null || !message.isNullOrEmpty()) Box(
                     Modifier.size(width = 160.dp, height = 90.dp).clip(RoundedCornerShape(7.dp))
                         .background(Color.Black.copy(alpha = 0.55f)),
                     contentAlignment = Alignment.Center
@@ -104,7 +120,7 @@ internal fun SeekThumbAbove(
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().height(18.dp)
+                    modifier = Modifier.fillMaxWidth().height(18.dp).padding(horizontal = 8.dp)
                 )
             }
         },
@@ -129,6 +145,7 @@ internal fun SeekThumbAbove(
 @Composable
 internal fun seekThumbMessageText(message: String): String = when (message) {
     SeekThumbMessages.MAKING -> stringResource(Res.string.livetv_thumbs_msg_making)
+    SeekThumbMessages.SLOW -> stringResource(Res.string.livetv_thumbs_msg_slow)
     SeekThumbMessages.LOW_MEMORY -> stringResource(Res.string.livetv_thumbs_msg_low_memory)
     SeekThumbMessages.FOUR_K_OFF -> stringResource(Res.string.livetv_thumbs_msg_4k_off)
     SeekThumbMessages.TORRENT -> stringResource(Res.string.livetv_thumbs_msg_torrent)

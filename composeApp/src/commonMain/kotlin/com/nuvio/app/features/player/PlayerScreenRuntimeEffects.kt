@@ -31,6 +31,7 @@ import com.nuvio.app.features.p2p.P2pStreamingState
 import com.nuvio.app.features.player.skip.NextEpisodeInfo
 import com.nuvio.app.features.player.skip.PlayerNextEpisodeRules
 import com.nuvio.app.features.player.skip.SkipInterval
+import com.nuvio.app.features.player.openings.OpeningSoundPlatform
 import com.nuvio.app.features.player.skip.SkipIntroRepository
 import com.nuvio.app.features.player.skip.segmentCategory
 import com.nuvio.app.features.player.skip.shouldAutoSkip
@@ -244,6 +245,8 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
     LaunchedEffect(p2pStreamingState, activeTorrentInfoHash) {
         val state = p2pStreamingState
         if (activeTorrentInfoHash != null && state is P2pStreamingState.Error) {
+            // The snapshot is cleared below, and the next source has to go on from here.
+            continueFrom(reachedPositionMs())
             p2pResolvedSourceUrl = null
             playerController = null
             playerControllerSourceUrl = null
@@ -594,8 +597,12 @@ private fun PlayerScreenRuntime.BindPlayerUiVisibilityEffects() {
         if (playbackSnapshot.isPlaying && playbackSnapshotKey == activePlaybackKey &&
             playerControllerSourceUrl == activeSourceUrl
         ) LiveTvPlayback.onPlaying(activeSourceUrl)
-        if (playbackSnapshot.isEnded) {
-            flushWatchProgress(TrackingScrobbleAction.STOP, completionPercent = 100f)
+        if (playbackSnapshot.isEnded || playbackSnapshot.endedEarly) {
+            // The end counts as 100%; a stream that died mid-way stops at its real position.
+            flushWatchProgress(
+                TrackingScrobbleAction.STOP,
+                completionPercent = 100f.takeIf { playbackSnapshot.isEnded },
+            )
             previousIsPlaying = false
             pendingSeekScrobbleRestart = false
             return@LaunchedEffect
@@ -687,6 +694,7 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         contentEndIntervals = emptyList()
         apiSkipIntervals = emptyList()
         clearChapterSkipState()
+        if (playerSettingsUiState.skipIntroEnabled) recomputeMergedSkipIntervals()
         autoSkippedIntervals.clear()
         lastManualSkipSeekPositions = null
         activeSkipInterval = null
@@ -796,15 +804,17 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
             playerSettingsUiState.skipIntroEnabled && playbackSnapshot.isPlaying &&
             !isScrubbingTimeline && initialSeekApplied && !isPartyControlLocked &&
             current.shouldAutoSkip(playerSettingsUiState.autoSkipSegmentTypes) &&
-            current !in autoSkippedIntervals
+            current !in autoSkippedIntervals && OpeningSoundPlatform.isSkippable(current, positionSec)
         ) {
             val durationMs = playbackSnapshot.durationMs
-            val rawMs = current.internalSkipAction(skipIntervals, durationMs)?.targetMs ?: return@LaunchedEffect
+            val skippableEnd = OpeningSoundPlatform.skippableEnd(current)
+            val rawMs = current.copy(endTime = skippableEnd).internalSkipAction(skipIntervals, durationMs)?.targetMs ?: return@LaunchedEffect
             val seekPositionMs = if (durationMs > 0L) rawMs.coerceAtMost(durationMs - 1) else rawMs
             val notification = current.autoSkipNotificationMessage(seekPositionMs)
-            autoSkippedIntervals.add(current)
+            // Skipped only as far as it was heard, it goes on once more of it was.
+            if (skippableEnd >= current.endTime) autoSkippedIntervals.add(current)
             controller.seekTo(seekPositionMs)
-            scheduleProgressSyncAfterSeek()
+            scheduleProgressSyncAfterSeek(seekPositionMs)
             publishPartyPlayback(positionMs = seekPositionMs)
             skipIntervalDismissed = true
             notification?.let { NuvioToastController.show(it, AUTO_SKIP_NOTIFICATION_DURATION_MS) }
@@ -1050,6 +1060,7 @@ internal fun PlayerScreenRuntime.removeFailedStreamFromCache() {
  * - a link reopened from the reuse-last-link cache, which may have expired since it was saved;
  * - a link with expiring credentials in its URL, which may already be stale when picked from
  *   warmed-up results or may expire during playback.
+ * Only the same file is ever started again ([sameFile]); without it the usual error handling goes on.
  * Each failed URL is refreshed at most once.
  */
 internal fun PlayerScreenRuntime.tryRefreshExpiredLinkAfterError(message: String?): Boolean {
@@ -1081,6 +1092,9 @@ internal fun PlayerScreenRuntime.tryRefreshExpiredLinkAfterError(message: String
     val expectedBingeGroup = currentStreamBingeGroup
     val expectedInfoHash = activeStream?.p2pInfoHash ?: currentStreamInfoHash
     val expectedFilename = activeStream?.behaviorHints?.filename ?: currentStreamFilename
+    val expectedFileIdx = activeStream?.p2pFileIdx
+    val expectedVideoSize = activeStream?.behaviorHints?.videoSize
+    val expectedStreamSubtitle = activeStream?.streamSubtitle ?: activeStreamSubtitle
     val type = contentType ?: parentMetaType
     val season = activeSeasonNumber
     val episode = activeEpisodeNumber
@@ -1112,6 +1126,9 @@ internal fun PlayerScreenRuntime.tryRefreshExpiredLinkAfterError(message: String
                     expectedBingeGroup = expectedBingeGroup,
                     expectedInfoHash = expectedInfoHash,
                     expectedFilename = expectedFilename,
+                    expectedFileIdx = expectedFileIdx,
+                    expectedVideoSize = expectedVideoSize,
+                    expectedStreamSubtitle = expectedStreamSubtitle,
                 )
                 if (
                     refreshedStream != null ||
@@ -1168,7 +1185,7 @@ internal fun PlayerScreenRuntime.tryRefreshExpiredLinkAfterError(message: String
 private fun PlayerScreenRuntime.retryOnDemandPortalAfterError(message: String?): Boolean {
     if (credentialRefreshJob?.isActive == true) return true
     val failedUrl = activeSourceUrl
-    val position = playbackSnapshot.positionMs.coerceAtLeast(0)
+    val reachedPositionMs = reachedPositionMs()
     credentialRefreshJob = scope.launch {
         try {
             val request = com.nuvio.app.features.livetv.ondemand.OnDemandPlayback.fallbackFor(failedUrl)
@@ -1182,8 +1199,7 @@ private fun PlayerScreenRuntime.retryOnDemandPortalAfterError(message: String?):
             activeStalkerMediaPolicy = request.mediaPolicy
             activeStreamType = request.streamType
             activeStreamFilename = sourceFilenameFromUrl(request.url)
-            activeInitialPositionMs = position
-            activeInitialProgressFraction = null
+            continueFrom(reachedPositionMs)
             errorMessage = null
         } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
         catch (_: Exception) { errorMessage = getString(Res.string.livetv_error_renew) }
@@ -1195,10 +1211,14 @@ private fun PlayerScreenRuntime.retryLiveTvSourceAfterError(message: String?): B
     adaptiveBackupJob?.cancel()
     if (credentialRefreshJob?.isActive == true) return true
     val failedUrl = activeSourceUrl
-    val resumePosition = if (LiveTvPlayback.isPortalReplay(failedUrl)) playbackSnapshot.positionMs.coerceAtLeast(0) else 0L
+    val resumePosition = liveRetryResumeMs(
+        isReplay = LiveTvPlayback.isCatchup(failedUrl),
+        playedMs = playbackSnapshot.positionMs,
+        openedAtMs = activeInitialPositionMs,
+    )
     credentialRefreshJob = scope.launch {
         try {
-            val fallback = LiveTvPlayback.fallbackFor(failedUrl)
+            val fallback = LiveTvPlayback.fallbackFor(failedUrl, hadPlayed = resumePosition > 0L)
             if (fallback == null) {
                 errorMessage = LiveTvPlayback.describeError(message, failedUrl)
                 controlsVisible = !playerControlsLocked
@@ -1299,6 +1319,7 @@ private suspend fun PlayerScreenRuntime.applyLiveFallback(fallback: LiveFallback
         activeStreamTitle = fallback.channel.name
         activeProviderName = fallback.channel.sourceName
         activeVideoId = fallback.channel.key
+        trackPreferenceRestoreApplied = false // the other channel's own audio and captions choice
     }
     controlsVisible = true
     fallback.switchedFrom?.let { from ->
@@ -1312,7 +1333,7 @@ private fun PlayerScreenRuntime.retryServerSourceAfterError(message: String?): B
     val failedUrl = activeSourceUrl
     if (credentialRefreshAttemptedSourceUrl == failedUrl) return false
     credentialRefreshAttemptedSourceUrl = failedUrl
-    val savedPositionMs = playbackSnapshot.positionMs.coerceAtLeast(0L)
+    val reachedPositionMs = reachedPositionMs()
     errorMessage = null
     credentialRefreshJob = scope.launch {
         val playback = ServerPlayback.fallback(failedUrl)
@@ -1325,12 +1346,44 @@ private fun PlayerScreenRuntime.retryServerSourceAfterError(message: String?): B
         activeSourceUrl = playback.url
         activeSourceHeaders = playback.headers
         activeStalkerMediaPolicy = null
-        activeInitialPositionMs = savedPositionMs
-        activeInitialProgressFraction = null
+        continueFrom(reachedPositionMs)
     }
     return true
 }
 
+/**
+ * Whether [stream] is the file that was playing: the same torrent and file in it, or the same file name and size.
+ * Null when neither side says enough to tell; the entry's text then decides.
+ */
+private fun sameFile(
+    stream: StreamItem,
+    expectedInfoHash: String?,
+    expectedFilename: String?,
+    expectedFileIdx: Int?,
+    expectedVideoSize: Long?,
+): Boolean? {
+    val hash = stream.p2pInfoHash ?: stream.infoHash?.takeIf { it.isNotBlank() }
+    val expectedHash = expectedInfoHash?.takeIf { it.isNotBlank() }
+    val name = stream.behaviorHints.filename?.takeIf { it.isNotBlank() }
+    val expectedName = expectedFilename?.takeIf { it.isNotBlank() }
+    val size = stream.behaviorHints.videoSize?.takeIf { it > 0L }
+    val expectedSize = expectedVideoSize?.takeIf { it > 0L }
+    val otherSize = size != null && expectedSize != null && size != expectedSize
+    val otherName = name != null && expectedName != null && !name.equals(expectedName, ignoreCase = true)
+
+    if (hash != null && hash.equals(expectedHash, ignoreCase = true)) {
+        val fileIdx = stream.p2pFileIdx
+        if (fileIdx != null && expectedFileIdx != null) return fileIdx == expectedFileIdx
+        return !(otherName && otherSize)
+    }
+    if (name != null && expectedName != null) return !otherName && !otherSize
+    // Some add-ons end every address in the same name, such as video.mp4, so there the size has to agree too.
+    val addressName = sourceFilenameFromUrl(stream.playableDirectUrl)
+    if (addressName != null && addressName.equals(expectedName, ignoreCase = true) && size != null && size == expectedSize) return true
+    return if (otherSize || (hash != null && expectedHash != null)) false else null
+}
+
+/** The playing file in the add-on's fresh list, with a new address or one that can be made. */
 internal fun findCredentialRefreshCandidate(
     streams: List<StreamItem>,
     failedUrl: String,
@@ -1340,19 +1393,30 @@ internal fun findCredentialRefreshCandidate(
     expectedBingeGroup: String?,
     expectedInfoHash: String? = null,
     expectedFilename: String? = null,
+    expectedFileIdx: Int? = null,
+    expectedVideoSize: Long? = null,
+    expectedStreamSubtitle: String? = null,
     canResolveDebrid: (StreamItem) -> Boolean = DirectDebridPlaybackResolver::shouldResolveToPlayableStream,
-): StreamItem? =
-    streams
+): StreamItem? {
+    val known = streams
+        .filter { stream ->
+            if (!expectedProviderAddonId.isNullOrBlank()) stream.addonId == expectedProviderAddonId
+            else stream.addonName == expectedProviderName
+        }
+        .map { it to sameFile(it, expectedInfoHash, expectedFilename, expectedFileIdx, expectedVideoSize) }
+    val sameFiles = known.filter { it.second == true }.map { it.first }
+    // Told apart by their text alone, two entries that read the same could be different files.
+    val candidates = sameFiles.ifEmpty {
+        known.filter { (stream, same) ->
+            same == null && stream.streamLabel == expectedStreamTitle &&
+                (expectedStreamSubtitle.isNullOrBlank() || stream.streamSubtitle == expectedStreamSubtitle)
+        }.map { it.first }.takeIf { it.size == 1 }.orEmpty()
+    }
+    return candidates
         .asSequence()
         .mapNotNull { stream ->
             val hasFreshUrl = stream.playableDirectUrl?.let { it.isNotBlank() && it != failedUrl } == true
             if (!hasFreshUrl && !stream.debridResolved && !canResolveDebrid(stream)) return@mapNotNull null
-            val providerMatches = if (!expectedProviderAddonId.isNullOrBlank()) {
-                stream.addonId == expectedProviderAddonId
-            } else {
-                stream.addonName == expectedProviderName
-            }
-            if (!providerMatches) return@mapNotNull null
 
             var score = 100
             if (!expectedInfoHash.isNullOrBlank() && stream.p2pInfoHash.equals(expectedInfoHash, ignoreCase = true)) {
@@ -1368,6 +1432,7 @@ internal fun findCredentialRefreshCandidate(
         }
         .maxByOrNull { (score, _) -> score }
         ?.second
+}
 
 private const val CREDENTIAL_REFRESH_POLL_COUNT = 30
 private const val CREDENTIAL_REFRESH_POLL_INTERVAL_MS = 500L

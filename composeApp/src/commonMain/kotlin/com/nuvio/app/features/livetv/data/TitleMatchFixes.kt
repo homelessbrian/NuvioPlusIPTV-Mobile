@@ -19,6 +19,9 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val WHITE_SPACE_RUN = Regex("\\s+")
+
 /**
  * "Fix match", as on the TV: the title you picked by hand for a recorded show (every recording
  * with that name, now and later) or for one On Demand title. Saved with the Live TV settings in
@@ -57,7 +60,7 @@ object TitleMatchFixes {
         .stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
     /** Recordings: one pick per show name. */
-    fun recordingKey(title: String): String = "rec:" + title.trim().lowercase().replace(Regex("\\s+"), " ")
+    fun recordingKey(title: String): String = "rec:" + title.trim().lowercase().replace(WHITE_SPACE_RUN, " ")
 
     /** On Demand: one pick per title. */
     fun vodKey(uid: String): String = "vod:$uid"
@@ -127,18 +130,18 @@ object TitleMatchFixes {
     /**
      * For shows with the same name in several countries ("Big Brother" in the UK and the US): when
      * the channel's name says which country it's from and exactly one show with that very name is
-     * from there, its poster. Null when it can't tell.
+     * from there, that show. Null when it can't tell.
      */
-    suspend fun posterByCountry(title: String, channelName: String?): String? {
+    suspend fun showByCountry(title: String, channelName: String?): Candidate? {
         val country = countryOf(channelName) ?: return null
         val cacheKey = recordingKey(title) + "|" + country
-        countryCache[cacheKey]?.let { return it as? String }
+        countryCache[cacheKey]?.let { return it as? Candidate }
         val wanted = norm(title)
         val same = if (wanted.length < 2) emptyList() else runCatching { search(title, series = true, year = null) }.getOrDefault(emptyList())
             .filter { norm(it.name) == wanted }
-        val poster = if (same.size < 2) null else same.filter { country in it.countries }.singleOrNull()?.poster
-        countryCache[cacheKey] = poster ?: NoPick
-        return poster
+        val show = if (same.size < 2) null else same.filter { country in it.countries }.singleOrNull()?.takeIf { it.poster != null }
+        countryCache[cacheKey] = show ?: NoPick
+        return show
     }
 
     /** The country a channel's name says it's from ("UK: ITV1", "ITV 1 UK HD"), as a country code. */

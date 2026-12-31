@@ -173,6 +173,11 @@ internal actual object DownloadsPlatformDownloader {
         return removePathIfExists("${downloadsDirectoryPath()}/$fileName")
     }
 
+    // The iPhone keeps every download inside the app.
+    actual fun folderMissing(treeUri: String): Boolean = false
+
+    actual fun folderFileMissing(localFileUri: String?): Boolean = false
+
     actual fun removePartialFile(destinationFileName: String): Boolean {
         val destinationPath = "${downloadsDirectoryPath()}/$destinationFileName"
         DownloadSubtitleStorage(NSURL.fileURLWithPath(destinationPath).absoluteString!!).remove()

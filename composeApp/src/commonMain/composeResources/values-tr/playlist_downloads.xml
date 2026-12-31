@@ -20,4 +20,5 @@
     <string name="playlist_download_name_conflict">Bu adda bir dosya indirme klasöründe zaten var.</string>
     <string name="playlist_download_no_video">Bu oynatma listesi öğesi indirilebilir bir video dosyası vermedi.</string>
     <string name="playlist_download_could_not_start">Android indirmeyi başlatamadı. Uygulamayı aç ve yeniden dene.</string>
+    <string name="playlist_download_remove_not_connected">Bu sürücü bağlı değil. Başlık listenizden kaldırılacak. Dosya hâlâ sürücüdeyse orada kalır.</string>
 </resources>

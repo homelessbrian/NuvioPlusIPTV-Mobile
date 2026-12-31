@@ -279,7 +279,6 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
                 |package com.nuvio.app.features.settings
                 |
                 |object CommunityConfig {
-                |    const val CONTRIBUTIONS_URL = "${props.getProperty("CONTRIBUTIONS_URL", "")}" 
                 |    const val SUPPORTERS_WALL_URL = "${props.getProperty("SUPPORTERS_WALL_URL", "https://nuvio.tv/api/supporters/wall")}"
                 |    const val DONATIONS_BASE_URL = "${props.getProperty("DONATIONS_BASE_URL", "")}" 
                 |    const val DONATIONS_DONATE_URL = "${props.getProperty("DONATIONS_DONATE_URL", "")}" 
@@ -593,6 +592,7 @@ kotlin {
             }
 
             dependencies {
+                implementation(project(":opening-sound"))
                 implementation(project(":vpn-android"))
                 implementation(project(":vpn-core"))
                 // Live TV: watching the TVs' recordings on a network folder (NAS / shared folder on a computer)
@@ -608,6 +608,8 @@ kotlin {
                 implementation("com.squareup.okhttp3:okhttp:4.12.0")
                 // Bounded-time matching for the user-written rules of Usenet sorting profiles.
                 implementation("com.google.re2j:re2j:1.8")
+                // Seek thumbnails: Seekr's pictures where this phone has none of its own (lookup only).
+                implementation("tv.seekr:seekr-android:0.6.0")
                 implementation("com.google.code.gson:gson:2.11.0")
                 // libass - atlas-based subtitle rendering (from NuvioMedia/nuvio-libass)
                 implementation(files("libs/nuvio-libass-release.aar"))

@@ -20,4 +20,5 @@
     <string name="playlist_download_name_conflict">ダウンロードフォルダに同じ名前のファイルがすでにあります。</string>
     <string name="playlist_download_no_video">このプレイリストの項目からはダウンロードできる動画ファイルが返されませんでした。</string>
     <string name="playlist_download_could_not_start">Androidでダウンロードを開始できませんでした。アプリを開いてもう一度お試しください。</string>
+    <string name="playlist_download_remove_not_connected">このドライブは接続されていません。タイトルはリストから削除されます。ファイルがまだドライブにある場合は、そのまま残ります。</string>
 </resources>

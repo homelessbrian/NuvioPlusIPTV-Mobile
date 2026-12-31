@@ -44,6 +44,8 @@ internal object SportsAddonSource {
         val vodAddons: List<String> = emptyList(),
         /** Nuvio Live Sports (replays of most games) isn't installed at all, not even switched off. */
         val suggestNuvioSports: Boolean = false,
+        /** The add-ons that were asked, in order, as they appear in a stream's key (null: not known). */
+        val asked: Set<String>? = null,
     )
 
     /** One game as an addon lists it. */
@@ -90,12 +92,15 @@ internal object SportsAddonSource {
         val vodAddons = installed.filter { a -> a.manifest?.catalogs.orEmpty().any { isVodCatalog(it) && usableForVod(it) } }
             .map { it.displayTitle }.distinct()
         val suggest = AddonRepository.uiState.value.addons.none { isNuvioSports(it.manifest?.id.orEmpty(), it.manifestUrl) }
+        val asked = installed.mapTo(LinkedHashSet()) { addonKey(it.manifestUrl) }
         val parts = arrayOfNulls<Found>(installed.size)
         val lock = Mutex()
         fun soFar(): Found {
             val done = parts.filterNotNull()
-            return Found(done.flatMap { it.live }, done.flatMap { it.vod }, vodAddons, suggestNuvioSports = suggest)
+            return Found(done.flatMap { it.live }, done.flatMap { it.vod }, vodAddons, suggestNuvioSports = suggest, asked = asked)
         }
+        // Before anything is asked: streams of add-ons you no longer have go straight away.
+        onPart?.invoke(soFar())
         installed.mapIndexed { i, a ->
             async {
                 val f = try {
@@ -154,10 +159,11 @@ internal object SportsAddonSource {
         val games = found.distinctBy { it.id }.take(3)
         val streams = games.map { g -> async { g to streamsOf(g) } }.awaitAll()
         val out = ArrayList<ChannelMatch>()
+        if (listings.size > 300) listings.clear()
         for ((g, list) in streams) {
             list.forEachIndexed { i, s ->
                 out += ChannelMatch(
-                    channel = channelFor(g, s, i, s.label),
+                    channel = channelFor(g, s, i, s.label).also { listings[it.key.substringBeforeLast(':')] = g },
                     score = ADDON_SCORE,
                     how = MatchReason.FromAddon(a.displayTitle),
                     program = null,
@@ -167,6 +173,21 @@ internal object SportsAddonSource {
             }
         }
         out.take(MAX_STREAMS)
+    }
+
+    /** The add-on's listing each live stream came from, by the stream's key without its number (see [renew]). */
+    private val listings = SyncMap<String, AddonGame>()
+
+    /** [channel]'s add-on asked for its streams again: the same stream with its new link, or null (none, or the link hasn't changed). */
+    suspend fun renew(channel: LiveChannel): LiveChannel? {
+        val game = listings[channel.key.substringBeforeLast(':')] ?: return null
+        val index = channel.key.substringAfterLast(':').toIntOrNull() ?: return null
+        val installed = AddonRepository.uiState.value.addons.any { it.isActive && it.manifestUrl == game.addon.manifestUrl }
+        if (!installed) return null
+        val streams = streamsOf(game)
+        val at = SportsAddonRetry.sameStream(streams.map { it.label }, channel.name, index) ?: return null
+        val fresh = streams[at]
+        return if (fresh.url == channel.url) null else channel.copy(url = fresh.url, headers = fresh.headers)
     }
 
     /** The game looked for by name in one list (both teams' names asked for at once). */
@@ -472,10 +493,18 @@ internal object SportsAddonSource {
                 val link = s.str("url")?.trim()?.takeIf { it.startsWith("http://") || it.startsWith("https://") } ?: return@mapNotNull null
                 val info = listOfNotNull(s.str("name"), s.str("title"), s.str("description")).joinToString(" ")
                 // "Support Us" / donation entries in the stream list aren't the game.
-                if (NOT_A_STREAM.containsMatchIn(info)) return@mapNotNull null
+                // Some add-ons attach an HTTP URL even to a "No Sources Exist" notice.
+                // Nor is a link to a web page instead of a video: a lock, a sale, a tip, "scheduled
+                // for this event". Counted as channels they also stopped the game page looking again.
+                if (NOT_A_STREAM.containsMatchIn(info) ||
+                    isNoticeLink(link) ||
+                    NO_SOURCES.containsMatchIn(s.str("name").orEmpty()) ||
+                    NO_SOURCES.containsMatchIn(s.str("title").orEmpty()) ||
+                    NO_SOURCES.containsMatchIn(s.str("description").orEmpty())
+                ) return@mapNotNull null
                 val first = listOfNotNull(s.str("name"), s.str("title") ?: s.str("description")?.lineSequence()?.firstOrNull())
                     .map { it.trim() }.filter { it.isNotEmpty() }
-                    .joinToString(" · ").take(70)
+                    .joinToString(" · ").let { shortLabel(it) }
                 val headers = (((s["behaviorHints"] as? JsonObject)?.get("proxyHeaders") as? JsonObject)?.get("request") as? JsonObject)
                     ?.mapNotNull { (k, v) -> (v as? JsonPrimitive)?.contentOrNull?.let { k to it } }?.toMap().orEmpty()
                 AddonStream(link, first.ifBlank { g.addon.displayTitle }, headers, info)
@@ -487,8 +516,29 @@ internal object SportsAddonSource {
         }
     }
 
+    /**
+     * Where add-ons point entries that aren't a video: a site's front page, or their own
+     * "/configure" (set-up) or "/health" page.
+     */
+    internal fun isNoticeLink(link: String): Boolean {
+        val address = link.substringBefore('#')
+        val path = address.substringBefore('?').substringAfter("://").substringAfter('/', "").trimEnd('/')
+        if (path.isEmpty()) return '?' !in address
+        return path.substringAfterLast('/').lowercase() in NOTICE_PAGES
+    }
+
+    /** A long stream name cut after a whole part ("a · b"), or else a whole word. */
+    internal fun shortLabel(label: String): String {
+        if (label.length <= MAX_LABEL) return label
+        val head = label.take(MAX_LABEL + 1)
+        val cut = head.lastIndexOf(" · ").takeIf { it >= MAX_LABEL / 2 }
+            ?: head.lastIndexOf(' ').takeIf { it > 0 }
+            ?: MAX_LABEL
+        return head.take(cut).trimEnd(' ', '·')
+    }
+
     private fun channelFor(g: AddonGame, s: AddonStream, index: Int, name: String): LiveChannel = LiveChannel(
-        key = "addon:" + g.addon.manifestUrl.hashCode().toUInt().toString(16) + ":" + g.id + ":" + index,
+        key = "addon:" + addonKey(g.addon.manifestUrl) + ":" + g.id + ":" + index,
         sourceId = SOURCE_ID,
         sourceName = g.addon.displayTitle,
         name = name,
@@ -503,6 +553,8 @@ internal object SportsAddonSource {
     )
 
     const val SOURCE_ID = "addon:sports"
+
+    private fun addonKey(manifestUrl: String) = manifestUrl.hashCode().toUInt().toString(16)
 
     /** Recommended when a finished game has no replays and you don't have it. */
     const val NUVIO_SPORTS_NAME = "Nuvio Live Sports"
@@ -529,6 +581,13 @@ internal object SportsAddonSource {
         return times.isNotEmpty() && times.all { it < ev.startMs - 2 * 24 * 3_600_000L }
     }
     private const val MAX_STREAMS = 12
+    private const val MAX_LABEL = 70
+
+    private val NOTICE_PAGES = setOf("configure", "health")
+    private val NO_SOURCES = Regex(
+        """^\s*no\s+(?:sources?|streams?)\s+(?:exists?|(?:have been |are )?scheduled|(?:are )?available|found)\b""",
+        RegexOption.IGNORE_CASE
+    )
 
     private val NOT_A_STREAM = Regex("support us|donat|ko-fi|kofi|patreon|buy me a coffee", RegexOption.IGNORE_CASE)
     private val HIGHLIGHT_WORD = Regex("highlight", RegexOption.IGNORE_CASE)
@@ -679,8 +738,18 @@ internal object SportsAddonSource {
     private val DAY_FIRST_DAY = Regex("\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+([A-Za-z]{3})[A-Za-z]*\\.?,?\\s+(\\d{4})\\b")
     private val ISO_DAY = Regex("\\b(\\d{4})-(\\d{2})-(\\d{2})\\b")
 
-    private fun teamNames(t: TeamInfo): List<String> =
-        listOf(t.fullName, t.name).map { SportsCatalog.norm(it) }.filter { it.trim().length >= 4 }.distinct()
+    /** National teams addons write another way, or too shortly for [teamNames]' own rule ("USA"). */
+    private val NATIONS = listOf(
+        listOf(" usa ", " united states ", " united states of america "),
+        listOf(" czechia ", " czech republic ")
+    )
+
+    /** Names under four letters are left out (they turn up in other names), except a national team's. */
+    private fun teamNames(t: TeamInfo): List<String> {
+        val names = listOf(t.fullName, t.name).map { SportsCatalog.norm(it) }
+        val nation = NATIONS.firstOrNull { same -> names.any { it in same } }.orEmpty()
+        return (names.filter { it.trim().length >= 4 } + nation).distinct()
+    }
 
     /** One side of an addon's title is this team: "Leeds" is Leeds United, "Baltimore Ravens" is the Ravens. */
     private fun sideIs(t: TeamInfo, side: String): Boolean {

@@ -49,6 +49,8 @@ import nuvio.composeapp.generated.resources.livetv_game_alerts_exact
 import nuvio.composeapp.generated.resources.livetv_game_alerts_exact_description
 import nuvio.composeapp.generated.resources.livetv_game_alerts_how_early
 import nuvio.composeapp.generated.resources.livetv_game_alerts_not_now
+import nuvio.composeapp.generated.resources.livetv_game_alerts_leagues
+import nuvio.composeapp.generated.resources.livetv_game_alerts_leagues_description
 import nuvio.composeapp.generated.resources.livetv_game_alerts_offer_body
 import nuvio.composeapp.generated.resources.livetv_game_alerts_offer_title
 import nuvio.composeapp.generated.resources.livetv_game_alerts_off
@@ -61,6 +63,7 @@ import nuvio.composeapp.generated.resources.livetv_game_alerts_starting_descript
 import nuvio.composeapp.generated.resources.livetv_game_alerts_turn_on
 import nuvio.composeapp.generated.resources.livetv_reminder_lead_at_start
 import nuvio.composeapp.generated.resources.livetv_reminder_lead_minutes
+import nuvio.composeapp.generated.resources.livetv_reminder_lead_one_minute
 import nuvio.composeapp.generated.resources.livetv_sports_switch_auto
 import nuvio.composeapp.generated.resources.livetv_sports_switch_auto_description
 import org.jetbrains.compose.resources.stringResource
@@ -68,7 +71,7 @@ import org.jetbrains.compose.resources.stringResource
 private val ALERT_MINUTES = listOf(0, 5, 10, 15, 30, 60)
 
 @Composable
-private fun leadText(minutes: Int) = if (minutes == 0) stringResource(Res.string.livetv_reminder_lead_at_start) else stringResource(Res.string.livetv_reminder_lead_minutes, minutes)
+private fun leadText(minutes: Int) = if (minutes == 0) stringResource(Res.string.livetv_reminder_lead_at_start) else if (minutes == 1) stringResource(Res.string.livetv_reminder_lead_one_minute) else stringResource(Res.string.livetv_reminder_lead_minutes, minutes)
 
 /** Whether notifications are on, checked again every couple of seconds (they can be changed in the phone's settings). */
 @Composable
@@ -187,9 +190,9 @@ internal fun GameAlertsSheet(onDismiss: () -> Unit) {
                 SettingsSwitchRow(
                     title = stringResource(Res.string.livetv_sports_switch_auto),
                     description = stringResource(Res.string.livetv_sports_switch_auto_description),
-                    checked = settings.autoSwitch,
+                    checked = settings.reminderPlaysGame,
                     isTablet = false,
-                    onCheckedChange = { on -> update { it.copy(autoSwitch = on) } },
+                    onCheckedChange = { on -> update { it.copy(phoneReminderPlays = on) } },
                 )
                 SettingsGroupDivider(isTablet = false)
                 SettingsSwitchRow(
@@ -201,6 +204,15 @@ internal fun GameAlertsSheet(onDismiss: () -> Unit) {
                     enabled = !settings.hideScores,
                     isTablet = false,
                     onCheckedChange = { on -> update { it.copy(scoringAlerts = on) }; turnedOn(on) },
+                )
+                SettingsGroupDivider(isTablet = false)
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.livetv_game_alerts_leagues),
+                    description = stringResource(Res.string.livetv_game_alerts_leagues_description),
+                    checked = settings.scoringAlerts && settings.leagueAlerts && !settings.hideScores,
+                    enabled = settings.scoringAlerts && !settings.hideScores,
+                    isTablet = false,
+                    onCheckedChange = { on -> update { it.copy(leagueAlerts = on) }; turnedOn(on) },
                 )
                 if (!exactAlarms) {
                     SettingsGroupDivider(isTablet = false)

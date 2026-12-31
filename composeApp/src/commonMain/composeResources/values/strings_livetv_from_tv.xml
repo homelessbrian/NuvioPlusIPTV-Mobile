@@ -1,0 +1,19 @@
+<resources>
+    <string name="livetv_rec_schedule_save_failed">Could not save the recording schedule. Check storage and try again.</string>
+    <string name="livetv_epg_all_guides">All guides</string>
+    <string name="iptv_sports_source_filter_all">All</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_source_filter_addons">Add-ons</string>
+    <string name="livetv_thumbs_msg_slow">Thumbnails are slow to load</string>
+    <string name="iptv_seekr_title">Use Seekr</string>
+    <string name="iptv_seekr_subtitle">Shows Seekr's pictures where there's no picture yet, on movies and shows. Sends the title and your position to seekr.tv</string>
+    <string name="iptv_seekr_key">Seekr API Key</string>
+    <string name="iptv_seekr_key_bad">Seekr couldn't confirm this key</string>
+    <string name="iptv_seekr_page_invalid">That doesn't look like a key</string>
+    <string name="iptv_seekr_key_phone_desc">Get a free key at app.seekr.tv. It stays on this phone</string>
+    <string name="playback_recognize_openings">Recognize Openings by Sound</string>
+    <string name="playback_recognize_openings_sub">Find the opening by its music in the file you play, by comparing a season's episodes with each other and with the open database nuvio-openings on GitHub. The sound never leaves this device.</string>
+    <string name="playback_share_openings">Share Found Openings</string>
+    <string name="playback_share_openings_sub">Send the times and the opening's fingerprint to that public database, with the episode and the file's size, length and hashed name. Nothing about you or your add-ons.</string>
+    <string name="msp_your_teams_live_today">Live and today</string>
+</resources>

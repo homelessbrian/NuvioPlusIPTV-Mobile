@@ -19,6 +19,7 @@ object YouTubeSettings {
     private const val KEY_HIDE_SHORTS = "hide_shorts"
     private const val KEY_HIDDEN_WORDS = "hidden_keywords"
     private const val KEY_HIDDEN_CHANNELS = "hidden_channels"
+    private const val KEY_HIDDEN_VIDEOS = "hidden_videos"
     private const val KEY_LAST_TAB = "last_tab"
     private const val KEY_TAB_ORDER = "tab_order"
     private const val KEY_REMEMBER_TAB = "remember_last_tab"
@@ -59,6 +60,11 @@ object YouTubeSettings {
 
     fun setContinueWatchingOnHome(context: Context, on: Boolean) {
         prefs(context).edit().putBoolean(KEY_CONTINUE_WATCHING_HOME, on).apply()
+        homeRowChanged()
+    }
+
+    /** Also called when sync changed it. */
+    fun homeRowChanged() {
         _homeRowChanges.value = _homeRowChanges.value + 1
     }
 
@@ -210,8 +216,8 @@ object YouTubeSettings {
         prefs(context).edit().putInt(KEY_VOLUME_OFFSET_DB, db.coerceIn(-12, 6)).apply()
 
     fun volumeOffsetLabel(db: Int): String = when {
-        db > 0 -> "+$db dB"
-        else -> "$db dB"
+        db > 0 -> "\u2066+$db\u00A0dB\u2069"
+        else -> "\u2066$db\u00A0dB\u2069"
     }
 
     fun setLastTab(context: Context, tab: YtTab) = prefs(context).edit().putString(KEY_LAST_TAB, tab.name).apply()
@@ -249,6 +255,15 @@ object YouTubeSettings {
         (prefs(context).getStringSet(KEY_HIDDEN_CHANNELS, null) ?: emptySet())
             .mapNotNull { entry -> entry.split('|', limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] } }
             .sortedBy { it.second.lowercase() }
+
+    /** Videos you said you're not interested in, newest last. */
+    fun hiddenVideos(context: Context): List<String> =
+        prefs(context).getString(KEY_HIDDEN_VIDEOS, null).orEmpty().split(' ').filter { it.isNotBlank() }
+
+    fun hideVideo(context: Context, id: String) {
+        val kept = (hiddenVideos(context) - id + id).takeLast(1_000)
+        prefs(context).edit().putString(KEY_HIDDEN_VIDEOS, kept.joinToString(" ")).apply()
+    }
 
     fun hideChannel(context: Context, id: String, name: String) {
         val kept = hiddenChannels(context).filter { it.first != id } + (id to name)

@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV &amp; சேனல்கள்</string>
     <string name="sharing_cat_guide">வழிகாட்டி &amp; கேட்ச்-அப்</string>
     <string name="sharing_cat_sports">விளையாட்டு</string>
-    <string name="sharing_cat_on_demand">On Demand</string>
+    <string name="sharing_cat_on_demand">ஆன் டிமாண்ட்</string>
     <string name="sharing_cat_home">முகப்பு, மெனு &amp; நாட்காட்டி</string>
     <string name="sharing_cat_playback">இயக்கம்</string>
     <string name="sharing_cat_appearance">தோற்றம் &amp; அணுகல்தன்மை</string>
@@ -82,7 +82,7 @@
     <string name="sharing_cat_short_channels">சேனல்கள்</string>
     <string name="sharing_cat_short_guide">வழிகாட்டி</string>
     <string name="sharing_cat_short_sports">விளையாட்டு</string>
-    <string name="sharing_cat_short_on_demand">On Demand</string>
+    <string name="sharing_cat_short_on_demand">ஆன் டிமாண்ட்</string>
     <string name="sharing_cat_short_home">முகப்பு &amp; மெனு</string>
     <string name="sharing_cat_short_playback">இயக்கம்</string>
     <string name="sharing_cat_short_appearance">தோற்றம்</string>
@@ -228,7 +228,7 @@
     <string name="sharing_f_live_show_preview">முன்னோட்டத்தைக் காட்டவும்</string>
     <string name="sharing_f_live_show_program_details">நிகழ்ச்சி விவரங்களைக் காட்டவும்</string>
     <string name="sharing_f_live_show_program_times">நிகழ்ச்சி நேரங்களைக் காட்டவும்</string>
-    <string name="sharing_f_live_show_quality_badges">தரப் பேட்ஜ்களைக் காட்டவும்</string>
+    <string name="sharing_f_live_show_quality_badges">தர பேட்ஜ்கள்</string>
     <string name="sharing_f_live_show_recent_group">சமீபத்தில் பார்த்தவை குழுவைக் காட்டவும்</string>
     <string name="sharing_f_live_small_header">சிறிய தலைப்பு</string>
     <string name="sharing_f_live_solid_highlight">திட முன்னிலை</string>
@@ -516,4 +516,17 @@
     <string name="sharing_sec_video_hdr">வீடியோ &amp; HDR</string>
     <string name="sharing_sec_sources_autoplay">மூலங்கள், தானியங்கி இயக்கம் &amp; அடுத்த எபிசோட்</string>
     <string name="sharing_sec_subtitle_look">வசனத் தோற்றம்</string>
+    <string name="sharing_page_subtitle">சுயவிவரங்கள், பிற சாதனங்களுடன் ஒத்திசைவு, காப்புப்பிரதிகள் அனைத்தும் ஒரே இடத்தில்.</string>
+    <string name="sharing_section_profiles">புரொஃபைல்கள்</string>
+    <string name="sharing_section_profiles_summary">சுயவிவரங்களை மாற்றி, அவற்றிடையே அமைப்புகளை நகலெடுக்கவும்</string>
+    <string name="sharing_section_sync_summary">டிவிகளிலும் ஃபோன்களிலும் பிளேலிஸ்ட்களும் அமைப்புகளும் ஒன்றாக இருக்கட்டும்</string>
+    <string name="sharing_section_backups">காப்புப்பிரதிகள்</string>
+    <string name="sharing_section_backups_summary">காப்புக் கோப்பைச் சேமி அல்லது மீட்டமை</string>
+    <string name="sharing_section_choices">ஒவ்வொரு அமைப்புக்கான தேர்வுகள்</string>
+    <string name="sharing_section_choices_summary">சுயவிவரங்கள் எந்த அமைப்புகளைப் பகிர்கின்றன, எவை ஒத்திசைகின்றன</string>
+    <string name="sharing_copy_choose_label">நகலெடுக்க வேண்டிய அமைப்புகள்</string>
+    <string name="live_sync_shortcut_title">ஒத்திசைவு &amp; காப்புப்பிரதிகள்</string>
+    <string name="live_sync_shortcut_on">ஒத்திசைவு இயக்கத்தில் உள்ளது</string>
+    <string name="live_sync_shortcut_off">ஒத்திசைவு முடக்கத்தில் உள்ளது</string>
+    <string name="live_sync_shortcut_opens">அமைப்புகள் › சுயவிவரங்கள் &amp; ஒத்திசைவு திறக்கும்</string>
 </resources>

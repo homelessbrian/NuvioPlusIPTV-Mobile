@@ -1,0 +1,19 @@
+<resources>
+    <string name="livetv_rec_schedule_save_failed">A felvételi ütemezés mentése sikertelen. Ellenőrizze a tárhelyet, és próbálja újra.</string>
+    <string name="livetv_epg_all_guides">Minden műsorújság</string>
+    <string name="iptv_sports_source_filter_all">Összes</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_source_filter_addons">Kiegészítők</string>
+    <string name="livetv_thumbs_msg_slow">A bélyegképek lassan töltődnek be</string>
+    <string name="iptv_seekr_title">Seekr használata</string>
+    <string name="iptv_seekr_subtitle">Filmeknél és sorozatoknál a Seekr képeit mutatja, ahol még nincs kép. Elküldi a címet és a lejátszási pozíciót a seekr.tv-nek</string>
+    <string name="iptv_seekr_key">Seekr API-kulcs</string>
+    <string name="iptv_seekr_key_bad">A Seekr nem tudta megerősíteni ezt a kulcsot</string>
+    <string name="iptv_seekr_page_invalid">Ez nem tűnik kulcsnak</string>
+    <string name="iptv_seekr_key_phone_desc">Ingyenes kulcs az app.seekr.tv oldalon. Ezen a telefonon marad</string>
+    <string name="playback_recognize_openings">Főcímek felismerése hang alapján</string>
+    <string name="playback_recognize_openings_sub">A főcímet a zenéje alapján találja meg a lejátszott fájlban: összeveti az évad epizódjait egymással és a GitHubon lévő nyílt nuvio-openings adatbázissal. A hang soha nem hagyja el ezt az eszközt.</string>
+    <string name="playback_share_openings">Megtalált főcímek megosztása</string>
+    <string name="playback_share_openings_sub">Elküldi az időpontokat és a főcím ujjlenyomatát ebbe a nyilvános adatbázisba, az epizóddal és a fájl méretével, hosszával és hash-elt nevével együtt. Rólad vagy a kiegészítőidről semmit.</string>
+    <string name="msp_your_teams_live_today">Élő és mai</string>
+</resources>

@@ -20,4 +20,5 @@
     <string name="playlist_download_name_conflict">Файл с таким именем уже есть в папке загрузки.</string>
     <string name="playlist_download_no_video">В этой записи плейлиста нет видеофайла, который можно скачать.</string>
     <string name="playlist_download_could_not_start">Android не смог начать загрузку. Откройте приложение и попробуйте ещё раз.</string>
+    <string name="playlist_download_remove_not_connected">Этот диск не подключён. Название будет удалено из вашего списка. Если файл всё ещё на диске, он там и останется.</string>
 </resources>

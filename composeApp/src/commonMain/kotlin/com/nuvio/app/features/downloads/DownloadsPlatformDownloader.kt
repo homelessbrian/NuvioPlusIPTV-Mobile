@@ -51,6 +51,12 @@ internal expect object DownloadsPlatformDownloader {
 
     fun removeFile(localFileUri: String?): Boolean
 
+    /** Whether the picked folder [treeUri] can't be reached now (its drive or card isn't there, or access is gone). */
+    fun folderMissing(treeUri: String): Boolean
+
+    /** Whether a file saved in a picked folder isn't there (any more), or can't be reached. */
+    fun folderFileMissing(localFileUri: String?): Boolean
+
     fun removePartialFile(destinationFileName: String): Boolean
 
     fun resolveLocalFileUri(localFileUri: String?, destinationFileName: String): String?

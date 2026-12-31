@@ -20,4 +20,5 @@
     <string name="playlist_download_name_conflict">Υπάρχει ήδη ένα αρχείο με αυτό το όνομα στον φάκελο λήψης.</string>
     <string name="playlist_download_no_video">Αυτή η καταχώριση λίστας δεν επέστρεψε αρχείο βίντεο για λήψη.</string>
     <string name="playlist_download_could_not_start">Το Android δεν μπόρεσε να ξεκινήσει τη λήψη. Ανοίξτε την εφαρμογή και δοκιμάστε ξανά.</string>
+    <string name="playlist_download_remove_not_connected">Αυτός ο δίσκος δεν είναι συνδεδεμένος. Ο τίτλος θα αφαιρεθεί από τη λίστα σας. Αν το αρχείο βρίσκεται ακόμα στον δίσκο, θα μείνει εκεί.</string>
 </resources>
