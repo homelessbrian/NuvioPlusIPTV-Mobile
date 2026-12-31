@@ -14,6 +14,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## From Nuvio Mobile 1.1.0
 
 ## Good to know
+- The README and release notes are up to date for the next Stable version.
 
 ## Fixed
 - Downloads saved in a folder on a card or drive that's no longer there, or whose file was already deleted, can be removed from Downloads. If the file is still on the drive, it stays there.
