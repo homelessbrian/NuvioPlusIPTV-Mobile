@@ -103,4 +103,6 @@
     <string name="mopt_shared_secret">Paylaşılan gizli anahtar</string>
     <string name="mopt_save_on_device">Cihaza kaydet</string>
     <string name="mopt_start_failed">Çevrimiçi hizmetler başlatılamadı. Yeniden denemek için bu sayfayı tekrar açın.</string>
+    <string name="mopt_locked_playback">Ekran kilitlenince çalmaya devam et</string>
+    <string name="mopt_locked_music_videos">Müzik videoları ekran kilitlenince devam eder</string>
 </resources>

@@ -103,4 +103,6 @@
     <string name="mopt_shared_secret">Shared secret</string>
     <string name="mopt_save_on_device">Save on device</string>
     <string name="mopt_start_failed">Online services could not start. Reopen this page to retry.</string>
+    <string name="mopt_locked_playback">Keep playing when the screen locks</string>
+    <string name="mopt_locked_music_videos">Music videos keep playing when the screen locks</string>
 </resources>

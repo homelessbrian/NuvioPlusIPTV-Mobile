@@ -103,4 +103,6 @@
     <string name="mopt_shared_secret">Wspólny sekret</string>
     <string name="mopt_save_on_device">Zapisz na urządzeniu</string>
     <string name="mopt_start_failed">Nie udało się uruchomić usług online. Otwórz tę stronę ponownie, aby spróbować jeszcze raz.</string>
+    <string name="mopt_locked_playback">Odtwarzaj dalej po zablokowaniu ekranu</string>
+    <string name="mopt_locked_music_videos">Teledyski grają dalej po zablokowaniu ekranu</string>
 </resources>

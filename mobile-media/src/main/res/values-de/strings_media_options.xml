@@ -103,4 +103,6 @@
     <string name="mopt_shared_secret">Gemeinsames Geheimnis</string>
     <string name="mopt_save_on_device">Auf dem Gerät speichern</string>
     <string name="mopt_start_failed">Online-Dienste konnten nicht starten. Öffne diese Seite erneut, um es noch einmal zu versuchen.</string>
+    <string name="mopt_locked_playback">Bei gesperrtem Bildschirm weiterspielen</string>
+    <string name="mopt_locked_music_videos">Musikvideos bei gesperrtem Bildschirm weiterspielen</string>
 </resources>

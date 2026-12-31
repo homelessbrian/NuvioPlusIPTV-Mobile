@@ -103,4 +103,6 @@
     <string name="mopt_save_on_device">שמירה במכשיר</string>
     <string name="mopt_start_failed">השירותים המקוונים לא הופעלו. פתחו את הדף שוב.</string>
     <string name="mopt_sponsorblock">SponsorBlock</string>
+    <string name="mopt_locked_playback">להמשיך לנגן כשהמסך ננעל</string>
+    <string name="mopt_locked_music_videos">קליפים ממשיכים להתנגן כשהמסך ננעל</string>
 </resources>

@@ -103,4 +103,6 @@
     <string name="mopt_shared_secret">Общий секрет</string>
     <string name="mopt_save_on_device">Сохранить на устройстве</string>
     <string name="mopt_start_failed">Не удалось запустить онлайн-сервисы. Откройте эту страницу снова, чтобы повторить.</string>
+    <string name="mopt_locked_playback">Воспроизводить при заблокированном экране</string>
+    <string name="mopt_locked_music_videos">Клипы продолжают играть при блокировке экрана</string>
 </resources>

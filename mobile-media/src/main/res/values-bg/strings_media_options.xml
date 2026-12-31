@@ -103,4 +103,6 @@
     <string name="mopt_save_on_device">Запазване на устройството</string>
     <string name="mopt_start_failed">Онлайн услугите не можаха да стартират. Отворете страницата отново.</string>
     <string name="mopt_sponsorblock">SponsorBlock</string>
+    <string name="mopt_locked_playback">Продължаване при заключен екран</string>
+    <string name="mopt_locked_music_videos">Музикалните видеа продължават при заключен екран</string>
 </resources>

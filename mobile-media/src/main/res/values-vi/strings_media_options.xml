@@ -103,4 +103,6 @@
     <string name="mopt_save_on_device">Lưu trên thiết bị</string>
     <string name="mopt_start_failed">Không khởi động được dịch vụ trực tuyến. Hãy mở lại trang.</string>
     <string name="mopt_sponsorblock">SponsorBlock</string>
+    <string name="mopt_locked_playback">Tiếp tục phát khi khóa màn hình</string>
+    <string name="mopt_locked_music_videos">Video nhạc tiếp tục phát khi khóa màn hình</string>
 </resources>

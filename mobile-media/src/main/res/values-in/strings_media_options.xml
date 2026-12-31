@@ -103,4 +103,6 @@
     <string name="mopt_save_on_device">Simpan di perangkat</string>
     <string name="mopt_start_failed">Layanan online tidak bisa dimulai. Buka lagi halaman ini.</string>
     <string name="mopt_sponsorblock">SponsorBlock</string>
+    <string name="mopt_locked_playback">Tetap memutar saat layar terkunci</string>
+    <string name="mopt_locked_music_videos">Video musik tetap diputar saat layar terkunci</string>
 </resources>

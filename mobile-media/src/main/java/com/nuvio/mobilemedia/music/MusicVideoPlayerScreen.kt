@@ -91,6 +91,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import com.nuvio.mobilemedia.LockedPlayback
 import com.nuvio.mobilemedia.youtube.HttpStreamRecovery
 import com.nuvio.mobilemedia.youtube.STREAM_REFRESH_TRIES
 import com.nuvio.mobilemedia.youtube.mediaHttpStatus
@@ -169,13 +170,21 @@ internal fun MusicVideoPlayerScreen(
         }
     }
 
-    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_PAUSE) { player?.pause() }
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_PAUSE) {
+        player?.let {
+            if (!LockedPlayback.carryOn(context, it, LockedPlayback.MUSIC_VIDEO, video.title, video.artist)) it.pause()
+        }
+    }
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+        player?.let(LockedPlayback::back)
+    }
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     DisposableEffect(Unit) {
         val keepOn = view.keepScreenOn
         view.keepScreenOn = true
         onDispose {
             view.keepScreenOn = keepOn
+            player?.let(LockedPlayback::back)
             player?.release()
             player = null
         }
@@ -216,6 +225,7 @@ internal fun MusicVideoPlayerScreen(
     LaunchedEffect(video.videoId) {
         val sleepTimerEnds = MusicPlayer.sleepTimerEnds.value
         // A new queue item replaces the video player; release the old one before starting.
+        player?.let(LockedPlayback::back)
         player?.release()
         player = null
         ended = false

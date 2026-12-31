@@ -103,4 +103,6 @@
     <string name="mopt_shared_secret">السر المشترك</string>
     <string name="mopt_save_on_device">حفظ على الجهاز</string>
     <string name="mopt_start_failed">تعذّر تشغيل الخدمات عبر الإنترنت. أعد فتح هذه الصفحة للمحاولة مرة أخرى.</string>
+    <string name="mopt_locked_playback">مواصلة التشغيل عند قفل الشاشة</string>
+    <string name="mopt_locked_music_videos">تستمر الفيديوهات الموسيقية عند قفل الشاشة</string>
 </resources>

@@ -56,6 +56,9 @@ internal fun VideoOptions(feed: YouTubeViewModel, scroll: Boolean = true, refres
         generation
         Toggle(s(R.string.mopt_autoplay_next), autoplayNext(ctx)) { change { setAutoplayNext(ctx, it) } }
         who(R.string.mopt_autoplay_next, "autoplay_next")
+        Toggle(s(R.string.mopt_locked_playback), LockedPlayback.enabled(ctx, LockedPlayback.NUTUBE)) {
+            change { LockedPlayback.setEnabled(ctx, LockedPlayback.NUTUBE, it) }
+        }
         Toggle(s(R.string.mopt_start_captions), autoSubtitles(ctx)) { change { setAutoSubtitles(ctx, it) } }
         who(R.string.mopt_start_captions, "auto_subtitles")
         Text(s(R.string.mopt_quality))

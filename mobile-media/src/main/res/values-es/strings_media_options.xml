@@ -103,4 +103,6 @@
     <string name="mopt_shared_secret">Secreto compartido</string>
     <string name="mopt_save_on_device">Guardar en el dispositivo</string>
     <string name="mopt_start_failed">No se pudieron iniciar los servicios en línea. Vuelve a abrir esta página para reintentarlo.</string>
+    <string name="mopt_locked_playback">Seguir reproduciendo al bloquear la pantalla</string>
+    <string name="mopt_locked_music_videos">Los vídeos musicales siguen al bloquear la pantalla</string>
 </resources>

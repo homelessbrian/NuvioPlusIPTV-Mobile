@@ -34,6 +34,12 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
+        <!-- NuTube and music videos: sound goes on while the phone is locked, if switched on. -->
+        <service
+            android:name=".LockedPlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
         <!-- Music fork: downloads continue while the viewer browses other sections. -->
         <service
             android:name=".music.MusicDownloadService"

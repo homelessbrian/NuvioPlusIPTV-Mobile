@@ -103,4 +103,6 @@
     <string name="mopt_save_on_device">சாதனத்தில் சேமி</string>
     <string name="mopt_start_failed">இணையச் சேவைகள் தொடங்கவில்லை. மீண்டும் முயல இப்பக்கத்தை மீண்டும் திறக்கவும்.</string>
     <string name="mopt_sponsorblock">SponsorBlock</string>
+    <string name="mopt_locked_playback">திரை பூட்டப்பட்டாலும் தொடர்ந்து இயக்கு</string>
+    <string name="mopt_locked_music_videos">திரை பூட்டப்பட்டாலும் இசை வீடியோக்கள் தொடரும்</string>
 </resources>

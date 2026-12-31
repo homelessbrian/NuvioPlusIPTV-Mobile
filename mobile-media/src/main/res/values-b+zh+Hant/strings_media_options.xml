@@ -103,4 +103,6 @@
     <string name="mopt_save_on_device">儲存到裝置</string>
     <string name="mopt_start_failed">線上服務無法啟動。請重新開啟此頁面再試一次。</string>
     <string name="mopt_sponsorblock">SponsorBlock</string>
+    <string name="mopt_locked_playback">螢幕鎖定時繼續播放</string>
+    <string name="mopt_locked_music_videos">螢幕鎖定時繼續播放音樂影片</string>
 </resources>

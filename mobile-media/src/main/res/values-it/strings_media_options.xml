@@ -103,4 +103,6 @@
     <string name="mopt_shared_secret">Segreto condiviso</string>
     <string name="mopt_save_on_device">Salva sul dispositivo</string>
     <string name="mopt_start_failed">Impossibile avviare i servizi online. Riapri questa pagina per riprovare.</string>
+    <string name="mopt_locked_playback">Continua a riprodurre a schermo bloccato</string>
+    <string name="mopt_locked_music_videos">I video musicali continuano a schermo bloccato</string>
 </resources>

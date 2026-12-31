@@ -103,4 +103,6 @@
     <string name="mopt_save_on_device">Spremi na uređaj</string>
     <string name="mopt_start_failed">Mrežne usluge nisu se mogle pokrenuti. Ponovno otvorite stranicu.</string>
     <string name="mopt_sponsorblock">SponsorBlock</string>
+    <string name="mopt_locked_playback">Nastavi reprodukciju kad se zaslon zaključa</string>
+    <string name="mopt_locked_music_videos">Glazbeni spotovi nastavljaju kad se zaslon zaključa</string>
 </resources>

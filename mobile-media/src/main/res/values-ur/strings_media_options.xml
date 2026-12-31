@@ -103,4 +103,6 @@
     <string name="mopt_save_on_device">ڈیوائس پر محفوظ کریں</string>
     <string name="mopt_start_failed">آن لائن سروسز شروع نہیں ہو سکیں۔ صفحہ دوبارہ کھولیں۔</string>
     <string name="mopt_sponsorblock">SponsorBlock</string>
+    <string name="mopt_locked_playback">اسکرین لاک ہونے پر بھی چلتا رہے</string>
+    <string name="mopt_locked_music_videos">اسکرین لاک ہونے پر میوزک ویڈیوز چلتی رہیں</string>
 </resources>

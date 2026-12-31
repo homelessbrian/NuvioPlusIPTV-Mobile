@@ -103,4 +103,6 @@
     <string name="mopt_save_on_device">保存到设备</string>
     <string name="mopt_start_failed">在线服务无法启动。请重新打开此页面重试。</string>
     <string name="mopt_sponsorblock">SponsorBlock</string>
+    <string name="mopt_locked_playback">锁屏后继续播放</string>
+    <string name="mopt_locked_music_videos">锁屏后音乐视频继续播放</string>
 </resources>

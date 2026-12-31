@@ -231,7 +231,11 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
     }
     DisposableEffect(player) {
         val observer = LifecycleEventObserver { _, e ->
-            if (e == Lifecycle.Event.ON_PAUSE) { player.pause(); record() }
+            if (e == Lifecycle.Event.ON_PAUSE) {
+                if (!LockedPlayback.carryOn(context, player, LockedPlayback.NUTUBE, video.title, state.info?.author)) player.pause()
+                record()
+            }
+            if (e == Lifecycle.Event.ON_RESUME) LockedPlayback.back(player)
         }
         lifecycle.addObserver(observer)
         val listener = object : Player.Listener {
@@ -312,6 +316,7 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
             report.finish()
             details.stopChat()
             SponsorBlockUi.clear()
+            LockedPlayback.back(player)
             boost?.release()
             player.release()
         }

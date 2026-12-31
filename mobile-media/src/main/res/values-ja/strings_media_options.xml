@@ -103,4 +103,6 @@
     <string name="mopt_save_on_device">デバイスに保存</string>
     <string name="mopt_start_failed">オンラインサービスを開始できませんでした。このページを開き直してください。</string>
     <string name="mopt_sponsorblock">SponsorBlock</string>
+    <string name="mopt_locked_playback">画面ロック中も再生を続ける</string>
+    <string name="mopt_locked_music_videos">画面ロック中もミュージックビデオを再生</string>
 </resources>

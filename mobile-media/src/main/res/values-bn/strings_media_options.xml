@@ -103,4 +103,6 @@
     <string name="mopt_save_on_device">ডিভাইসে সেভ করুন</string>
     <string name="mopt_start_failed">অনলাইন পরিষেবা চালু হলো না। পৃষ্ঠাটি আবার খুলুন।</string>
     <string name="mopt_sponsorblock">SponsorBlock</string>
+    <string name="mopt_locked_playback">স্ক্রিন লক হলেও চালু থাকবে</string>
+    <string name="mopt_locked_music_videos">স্ক্রিন লক হলেও মিউজিক ভিডিও চালু থাকবে</string>
 </resources>

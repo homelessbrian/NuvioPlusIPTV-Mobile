@@ -70,6 +70,11 @@ internal fun MusicOptions(appSwitches: Boolean = true, scroll: Boolean = true, i
     @Composable fun who(title: Int, key: String) { if (inSettings) MobileMedia.appliesTo?.invoke(s(title), listOf("media:music/$key")) }
     Column(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier) {
         if (appSwitches) MobileMedia.musicSwitches?.invoke()
+        var lockedVideos by remember { mutableStateOf(LockedPlayback.enabled(app, LockedPlayback.MUSIC_VIDEO)) }
+        Toggle(s(R.string.mopt_locked_music_videos), lockedVideos) {
+            lockedVideos = it
+            LockedPlayback.setEnabled(app, LockedPlayback.MUSIC_VIDEO, it)
+        }
         // Which rows Music Home shows, and in what order.
         var editHome by remember { mutableStateOf(false) }
         ListItem(

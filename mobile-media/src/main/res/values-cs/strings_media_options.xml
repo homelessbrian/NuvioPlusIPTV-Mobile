@@ -103,4 +103,6 @@
     <string name="mopt_start_failed">Online služby se nepodařilo spustit. Otevřete stránku znovu.</string>
     <string name="mopt_sponsorblock">SponsorBlock</string>
     <string name="mopt_eq_rock">Rock</string>
+    <string name="mopt_locked_playback">Přehrávat dál po zamknutí obrazovky</string>
+    <string name="mopt_locked_music_videos">Hudební videa hrají dál po zamknutí obrazovky</string>
 </resources>

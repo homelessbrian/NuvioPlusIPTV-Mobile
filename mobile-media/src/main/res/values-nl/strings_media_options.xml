@@ -103,4 +103,6 @@
     <string name="mopt_shared_secret">Gedeeld geheim</string>
     <string name="mopt_save_on_device">Opslaan op apparaat</string>
     <string name="mopt_start_failed">Online diensten konden niet starten. Open deze pagina opnieuw om het nog eens te proberen.</string>
+    <string name="mopt_locked_playback">Doorspelen als het scherm vergrendelt</string>
+    <string name="mopt_locked_music_videos">Muziekvideo’s spelen door als het scherm vergrendelt</string>
 </resources>

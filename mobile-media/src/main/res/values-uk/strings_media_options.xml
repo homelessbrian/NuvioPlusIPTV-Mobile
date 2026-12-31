@@ -103,4 +103,6 @@
     <string name="mopt_save_on_device">Зберегти на пристрої</string>
     <string name="mopt_start_failed">Не вдалося запустити онлайн-сервіси. Відкрийте цю сторінку ще раз, щоб повторити.</string>
     <string name="mopt_sponsorblock">SponsorBlock</string>
+    <string name="mopt_locked_playback">Відтворювати із заблокованим екраном</string>
+    <string name="mopt_locked_music_videos">Кліпи грають далі після блокування екрана</string>
 </resources>
