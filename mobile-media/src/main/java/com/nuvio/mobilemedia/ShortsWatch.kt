@@ -110,7 +110,7 @@ private class ShortsSession(context: Context) {
         player = builder.buildExoPlayer(ExoPlayer.Builder(app).setAudioAttributes(AudioAttributes.DEFAULT, true))
         manager = builder.build()
         boost = applyNuTubeVolume(app, player, YouTubeSettings.volumeOffsetDb(app))
-        player.setPlaybackSpeed(YouTubeSettings.playbackSpeed(app).coerceIn(.25f, 2f))
+        player.setPlaybackSpeed(YouTubeSettings.playbackSpeed(app).coerceIn(SPEEDS.first(), SPEEDS.last()))
         // A Short plays round and round until you move on, like on YouTube.
         player.repeatMode = Player.REPEAT_MODE_ONE
         player.addListener(object : Player.Listener {

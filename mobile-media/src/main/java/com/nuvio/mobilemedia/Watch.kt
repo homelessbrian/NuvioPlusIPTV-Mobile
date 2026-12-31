@@ -288,7 +288,7 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
             .limitQuality(max, upright)
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !YouTubeSettings.autoSubtitles(context)).build()
         val boost = applyNuTubeVolume(context, player, YouTubeSettings.volumeOffsetDb(context))
-        if (!video.isLive) player.setPlaybackSpeed(YouTubeSettings.playbackSpeed(context).coerceIn(.25f, 2f))
+        if (!video.isLive) player.setPlaybackSpeed(YouTubeSettings.playbackSpeed(context).coerceIn(SPEEDS.first(), SPEEDS.last()))
         player.addListener(listener)
         if (video.isLive) {
             reportLiveLinks(current)

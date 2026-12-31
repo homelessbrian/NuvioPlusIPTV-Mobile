@@ -69,7 +69,8 @@ import androidx.compose.ui.res.stringResource
 private enum class PanelMode { MAIN, PLAYLISTS, COMMENTS, REPLIES, QUALITY, SPEED }
 
 /** The speeds to pick from, the same as on the TV. */
-private val SPEEDS = listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f, 3f)
+/** Saved speeds are kept within these when the next video opens. */
+internal val SPEEDS = listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f, 3f)
 
 private fun speedText(speed: Float): String =
     if (speed % 1f == 0f) "${speed.toInt()}×" else "${speed.toString().trimEnd('0')}×"
